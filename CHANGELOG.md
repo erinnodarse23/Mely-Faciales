@@ -50,6 +50,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Corregidos los conteos vigentes: 68 referencias de imagen en el documento 16 y 68 diagramas UML referenciados (18 de análisis y 50 de diseño) en el documento 15.
 - Reestructurado el repositorio en `backend/` (proyecto Maven) y `frontend/` (cliente React previsto), con el código Java bajo `backend/src/` y las rutas de fuentes y del build actualizadas en los documentos 09 y 10, el README y el SPRINTBOARD.
 - Ajustada la construcción 1: JAR canónico `mely-faciales.jar`, credenciales de base de datos sin valores por defecto con perfil `local`, validación de medios (extensiones, tamaño y cabecera), métodos de dominio para publicar y actualizar contenido, y pruebas ampliadas a 22 casos.
+- Adoptada la convención estándar de paquetes Java en `backend/src`: `domain`, `repository`, `infrastructure`, `service`, `controller` y `dto`; documentación, estado de la construcción 1 y cinco diagramas actualizados, con 22 pruebas en verde y sin abrir la construcción 2.
 
 ## [0.1.0] - 2026-11-25
 

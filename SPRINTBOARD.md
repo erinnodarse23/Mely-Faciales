@@ -100,12 +100,14 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 
 | Construcción | Casos de uso | Componentes que se suman | Estado |
 |---|---|---|---|
-| 1 | Ninguno (base técnica) | Entidades, enumerados, repositorios, `DiscoMediaStorage`, esquema PostgreSQL y pruebas de repositorio | Done |
+| 1 | Ninguno (base técnica) | Entidades, enumerados, repositorios, `DiscoMediaStorage`, esquema PostgreSQL, paquetes `domain`, `repository` e `infrastructure` y 22 pruebas JUnit 5 | Done |
 | 2 | CU-05 | `ServicioService`, `ResenaService` y `WhatsAppLinkGenerator` | Por hacer |
 | 3 | CU-07 | `AuthService` y regla de rol `ADMIN` | Por hacer |
 | 4 | CU-01, CU-02, CU-04 | Controladores REST, DTO y API del catálogo y del muro | Por hacer |
 | 5 | CU-03, CU-06, CU-08 | Foto opcional, borrado correctivo y edición de servicios | Por hacer |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Por hacer |
+
+Construcción 1 verificada: 22 pruebas JUnit 5 en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) y único JAR `mely-faciales.jar`. Los paquetes `controller`, `service` y `dto` permanecen vacíos con `package-info.java`; la construcción 2 no se abre en este cambio.
 
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.
@@ -117,4 +119,4 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-11-25*
+*Mely Faciales · Documentación oficial · Sprint 1 · Actualizado: 2026-12-03*

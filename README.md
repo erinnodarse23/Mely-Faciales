@@ -8,7 +8,7 @@
 Web publicitaria para **Mely Faciales**: catálogo de tratamientos faciales con micro-videos, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcción 1 completada (base técnica del backend, sin casos de uso).
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcción 1 completada (base técnica del backend, sin casos de uso), con 22 pruebas JUnit 5 en verde y paquetes Java alineados con la convención estándar en inglés.
 
 ## Equipo
 - **Product Owner:** Mely (dueña del negocio) + Erin Nodarse (responsable técnico).
@@ -22,6 +22,7 @@ Documentación de definición completada en Sprint 0 (requisitos, análisis y di
 
 ## Estructura del repositorio
 - `backend/` — proyecto Maven del servidor (Java 25 LTS + Spring Boot 4.1).
+- `backend/src/main/java/com/melyfaciales/` — seis paquetes de implementación: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`. En la construcción 1 están implementados los tres últimos; los otros tres contienen solo `package-info.java`. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 - `frontend/` — cliente React previsto para la construcción 6.
 - `docs/01-requisitos-funcionales-y-no-funcionales.md` — extracción de requisitos.
 - `docs/02-modelo-de-analisis.md` — modelo de análisis UML y referencia a diagramas.
@@ -31,7 +32,7 @@ Documentación de definición completada en Sprint 0 (requisitos, análisis y di
 - `docs/06-modelado-de-aplicaciones-web.md` — estereotipos web y realización web de CU-07.
 - `docs/07-patrones-de-diseno.md` — patrones aplicados y criterio de selección.
 - `docs/08-diseno-de-la-base-de-datos.md` — mapeo objeto-relacional y modelo relacional.
-- `docs/09-modelo-de-implementacion.md` — modelo de implementación, subsistemas y componentes.
+- `docs/09-modelo-de-implementacion.md` — modelo de implementación, paquetes y componentes.
 - `docs/10-plan-de-integracion.md` — plan de construcciones de los ocho casos de uso.
 - `docs/11-gestion-de-la-calidad-y-pruebas.md` — gestión de la calidad, estrategia de pruebas, caja negra y caja blanca.
 - `docs/12-organizacion-y-roles-del-proyecto.md` — roles de gestión aplicados al proyecto.
@@ -66,6 +67,14 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
 Requiere PostgreSQL en `localhost:5432` con la base `mely_faciales`. El perfil `local` aporta la conexión de desarrollo; las pruebas usan H2 y no necesitan PostgreSQL.
 
+Verificación de la construcción 1:
+```bash
+cd backend
+mvn test
+mvn -DskipTests package
+```
+`mvn test` ejecuta 22 pruebas JUnit 5 y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
+
 ## Enlaces
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git
 - Portafolio del autor: https://erinnodarse.vercel.app
@@ -73,4 +82,4 @@ Requiere PostgreSQL en `localhost:5432` con la base `mely_faciales`. El perfil `
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 1 · Actualizado: 2026-11-26*
+*Mely Faciales · Documentación oficial · Sprint 1 · Actualizado: 2026-12-03*

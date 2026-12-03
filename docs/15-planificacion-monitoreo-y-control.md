@@ -33,9 +33,9 @@ La EDT se deriva de la arquitectura en capas de `docs/03-modelo-de-diseno.md` y 
 | Paquete de la EDT | Contenido real | Salida verificable |
 |---|---|---|
 | Documentación | Requisitos, análisis, diseño, arquitectura, implementación, pruebas y gestión | `docs/01` a `docs/18`, con 68 diagramas UML referenciados (18 de análisis y 50 de diseño) |
-| Dominio e infraestructura | Entidades, repositorios, `DiscoMediaStorage` y esquema de PostgreSQL | Construcción 1 del documento 10 |
-| Negocio | `ServicioService`, `ResenaService` y `WhatsAppLinkGenerator` | Construcción 2 del documento 10 |
-| Interfaz y cliente | Controladores REST, DTO y cliente React | Construcciones 4 y 6 del documento 10 |
+| Domain, Repository e Infrastructure | Entidades, repositorios, `DiscoMediaStorage` y esquema de PostgreSQL | Construcción 1 del documento 10 |
+| Service | `ServicioService`, `ResenaService` y `WhatsAppLinkGenerator` | Construcción 2 del documento 10 |
+| Controller, DTO y cliente | Controladores REST, DTO y cliente React | Construcciones 4 y 6 del documento 10 |
 | Datos y medios | PostgreSQL y volumen externo de fotos y micro-videos | Documentos 05 y 08 |
 | Cierre y operación | Despliegue y decisión de hosting pendiente | ADR previsto para Sprint 2 |
 

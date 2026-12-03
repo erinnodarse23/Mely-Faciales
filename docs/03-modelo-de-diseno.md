@@ -1,12 +1,12 @@
 # Modelo de Diseño del Sistema
 
-> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18.
+> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18.
 
 | Campo | Valor |
 |---|---|
 | Versión | 2.0 |
-| Estado | Aprobado para Sprint 0 |
-| Actualizado | 2026-11-25 |
+| Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1 |
+| Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -38,25 +38,29 @@ Objetivos del diseño en este proyecto:
 El sistema de diseño se organiza en subsistemas; cada subsistema reúne paquetes, clases, interfaces y realizaciones de caso de uso. Esta jerarquía permite administrar la complejidad sin modificar lo ya desplegado.
 
 ### 3.1 Arquitectura en capas
-La arquitectura se organiza en cuatro capas. Una capa solo puede emplear funcionalidades de la misma capa o de capas inferiores; están prohibidas las dependencias ascendentes.
+La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de implementación. Una capa solo puede emplear funcionalidades de la misma capa o de capas inferiores; están prohibidas las dependencias ascendentes.
 
 | Capa | Paquete / tecnología | Contenido |
 |---|---|---|
-| 1. Presentación | React + `com.melyfaciales.interfaz` | Componentes React, `@RestController`, DTO |
-| 2. Lógica de negocio | `com.melyfaciales.negocio` | `@Service`, interfaces de aplicación |
-| 3. Acceso a datos e infraestructura | `com.melyfaciales.infraestructura` | Repositorios JPA, `MediaStorage`, configuración |
-| 4. Dominio | `com.melyfaciales.dominio` | Entidades, enums y reglas |
+| 1. Presentación | React + `com.melyfaciales.controller` y `com.melyfaciales.dto` (Controller/DTO) | Componentes React, `@RestController`, DTO |
+| 2. Lógica de negocio | `com.melyfaciales.service` (Service) | `@Service`, interfaces de aplicación |
+| 3. Acceso a datos e infraestructura | `com.melyfaciales.repository` y `com.melyfaciales.infrastructure` (Repository/Infrastructure) | Repositorios JPA, `MediaStorage`, configuración |
+| 4. Dominio | `com.melyfaciales.domain` (Domain) | Entidades, enums y reglas |
 
 ![Arquitectura en capas](<images/modelo-de-diseno/capas-diseno.png>)
 
-## 4. Paquetes de diseño
+## 4. Paquetes de diseño e implementación
 
-| Paquete | Contenido | Responsabilidad |
-|---|---|---|
-| `com.melyfaciales.interfaz` | Controladores REST y DTO | Exponer la API al frontend React |
-| `com.melyfaciales.negocio` | Interfaces de aplicación y servicios | Coordinar los casos de uso |
-| `com.melyfaciales.dominio` | Entidades, enums y reglas | Representar Mely Faciales |
-| `com.melyfaciales.infraestructura` | Repositorios, almacenamiento de medios y configuración | Aislar detalles técnicos |
+| Paquete de diseño | Paquete de implementación | Contenido | Responsabilidad |
+|---|---|---|---|
+| Interfaz | `com.melyfaciales.controller` | Controladores REST | Exponer la API al frontend React |
+| Interfaz | `com.melyfaciales.dto` | Objetos de transferencia de la API | Transportar datos entre la API y el cliente |
+| Negocio | `com.melyfaciales.service` | Interfaces de aplicación y servicios | Coordinar los casos de uso |
+| Infraestructura | `com.melyfaciales.repository` | Repositorios JPA | Persistir y recuperar entidades |
+| Infraestructura | `com.melyfaciales.infrastructure` | Almacenamiento de medios y configuración | Aislar detalles técnicos |
+| Dominio | `com.melyfaciales.domain` | Entidades, enums y reglas | Representar Mely Faciales |
+
+La implementación usa la convención estándar de Java en inglés. En la construcción 1 están implementados `domain`, `repository` e `infrastructure`; `controller`, `service` y `dto` contienen únicamente `package-info.java` y se completarán en las construcciones 2 a 5. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 
 ![Paquetes del diseño](<images/modelo-de-diseno/paquetes-diseno.png>)
 
@@ -92,15 +96,15 @@ No son interfaces gráficas: son contratos de aplicación entre subsistemas. La 
 
 | Clase de análisis | Clase de diseño | Implementación prevista |
 |---|---|---|
-| `CI_CatalogoServicios` | `ServicioController` | `@RestController` en `com.melyfaciales.interfaz` |
-| `CC_GestorServicios` | `ServicioService` | `@Service` que implementa `GestionServicios` |
-| `CE_Servicio` | `Servicio` | `@Entity` JPA con tipos Java |
-| `CI_FormularioReseña` | `ResenaController` | `@RestController` |
-| `CC_GestorReseñas` | `ResenaService` | `@Service` |
-| `CE_Reseña` | `Resena` | `@Entity` JPA |
-| `CC_GestorMedios` | `DiscoMediaStorage` | Implementación de `MediaStorage` |
-| `CI_WhatsApp` | `WhatsAppLinkGenerator` | Implementación de `GeneradorEnlacesWhatsApp` |
-| `CE_Administradora` | `Administradora` | `@Entity` JPA |
+| `CI_CatalogoServicios` | `ServicioController` | `@RestController` en `com.melyfaciales.controller`; DTO en `com.melyfaciales.dto` |
+| `CC_GestorServicios` | `ServicioService` | `@Service` que implementa `GestionServicios` en `com.melyfaciales.service` |
+| `CE_Servicio` | `Servicio` | `@Entity` JPA con tipos Java en `com.melyfaciales.domain` |
+| `CI_FormularioReseña` | `ResenaController` | `@RestController` en `com.melyfaciales.controller` |
+| `CC_GestorReseñas` | `ResenaService` | `@Service` en `com.melyfaciales.service` |
+| `CE_Reseña` | `Resena` | `@Entity` JPA en `com.melyfaciales.domain` |
+| `CC_GestorMedios` | `DiscoMediaStorage` | Implementación de `MediaStorage` en `com.melyfaciales.infrastructure` |
+| `CI_WhatsApp` | `WhatsAppLinkGenerator` | Implementación de `GeneradorEnlacesWhatsApp` en `com.melyfaciales.service` |
+| `CE_Administradora` | `Administradora` | `@Entity` JPA en `com.melyfaciales.domain` |
 
 Las clases del diseño especifican visibilidad, atributos, tipos y operaciones con sintaxis del lenguaje elegido.
 
@@ -136,7 +140,7 @@ Las clases del diseño especifican visibilidad, atributos, tipos y operaciones c
 - El modelo de análisis es conceptual; el modelo de diseño es físico y conserva su estructura como esquema de implementación.
 - El diseño especifica visibilidad, tipos y operaciones usando la sintaxis del lenguaje elegido.
 - El resultado principal es el modelo de diseño, integrado por clases del diseño, paquetes, subsistemas e interfaces de aplicación.
-- La arquitectura en capas garantiza dependencias descendentes entre presentación, negocio, infraestructura y dominio.
+- La arquitectura en capas garantiza dependencias descendentes entre Controller/DTO, Service, Repository/Infrastructure y Domain.
 - El modelo de despliegue describe los nodos, sus conexiones y la ubicación física de los componentes.
 - Los mecanismos de diseño hacen homogénea y controlada la implementación de requisitos comunes.
 - El modelado web concreta las páginas cliente, las páginas servidor y los formularios con relaciones `<<Build>>`, `<<submit>>` y `<<redirect>>`.
@@ -144,4 +148,4 @@ Las clases del diseño especifican visibilidad, atributos, tipos y operaciones c
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-11-25*
+*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-03*
