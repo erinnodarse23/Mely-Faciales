@@ -1,4 +1,4 @@
-package com.melyfaciales.dominio;
+package com.melyfaciales.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

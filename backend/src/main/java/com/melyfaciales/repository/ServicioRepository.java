@@ -1,6 +1,6 @@
-package com.melyfaciales.infraestructura;
+package com.melyfaciales.repository;
 
-import com.melyfaciales.dominio.Servicio;
+import com.melyfaciales.domain.Servicio;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;

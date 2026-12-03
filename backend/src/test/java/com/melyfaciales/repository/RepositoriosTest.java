@@ -1,12 +1,12 @@
-package com.melyfaciales.infraestructura;
+package com.melyfaciales.repository;
 
-import com.melyfaciales.dominio.Administradora;
-import com.melyfaciales.dominio.EstadoResena;
-import com.melyfaciales.dominio.Publicacion;
-import com.melyfaciales.dominio.Resena;
-import com.melyfaciales.dominio.Rol;
-import com.melyfaciales.dominio.Servicio;
-import com.melyfaciales.dominio.TipoPublicacion;
+import com.melyfaciales.domain.Administradora;
+import com.melyfaciales.domain.EstadoResena;
+import com.melyfaciales.domain.Publicacion;
+import com.melyfaciales.domain.Resena;
+import com.melyfaciales.domain.Rol;
+import com.melyfaciales.domain.Servicio;
+import com.melyfaciales.domain.TipoPublicacion;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

@@ -1,4 +1,4 @@
-package com.melyfaciales.infraestructura;
+package com.melyfaciales.infrastructure;
 
 public interface MediaStorage {
 

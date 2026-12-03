@@ -1,7 +1,7 @@
-package com.melyfaciales.infraestructura;
+package com.melyfaciales.repository;
 
-import com.melyfaciales.dominio.EstadoResena;
-import com.melyfaciales.dominio.Resena;
+import com.melyfaciales.domain.EstadoResena;
+import com.melyfaciales.domain.Resena;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;

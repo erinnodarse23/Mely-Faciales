@@ -1,4 +1,4 @@
-package com.melyfaciales.dominio;
+package com.melyfaciales.domain;
 
 public enum TipoPublicacion {
     FOTO,
