@@ -1,11 +1,11 @@
 # Gestión de la calidad y pruebas
 
-> **Resumen ejecutivo.** Se consolida en un solo documento la gestión de la calidad y la fase de prueba de Mely Faciales. Scrum es la metodología única; PMBOK y CMMI se usan solo como marcos de referencia y UML como notación única. Se cubren los atributos de calidad mapeados a RNF-01 a RNF-10, el costo de la calidad, PPQA, la verificación y la validación, el ciclo de pruebas, los niveles y tipos, el diseño de casos desde CU-03 y la prueba del camino básico de `ResenaService.publicar`. Los quince casos CP diseñados siguen pendientes de ejecución; la construcción 1 ya ejecutó 22 pruebas JUnit 5 de dominio, repositorios y almacenamiento. Los estados distinguen lo aplicado en código de lo previsto para las construcciones 2 a 6.
+> **Resumen ejecutivo.** Se consolida en un solo documento la gestión de la calidad y la fase de prueba de Mely Faciales. Scrum es la metodología única; PMBOK y CMMI se usan solo como marcos de referencia y UML como notación única. Se cubren los atributos de calidad mapeados a RNF-01 a RNF-10, el costo de la calidad, PPQA, la verificación y la validación, el ciclo de pruebas, los niveles y tipos, el diseño de casos desde CU-03 y la prueba del camino básico de `ResenaService.publicar`. Los quince casos CP diseñados siguen pendientes de ejecución; la construcción 1 ya ejecutó 22 pruebas JUnit 5 de dominio, repositorios y almacenamiento. La foto obligatoria y la gestión de servicios, tratamientos, precios y «Sobre mí» se reflejan en los CP existentes y en el alcance previsto para las construcciones 4 y 5, sin añadir ni quitar casos.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.0 |
-| Estado | Aprobado para Sprint 0; construcción 1 verificada en Sprint 1 |
+| Versión | 1.1 |
+| Estado | Aprobado para Sprint 0; construcción 1 verificada; alcance nuevo previsto para las construcciones 4 y 5 |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -24,7 +24,7 @@ Este documento reúne la disciplina de calidad y la estrategia de pruebas del pr
 | CMMI | Referencia de PPQA, verificación y validación | Solo como prácticas aplicables al proyecto |
 | UML | Notación única de los modelos, de los tres flujos de actividad y del grafo de flujo | Un solo lenguaje de modelado |
 
-El alcance cubre los requisitos funcionales RF-03 y RF-04, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en la construcción 1 se declara **Ejecutado**, lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. La construcción 1 se cerró con 22 pruebas en verde; los CP-03 y CP-B siguen sin ejecutar.
+El alcance cubre los requisitos funcionales RF-03 y RF-04, la gestión de RF-08 y los requisitos RF-10 a RF-12, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en la construcción 1 se declara **Ejecutado**, lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. La construcción 1 se cerró con 22 pruebas en verde; los CP-03 y CP-B siguen sin ejecutar. La ampliación de alcance se marca como prevista para las construcciones 4 y 5.
 
 ## 2. Calidad de software
 La calidad de software es el grado en que un producto, componente o proceso cumple las necesidades y expectativas de las interesadas. Se mide sobre los requisitos explícitos y sobre las características implícitas esperadas en un producto profesional: menos defectos, mejor situación económica y clientas satisfechas.
@@ -108,7 +108,7 @@ La generación sigue tres pasos: identificar escenarios, derivar al menos un cas
 | Escenario de CU-03 | Condición que lo activa | Caso derivado |
 |---|---|---|
 | Publicación con foto | Datos válidos y foto JPG | CP-03-05 |
-| Publicación sin foto | Datos válidos sin foto | CP-03-04 |
+| Foto ausente o inválida | Datos válidos sin foto o con foto inválida | CP-03-04 |
 | Nombre ausente | Nombre vacío o solo espacios | CP-03-01 y CP-03-08 |
 | Valoración inválida | Valoración 0 o 6 | CP-03-02 y CP-03-03 |
 | Comentario ausente | Comentario vacío | CP-03-06 |
@@ -119,15 +119,15 @@ La generación sigue tres pasos: identificar escenarios, derivar al menos un cas
 La matriz de casos recoge objetivo, precondición, entrada, pasos, resultado esperado y trazabilidad. Los valores se eligen dentro del rango, por debajo y por encima del intervalo, y según las reglas de negocio: la valoración va de 1 a 5, el nombre y el comentario no pueden estar vacíos y el servicio debe existir. Estos últimos son los valores límite y de regla de negocio que alimentan la matriz de la sección 8.
 
 ## 7. Caja blanca
-Se analiza `ResenaService.publicar`, que valida los datos, guarda la foto opcional mediante `MediaStorage` y persiste la reseña con estado `PUBLICADA`. El pseudocódigo conservado es:
+Se analiza `ResenaService.publicar`, que valida los datos, exige una foto válida, la guarda mediante `MediaStorage` y persiste la reseña con estado `PUBLICADA`. El pseudocódigo conservado es:
 
 ```text
 1  publicar(resena):
 2    si nombreClienta.esVacio(): lanzar ValidacionException
 3    si valoracionFueraDeRango(resena.valoracion): lanzar ValidacionException
 4    si comentario.esVacio(): lanzar ValidacionException
-5    si foto != null: fotoUrl = mediaStorage.guardarFoto(foto)
-6    si foto == null: fotoUrl = null
+5    si foto == null o !fotoValida(foto): lanzar ValidacionException
+6    fotoUrl = mediaStorage.guardarFoto(foto)
 7    resena.fotoUrl = fotoUrl
 8    resena.estado = PUBLICADA
 9    resenaRepository.save(resena)
@@ -145,20 +145,21 @@ Se analiza `ResenaService.publicar`, que valida los datos, guarda la foto opcion
 | 5 | Lanzar excepción por valoración inválida. |
 | 6 | Predicado: comentario vacío. |
 | 7 | Lanzar excepción por comentario inválido. |
-| 8 | Predicado: foto no nula. |
-| 9 | Guardar foto y obtener `fotoUrl`. |
-| 10 | Asignar estado `PUBLICADA` y guardar la reseña. |
-| 11 | Retornar el DTO con respuesta `201 Created`. |
+| 8 | Predicado: foto ausente o inválida. |
+| 9 | Lanzar excepción por foto ausente o inválida. |
+| 10 | Guardar foto y obtener `fotoUrl`. |
+| 11 | Asignar estado `PUBLICADA` y guardar la reseña. |
+| 12 | Retornar el DTO con respuesta `201 Created`. |
 
-El grafo tiene 11 nodos y 14 aristas, con cuatro nodos predicado en las líneas 2, 3, 4 y 5. La complejidad ciclomática coincide por tres vías: `V(G)=P+1=A-N+2=5`, con cinco regiones incluida la exterior. Por tanto hacen falta cinco caminos independientes.
+El grafo tiene 12 nodos y 15 aristas, con cuatro nodos predicado en las líneas 2, 3, 4 y 5. La complejidad ciclomática coincide por tres vías: `V(G)=P+1=A-N+2=5`, con cinco regiones incluida la exterior. Por tanto hacen falta cinco caminos independientes.
 
 | Camino | Secuencia de nodos | Condición que introduce | Resultado esperado |
 |---|---|---|---|
-| C1 | 1-2-3-11 | Nombre vacío, verdadero | Excepción de validación |
-| C2 | 1-2-4-5-11 | Valoración fuera de rango, verdadero | Excepción de validación |
-| C3 | 1-2-4-6-7-11 | Comentario vacío, verdadero | Excepción de validación |
-| C4 | 1-2-4-6-8-9-10-11 | Foto presente, verdadero | Guarda foto y reseña; responde `201` |
-| C5 | 1-2-4-6-8-10-11 | Foto presente, falso | Guarda reseña sin `fotoUrl`; responde `201` |
+| C1 | 1-2-3-12 | Nombre vacío, verdadero | Excepción de validación |
+| C2 | 1-2-4-5-12 | Valoración fuera de rango, verdadero | Excepción de validación |
+| C3 | 1-2-4-6-7-12 | Comentario vacío, verdadero | Excepción de validación |
+| C4 | 1-2-4-6-8-10-11-12 | Foto presente y válida, falso | Guarda foto y reseña; responde `201` |
+| C5 | 1-2-4-6-8-9-12 | Foto ausente o inválida, verdadero | Excepción de validación antes de tocar almacenamiento |
 
 | Id | Camino | Datos de entrada | Resultado esperado |
 |---|---|---|---|
@@ -166,7 +167,7 @@ El grafo tiene 11 nodos y 14 aristas, con cuatro nodos predicado en las líneas 
 | CP-B-02 | C2 | Nombre válido, valoración 0, comentario válido | `ValidacionException` antes de tocar almacenamiento |
 | CP-B-03 | C3 | Nombre válido, valoración 4, comentario vacío | `ValidacionException` antes de tocar almacenamiento |
 | CP-B-04 | C4 | Datos válidos y foto JPG | Se invoca `guardarFoto` y luego `save` |
-| CP-B-05 | C5 | Datos válidos sin foto | No se invoca `guardarFoto`; `fotoUrl` queda null y se ejecuta `save` |
+| CP-B-05 | C5 | Datos válidos sin foto o con foto inválida | `ValidacionException` antes de tocar almacenamiento |
 
 ## 8. Casos de prueba y ejecución prevista
 Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. Todos están diseñados; ninguno tiene resultado real registrado.
@@ -176,13 +177,15 @@ Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. 
 | CP-03-01 | Nombre vacío; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RF-03, CU-03 |
 | CP-03-02 | Valoración 0; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; mensaje de rango inválido | RF-03, CU-03 |
 | CP-03-03 | Valoración 6; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; mensaje de rango inválido | RF-03, CU-03 |
-| CP-03-04 | Valoración 1; sin foto | Enviar `POST /api/resenas` y consultar el muro | `201 Created`; reseña `PUBLICADA` sin `fotoUrl` | RF-03, RF-04, CU-03 |
+| CP-03-04 | Valoración 1; foto ausente o inválida | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RF-03, CU-03 |
 | CP-03-05 | Valoración 5; foto JPG válida | Enviar `POST /api/resenas` con la foto | `201 Created`; reseña `PUBLICADA` con `fotoUrl` no vacía | RF-03, RNF-09, CU-03 |
 | CP-03-06 | Comentario vacío; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RF-03, CU-03 |
 | CP-03-07 | Servicio inexistente; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; servicio no reconocido | RF-03, CU-03 |
 | CP-03-08 | Nombre con solo espacios en blanco | Enviar `POST /api/resenas` | `400 Bad Request`; validación de entradas | RNF-05, CU-03 |
 | CP-03-09 | Comentario con acentos y caracteres especiales | Enviar `POST /api/resenas` y consultar el muro | `201 Created`; el texto se muestra sin alterar | RNF-10, RF-04, CU-03 |
 | CP-03-10 | Campo señuelo rellenado; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RNF-05, CU-03 |
+
+La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a RF-12) se verificará en las construcciones 4 y 5 con pruebas de API previstas; no se añaden ni se quitan CP numerados. La foto obligatoria se cubre con CP-03-04, CP-03-05 y CP-B-05.
 
 | Capa | Herramienta | Qué cubre | Estado |
 |---|---|---|---|
@@ -204,6 +207,7 @@ Los quince casos están diseñados pero **NO ejecutados**. Las 22 pruebas de la 
 | RNF-05 Seguridad | CP-03-08 y CP-03-10 | Diseñado, no ejecutado |
 | RNF-09 Almacenamiento de medios | CP-03-05 y CP-B-04 | Diseñado, no ejecutado |
 | RNF-10 Idioma | CP-03-09 | Diseñado, no ejecutado |
+| RF-08 y RF-10 a RF-12 Gestión, «Sobre mí» y tratamientos | Previstos para las construcciones 4 y 5; sin CP numerado adicional | Previsto, no ejecutado |
 | CU-03 Publicar reseña | Los quince casos | Diseñado, no ejecutado |
 | Construcción 5 del documento 10 | CP-03-01 a CP-03-10 y CP-B-01 a CP-B-05 | Diseñado, no ejecutado |
 

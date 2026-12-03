@@ -66,7 +66,7 @@ Los grupos de proceso no son fases: se repiten en cada sprint y se diferencian d
 | Área | Aplicación en el proyecto |
 |---|---|
 | Integración | Coordinación entre documentación, backend, frontend y despliegue. |
-| Alcance | RF-01 a RF-09 y CU-01 a CU-08; se controla la corrupción de alcance. |
+| Alcance | RF-01 a RF-12 y CU-01 a CU-08; se controla la corrupción de alcance. |
 | Cronograma | Sprints de una semana y construcciones ordenadas del documento 10. |
 | Costos | Sin presupuesto formal; se registran decisiones que impactan infraestructura en un ADR posterior. |
 | Calidad | Modelo UML, listas de chequeo y casos de prueba del documento 11. |

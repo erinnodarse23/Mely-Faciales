@@ -1,12 +1,12 @@
 # Realizaciones de caso de uso — Diseño
 
-> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales y 16 diagramas referenciados desde `images/modelo-de-diseno/`.
+> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales y 16 diagramas referenciados desde `images/modelo-de-diseno/`. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como previsto para las construcciones 4 y 5.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.0 |
-| Estado | Aprobado para Sprint 0 |
-| Actualizado | 2026-11-25 |
+| Versión | 1.1 |
+| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
+| Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -16,29 +16,29 @@
 
 ## 1. Realizaciones de caso de uso — Diseño
 
-### CU-01 — Consultar catálogo de servicios
-`ServicioController` expone `GET /api/servicios`; `ServicioService` delega en `ServicioRepository` y convierte entidades en DTO.
+### CU-01 — Consultar catálogo de servicios y tratamientos
+`ServicioController` expone `GET /api/servicios`; `ServicioService` delega en `ServicioRepository` y convierte entidades en DTO. La portada muestra «Sobre mí» como primer bloque y el carrusel de tratamientos activos ordenados por `orden`; el servicio grande es desplegable y muestra sus tratamientos asociados. Alcance previsto para la construcción 4.
 
 **Subsistema:** `SubsistemaCatalogo` · **Interfaz:** `GestionServicios`
 - Clases: ![Clases CU-01](<images/realizaciones-de-caso-de-uso/CU-01-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-01](<images/realizaciones-de-caso-de-uso/CU-01-colaboracion-diseno.png>)
-- Mensajes: 1. GET /api/servicios · 2. listarActivos() · 3. findByActivoTrue() · 4. consulta JPA (PostgreSQL) · alt hay servicios activos: entidades, lista, DTO, 200 OK · else sin servicios activos: Próximamente.
+- Mensajes: 1. GET /api/servicios · 2. listarSobreMi() · 3. findFirst() · 4. listarActivos() · 5. findByActivoTrue() · 6. listarTratamientos() · 7. findByActivoTrueOrderByOrden() · alt hay servicios y tratamientos activos: contenido, listas, DTO, 200 OK · else sin servicios activos: Próximamente.
 
 ### CU-02 — Ver detalle de servicio
-Incluye `Publicacion` como fuente del micro-video o la imagen de portada; si no hay video, se devuelve `imagenUrl`.
+Incluye `Publicacion` como fuente del micro-video o la imagen de portada; si no hay video, se devuelve `imagenUrl`. El DTO incorpora `precio` y los tratamientos asociados por la relación N:M `servicio_microservicio`; el servicio se muestra desplegable. Alcance previsto para la construcción 4.
 
 **Subsistema:** `SubsistemaCatalogo` · **Interfaz:** `GestionServicios`
 - Clases: ![Clases CU-02](<images/realizaciones-de-caso-de-uso/CU-02-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-02](<images/realizaciones-de-caso-de-uso/CU-02-colaboracion-diseno.png>)
-- Mensajes: 1. GET /api/servicios/{id} · 2. obtenerDetalle(id) · 3. findById(id) · 4. findByServicio(id) · alt hay video: DTO con videoUrl y 200 OK · else sin video: DTO con imagenUrl.
+- Mensajes: 1. GET /api/servicios/{id} · 2. obtenerDetalle(id) · 3. findById(id) · 4. findByServicio(id) · 5. findTratamientosByServicio(id) · alt hay video y tratamientos: DTO con precio, videoUrl y tratamientos, 200 OK · else sin video: DTO con imagenUrl · else sin tratamientos: DTO sin lista de tratamientos.
 
 ### CU-03 — Publicar reseña
-`ResenaService` usa `MediaStorage` antes de persistir; la reseña nace con `estado=PUBLICADA`.
+`ResenaService` usa `MediaStorage` antes de persistir; la reseña nace con `estado=PUBLICADA`. La foto es obligatoria porque no hay registro de usuarios; una foto ausente o inválida devuelve error. Alcance previsto para la construcción 5.
 
 **Subsistema:** `SubsistemaResenas` + `SubsistemaMedios` · **Interfaz:** `GestionResenas` + `MediaStorage`
 - Clases: ![Clases CU-03](<images/realizaciones-de-caso-de-uso/CU-03-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-03](<images/realizaciones-de-caso-de-uso/CU-03-colaboracion-diseno.png>)
-- Mensajes: 1. POST /api/resenas · 2. publicar(datos) · alt datos válidos: validar; alt con foto: guardarFoto(opcional) y fotoUrl, else sin foto: omitirFoto(); guardar(Resena), DTO, 201 Created · else datos inválidos: 400 Bad Request.
+- Mensajes: 1. POST /api/resenas · 2. publicar(datos) · alt datos válidos: validar; alt foto presente y válida: guardarFoto(foto) y fotoUrl; guardar(Resena), DTO, 201 Created · else foto ausente o inválida: 400 Bad Request · else datos inválidos: 400 Bad Request.
 
 ### CU-04 — Consultar muro de reseñas
 Filtra por `EstadoResena.PUBLICADA`.
@@ -72,11 +72,11 @@ Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio.
 - Colaboración: ![Colaboración CU-07](<images/realizaciones-de-caso-de-uso/CU-07-colaboracion-diseno.png>)
 - Mensajes: 1. /admin · 2. Mostrar formulario · 3. usuario y clave · 4. POST /api/auth/login · 5. autenticar · 6. buscarPorUsuario · 7. resultado · alt credenciales válidas y sesión inactiva: Sesion ADMIN, 200 OK y Panel · else credenciales inválidas: 401 · else sesión ya activa: mensaje.
 
-### CU-08 — Gestionar contenido del catálogo
-Permite cambiar texto y/o video sin volver a desplegar; el video se sube vía `MediaStorage`.
+### CU-08 — Gestionar servicios, tratamientos, precios y contenido «Sobre mí»
+Permite dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin volver a desplegar; el video se sube vía `MediaStorage`. La baja de un servicio es lógica (`activo = false`) para no perder reseñas por la FK RESTRICT. Alcance previsto para la construcción 5.
 
 **Subsistema:** `SubsistemaCatalogo` + `SubsistemaMedios` · **Interfaz:** `GestionServicios` + `MediaStorage`
 - Clases: ![Clases CU-08](<images/realizaciones-de-caso-de-uso/CU-08-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-08](<images/realizaciones-de-caso-de-uso/CU-08-colaboracion-diseno.png>)
-- Mensajes: 1. Editar servicio · 2. PUT /api/servicios/{id} · 3. actualizar · alt servicio válido: alt con video: guardarVideo(opcional) y videoUrl, else solo texto: mantener video anterior; guardar(servicio), ServicioDTO, 200 OK y catálogo actualizado · else error al guardar: 500.
+- Mensajes: 1. Gestionar contenido · 2. POST/PUT /api/servicios · 3. POST/PUT /api/microservicios · 4. PUT /api/sobre-mi · 5. actualizar · alt contenido válido: alt con video: guardarVideo(opcional) y videoUrl, else solo texto: mantener video anterior; guardar(servicio o microservicio), DTO, 200 OK y contenido actualizado · else error al guardar: 500. La baja de servicio usa DELETE lógico con `activo = false`.
 

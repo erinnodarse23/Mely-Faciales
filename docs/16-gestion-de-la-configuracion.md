@@ -72,7 +72,7 @@ Los nombres de archivos y carpetas no llevan acentos y cada documento tiene una 
 | Documentos | Dos dígitos, guion y tema sin acentos | `docs/16-gestion-de-la-configuracion.md` |
 | Imágenes | Nombre del flujo en minúsculas con guiones y extensión `.png` | `docs/images/gestion-de-la-configuracion/flujo-lineas-base.png` |
 | Fuentes de diagramas | Mismo nombre que la imagen con extensión `.mmd`, en el directorio temporal | `flujo-auditoria-configuracion.mmd` |
-| Requisitos funcionales | Prefijo `RF-` y número de dos dígitos | RF-01 a RF-09 |
+| Requisitos funcionales | Prefijo `RF-` y número de dos dígitos | RF-01 a RF-12 |
 | Casos de uso | Prefijo `CU-` y número de dos dígitos | CU-01 a CU-08 |
 
 ## 5. Líneas base y herramienta

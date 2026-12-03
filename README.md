@@ -8,7 +8,14 @@
 Web publicitaria para **Mely Faciales**: catálogo de tratamientos faciales con micro-videos, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcción 1 completada (base técnica del backend, sin casos de uso), con 22 pruebas JUnit 5 en verde y paquetes Java alineados con la convención estándar en inglés.
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcción 1 completada (base técnica del backend, sin casos de uso), con 22 pruebas JUnit 5 en verde y paquetes Java alineados con la convención estándar en inglés. El nuevo alcance de tratamientos, precios, contenido «Sobre mí» y foto obligatoria está documentado como previsto para las construcciones 4 y 5; todavía no se implementa.
+
+## Alcance previsto (construcciones 4 y 5)
+- `MicroServicio`: nombre, descripción breve, micro-video, orden y activo; relación N:M con `Servicio` mediante `servicio_microservicio`.
+- `Servicio.precio` y gestión de alta, edición y baja lógica de servicios y tratamientos.
+- `Resena.fotoUrl` obligatoria, porque no hay registro de usuarios.
+- Contenido «Sobre mí» editable en base de datos y visible como primer bloque de la página, gestionado desde CU-08.
+- Las tablas `microservicios`, `servicio_microservicio` y `sobre_mi` aún no existen en `schema.sql`; la base local de la construcción 1 conserva cuatro tablas.
 
 ## Equipo
 - **Product Owner:** Mely (dueña del negocio) + Erin Nodarse (responsable técnico).

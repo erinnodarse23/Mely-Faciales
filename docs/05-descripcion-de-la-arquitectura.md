@@ -1,12 +1,12 @@
 # Descripción de la arquitectura
 
-> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales.
+> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como previsto para las construcciones 4 y 5.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.0 |
-| Estado | Aprobado para Sprint 0 |
-| Actualizado | 2026-11-25 |
+| Versión | 1.1 |
+| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
+| Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -35,7 +35,7 @@ La configuración prevista es mantener la VM siempre activa frente a una opción
 | Cliente | Navegar el catálogo, enviar reseñas y abrir WhatsApp | Navegador moderno en Android, iOS, Windows o Linux | 2 GB RAM y conexión a Internet |
 | Servidor Web | Publicar el build estático del frontend | Servidor de archivos estáticos con HTTPS | Servicio gestionado, sin administración de sistema operativo |
 | Servidor de Aplicaciones | Ejecutar la API REST, la lógica de negocio y el almacenamiento de medios | Linux, Java 25 LTS, Spring Boot 4.1, `DiscoMediaStorage` | 2 vCPU, 2 GB RAM, 20 GB SSD |
-| Servidor de Datos | Almacenar servicios, reseñas, publicaciones y usuarios | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
+| Servidor de Datos | Almacenar servicios, tratamientos, precios, contenido «Sobre mí», reseñas, publicaciones y usuarios | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
 | WhatsApp | Servicio externo de contacto | Aplicación WhatsApp en el dispositivo del cliente | Sin requisitos locales en el sistema |
 
 Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a WhatsApp, y JDBC sobre TCP 5432 entre la API y PostgreSQL.
@@ -47,18 +47,18 @@ Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a
 |---|---|---|
 | Cliente | Componentes React y DTO de interfaz | Build del frontend en el navegador |
 | Servidor Web | Interfaz de usuario estática | HTML, CSS y JavaScript generados por Vite |
-| Servidor de Aplicaciones | `ServicioController`, `ResenaController`, `AuthController`, servicios, repositorios, `MediaStorage` | `mely-faciales.jar` más volumen de medios |
-| Servidor de Datos | Entidades `Servicio`, `Publicacion`, `Resena`, `Administradora` | Esquema `mely_faciales` en PostgreSQL |
+| Servidor de Aplicaciones | `ServicioController`, `ResenaController`, `AuthController`, servicios, repositorios, `MediaStorage`; gestión de tratamientos, precios y «Sobre mí» (prevista) | `mely-faciales.jar` más volumen de medios |
+| Servidor de Datos | Entidades `Servicio`, `MicroServicio`, `SobreMi`, `Publicacion`, `Resena`, `Administradora`; tabla de unión `servicio_microservicio` (previstas) | Esquema `mely_faciales` en PostgreSQL |
 
 ### 1.4 Mecanismos de diseño
 | Mecanismo | Elementos del proyecto | Requisito atendido |
 |---|---|---|
-| Persistencia | Spring Data JPA, `ServicioRepository`, `ResenaRepository`, `PublicacionRepository` | RF-01 a RF-08, RNF-06 |
-| Autorización | Spring Security, `AuthController`, `GestionIdentidad`, rol ADMIN | RF-06, RF-07, RNF-05 |
-| Transacciones | `@Transactional` en `ResenaService` y `ServicioService` | Consistencia entre reseña o servicio y sus medios |
+| Persistencia | Spring Data JPA, `ServicioRepository`, `ResenaRepository`, `PublicacionRepository`, `MicroServicioRepository`, `SobreMiRepository` | RF-01 a RF-12, RNF-06 |
+| Autorización | Spring Security, `AuthController`, `GestionIdentidad`, rol ADMIN | RF-06, RF-07, RF-08, RNF-05 |
+| Transacciones | `@Transactional` en `ResenaService` y `ServicioService` | Consistencia entre reseña o servicio y sus medios, tratamientos y «Sobre mí» |
 | Registro de trazas | Logging por solicitud con identificador de correlación | RNF-05, RNF-08 |
 | Almacenamiento de medios | `MediaStorage` y `DiscoMediaStorage` | RF-03, RF-08, RNF-09 |
 | Generación de enlaces | `GeneradorEnlacesWhatsApp`, `WhatsAppLinkGenerator` | RF-05 |
 
-Estos mecanismos refinan los mecanismos de análisis y se aplican de forma homogénea en todos los casos de uso.
+Estos mecanismos refinan los mecanismos de análisis y se aplican de forma homogénea en todos los casos de uso. Las entidades y tablas de tratamientos, precios y «Sobre mí» están previstas para las construcciones 4 y 5; el despliegue de la construcción 1 solo contiene las cuatro tablas actuales.
 

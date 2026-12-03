@@ -1,12 +1,12 @@
 # Modelo de Análisis del Sistema
 
-> **Resumen ejecutivo.** 8 casos de uso, 17 clases del análisis y 18 diagramas (1 global, 1 de paquetes, 8 de clases y 8 de colaboración). Los diagramas se referencian desde `images/diagramas de clases del analisis/`, salvo el modelo global, que se incrusta en la sección 3.
+> **Resumen ejecutivo.** 8 casos de uso, 19 clases del análisis y 18 diagramas (1 global, 1 de paquetes, 8 de clases y 8 de colaboración). Los diagramas se referencian desde `images/diagramas de clases del analisis/`, salvo el modelo global, que se incrusta en la sección 3. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se documenta como previsto para las construcciones 4 y 5.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.1 |
-| Estado | Aprobado para Sprint 0 |
-| Actualizado | 2026-11-25 |
+| Versión | 1.2 |
+| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
+| Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -26,14 +26,14 @@ Actores: Cliente (primario), Administradora = Mely (secundario), WhatsApp (siste
 
 | ID | Caso de Uso | Actor | Prioridad |
 |---|---|---|---|
-| CU-01 | Consultar catálogo de servicios | Cliente | Alta |
-| CU-02 | Ver detalle de servicio (micro-video + descripción) | Cliente | Alta |
-| CU-03 | Publicar reseña (foto, valoración, servicio, comentario) | Cliente | Alta |
+| CU-01 | Consultar catálogo de servicios y tratamientos | Cliente | Alta |
+| CU-02 | Ver detalle de servicio (micro-video, descripción y tratamientos) | Cliente | Alta |
+| CU-03 | Publicar reseña (foto obligatoria, valoración, servicio, comentario) | Cliente | Alta |
 | CU-04 | Consultar muro de reseñas | Cliente | Alta |
 | CU-05 | Contactar por WhatsApp según servicio | Cliente | Alta |
 | CU-06 | Eliminar reseña | Administradora | Alta |
 | CU-07 | Iniciar sesión | Administradora | Alta |
-| CU-08 | Gestionar contenido del catálogo sin volver a desplegar | Administradora | Media |
+| CU-08 | Gestionar servicios, tratamientos, precios y contenido «Sobre mí» sin volver a desplegar | Administradora | Media |
 
 ## 3. Paquetes y clases del análisis
 Paquetes: `Paquete_Interfaz` (Boundary), `Paquete_Negocio` (Control), `Paquete_Dominio` (Entity).
@@ -56,39 +56,43 @@ Paquetes: `Paquete_Interfaz` (Boundary), `Paquete_Negocio` (Control), `Paquete_D
 | Interfaz | CI_PanelAdmin | Interfaz | Listado y borrado de reseñas |
 | Interfaz | CI_Login | Interfaz | Credenciales de administradora |
 | Interfaz | CI_WhatsApp | Interfaz | Frontera con WhatsApp (sistema externo) |
-| Control | CC_GestorServicios | Negocio | Consulta y gestión del catálogo |
+| Control | CC_GestorServicios | Negocio | Consulta y gestión del catálogo, tratamientos, precios y «Sobre mí» |
 | Control | CC_GestorReseñas | Negocio | Validar, crear, listar y eliminar |
 | Control | CC_GestorMedios | Negocio | Guardar fotos/videos vía MediaStorage |
 | Control | CC_GestorAutenticación | Negocio | Sesión y rol ADMIN |
 | Control | CC_GestorWhatsApp | Negocio | Construir wa.me con mensaje contextual |
-| Entidad | CE_Servicio | Dominio | id, nombre, descripción, videoUrl, imagenUrl, activo |
-| Entidad | CE_Reseña | Dominio | id, nombreClienta, servicio, valoración, comentario, fotoUrl, estado, fecha |
+| Entidad | CE_Servicio | Dominio | id, nombre, descripción, videoUrl, imagenUrl, precio, activo |
+| Entidad | CE_MicroServicio | Dominio | id, nombre, descripción breve, videoUrl, orden, activo |
+| Entidad | CE_SobreMi | Dominio | dirección, frase, fotoUrl |
+| Entidad | CE_Reseña | Dominio | id, nombreClienta, servicio, valoración, comentario, fotoUrl (obligatoria), estado, fecha |
 | Entidad | CE_Publicacion | Dominio | Galería: tipo FOTO/VIDEO, url, descripción |
 | Entidad | CE_Administradora | Dominio | usuario, nombre, rol |
+
+`CE_Servicio` y `CE_MicroServicio` se relacionan en N:M mediante la tabla de unión `servicio_microservicio`: un tratamiento puede pertenecer a varios servicios grandes. `CE_SobreMi` alimenta el primer bloque de la página. Estas clases y relaciones están previstas para las construcciones 4 y 5; no existen aún en el código de la construcción 1.
 
 **Diagrama global:** ![Modelo global de clases del análisis](<images/diagramas de clases del analisis/clases/modelo-analisis-clases.png>)
 
 ## 4. Realizaciones de los casos de uso
 Para cada caso de uso se entrega un diagrama de clases del análisis y un diagrama de colaboración con mensajes numerados sobre enlaces; los escenarios alternos van en trazo discontinuo.
 
-### CU-01 — Consultar catálogo de servicios
-Actor: Cliente. Precondición: web accesible. Postcondición: catálogo visible.
-Flujo principal: entra → ve el catálogo. Alterno: sin servicios activos muestra "Próximamente".
+### CU-01 — Consultar catálogo de servicios y tratamientos
+Actor: Cliente. Precondición: web accesible. Postcondición: catálogo visible, con «Sobre mí» como primer bloque y carrusel de tratamientos.
+Flujo principal: entra → ve «Sobre mí», el catálogo y el carrusel de tratamientos activos. Alterno: sin servicios activos muestra "Próximamente".
 - Diagrama de clases: ![Diagrama de clases CU-01](<images/diagramas de clases del analisis/clases/CU-01-clases.png>)
 - Diagrama de colaboración: ![Colaboración CU-01](<images/diagramas de clases del analisis/colaboracion/CU-01-colaboracion.png>)
-- Mensajes principales: 1: Entra · 2: mostrarCatalogo() · 3: listarServicios() · 4: buscarActivos() · 5: servicios · 6: lista · 7: Mostrar catálogo / 7a: Sin servicios activos: Próximamente.
+- Mensajes principales: 1: Entra · 2: mostrarCatalogo() · 3: listarSobreMi() · 4: listarServicios() · 5: buscarActivos() · 6: listarTratamientos() · 7: buscarActivosOrdenados() · 8: contenido y listas · 9: Mostrar «Sobre mí», catálogo y carrusel / 9a: Sin servicios activos: Próximamente.
 
 ### CU-02 — Ver detalle de servicio
-Actor: Cliente. Postcondición: detalle con video/descripción visible. Alternos: sin video → imagen de portada.
+Actor: Cliente. Postcondición: detalle con precio, video/descripción y tratamientos asociados visible. Alternos: sin video → imagen de portada; sin tratamientos → solo detalle.
 - Diagrama de clases: ![Diagrama de clases CU-02](<images/diagramas de clases del analisis/clases/CU-02-clases.png>)
 - Diagrama de colaboración: ![Colaboración CU-02](<images/diagramas de clases del analisis/colaboracion/CU-02-colaboracion.png>)
-- Mensajes principales: 1: Selecciona tarjeta · 2: mostrarDetalle() · 3: obtenerDetalle() · 4: buscar() · 5: buscarPorServicio() · 6: datos · 7: videoUrl · 8: Mostrar video / 8a: Sin video: mostrar imagen de portada.
+- Mensajes principales: 1: Selecciona tarjeta · 2: mostrarDetalle() · 3: obtenerDetalle() · 4: buscar() · 5: buscarPorServicio() · 6: buscarTratamientos() · 7: datos · 8: precio y videoUrl · 9: Mostrar detalle desplegable / 9a: Sin video: mostrar imagen de portada / 9b: Sin tratamientos: solo detalle.
 
 ### CU-03 — Publicar reseña
-Actor: Cliente. Postcondición: reseña visible con estado PUBLICADA. Alternos: sin foto, datos inválidos, foto inválida.
+Actor: Cliente. Postcondición: reseña visible con estado PUBLICADA y foto obligatoria. Alternos: datos inválidos, foto ausente o foto inválida.
 - Diagrama de clases: ![Diagrama de clases CU-03](<images/diagramas de clases del analisis/clases/CU-03-clases.png>)
 - Diagrama de colaboración: ![Colaboración CU-03](<images/diagramas de clases del analisis/colaboracion/CU-03-colaboracion.png>)
-- Mensajes principales: 1: Dejar reseña · 2: listarServicios() · 3: buscarPorServicio() · 4: servicios · 5: Mostrar formulario · 6: Ingresar datos · 7: validar() · 8a: Error: datos inválidos · 9a: Mostrar error de datos · 8b: guardarFoto() · 9b: fotoUrl · 8c: Error: foto inválida · 9c: Mostrar error de foto · 8d: Sin foto: omitir foto · 10: crear() · 11: crearReseña(PUBLICADA) · 12: reseña creada · 13: publicar · 14: Confirmación.
+- Mensajes principales: 1: Dejar reseña · 2: listarServicios() · 3: buscarPorServicio() · 4: servicios · 5: Mostrar formulario · 6: Ingresar datos · 7: validar() · 8a: Error: datos inválidos · 9a: Mostrar error de datos · 8b: guardarFoto() · 9b: fotoUrl · 8c: Error: foto ausente o inválida · 9c: Mostrar error de foto · 10: crear() · 11: crearReseña(PUBLICADA) · 12: reseña creada · 13: publicar · 14: Confirmación.
 
 ### CU-04 — Consultar muro de reseñas
 Actor: Cliente. Postcondición: muro visible. Alterno: muro vacío → "Sé la primera en opinar".
@@ -114,33 +118,35 @@ Actor: Administradora. Postcondición: sesión con rol ADMIN. Alternos: inválid
 - Diagrama de colaboración: ![Colaboración CU-07](<images/diagramas de clases del analisis/colaboracion/CU-07-colaboracion.png>)
 - Mensajes principales: 1: Entrar a /admin · 2: Mostrar formulario · 3: Credenciales · 4: autenticar() · 5: buscarPorUsuario() · 6: resultado · 7: sesión ADMIN / 7a: Credenciales inválidas / 7b: Mensaje de error / 7c: Sesión ya activa · 8: Panel.
 
-### CU-08 — Gestionar contenido del catálogo sin volver a desplegar
-Actor: Administradora. Postcondición: catálogo actualizado sin volver a desplegar. Alternos: solo texto, nuevo video, video inválido.
+### CU-08 — Gestionar servicios, tratamientos, precios y contenido «Sobre mí» sin volver a desplegar
+Actor: Administradora. Postcondición: catálogo, tratamientos, precios y «Sobre mí» actualizados sin volver a desplegar. Alternos: solo texto, nuevo video, video inválido, tratamiento duplicado, baja lógica de servicio.
 - Diagrama de clases: ![Diagrama de clases CU-08](<images/diagramas de clases del analisis/clases/CU-08-clases.png>)
 - Diagrama de colaboración: ![Colaboración CU-08](<images/diagramas de clases del analisis/colaboracion/CU-08-colaboracion.png>)
-- Mensajes principales: 1: Editar servicio · 2: obtener() · 3: buscar() · 4: servicio · 5: Mostrar formulario · 6: Formulario visible · 7: Modificar texto · 8: Solo texto: sin video · 9: guardarVideo() · 10: videoUrl / 9a: Video inválido / 10a: Error de video · 11: actualizar() · 12: guardado · 13: actualizado · 14: Confirmación / 14a: Error al guardar · 15: Catálogo actualizado.
+- Mensajes principales: 1: Gestionar contenido · 2: obtener() · 3: buscar() · 4: servicio, tratamientos o «Sobre mí» · 5: Mostrar formulario · 6: Formulario visible · 7: Modificar texto, precio u orden · 8: Solo texto: mantener video · 9: guardarVideo() · 10: videoUrl / 9a: Video inválido / 10a: Error de video · 11: actualizar() · 12: guardado · 13: actualizado · 14: Confirmación / 14a: Error al guardar · 15: Catálogo actualizado. La baja de un servicio es lógica (`activo = false`) para preservar sus reseñas.
 
 ## 5. Trazabilidad Modelo de CU → Modelo de Análisis
 | CU | Clases que lo realizan |
 |---|---|
-| CU-01 | CI_Portada, CI_CatalogoServicios, CC_GestorServicios, CE_Servicio |
-| CU-02 | CI_CatalogoServicios, CI_DetalleServicio, CC_GestorServicios, CE_Servicio, CE_Publicacion |
+| CU-01 | CI_Portada, CI_CatalogoServicios, CC_GestorServicios, CE_Servicio, CE_MicroServicio, CE_SobreMi |
+| CU-02 | CI_CatalogoServicios, CI_DetalleServicio, CC_GestorServicios, CE_Servicio, CE_MicroServicio, CE_Publicacion |
 | CU-03 | CI_FormularioReseña, CC_GestorReseñas, CC_GestorMedios, CE_Servicio, CE_Reseña, CI_MuroReseñas |
 | CU-04 | CI_MuroReseñas, CC_GestorReseñas, CE_Reseña |
 | CU-05 | CI_DetalleServicio, CC_GestorWhatsApp, CI_WhatsApp |
 | CU-06 | CI_Login, CI_PanelAdmin, CC_GestorAutenticación, CC_GestorReseñas, CE_Administradora, CE_Reseña, CI_MuroReseñas |
 | CU-07 | CI_Login, CC_GestorAutenticación, CE_Administradora |
-| CU-08 | CI_PanelAdmin, CC_GestorServicios, CC_GestorMedios, CE_Servicio |
+| CU-08 | CI_PanelAdmin, CC_GestorServicios, CC_GestorMedios, CE_Servicio, CE_MicroServicio, CE_SobreMi |
 
 ## 6. Cobertura de escenarios
-- [x] CU-01: catálogo y estado vacío
-- [x] CU-02: con video / sin video
-- [x] CU-03: con foto / sin foto / inválidos
+- [x] CU-01: catálogo, «Sobre mí», carrusel de tratamientos y estado vacío
+- [x] CU-02: con video / sin video / con tratamientos / sin tratamientos
+- [x] CU-03: foto presente / foto ausente o inválida / datos inválidos
 - [x] CU-04: muro con reseñas / muro vacío
 - [x] CU-05: número único y mensaje según servicio / sin WhatsApp
 - [x] CU-06: login válido e inválido / cancelación / error
 - [x] CU-07: válida / inválida / ya activa
-- [x] CU-08: texto / video / video inválido / error
+- [x] CU-08: servicios / tratamientos / precios / «Sobre mí» / video inválido / baja lógica / error
+
+El alcance nuevo de CU-01, CU-02, CU-03 y CU-08 se documenta como previsto para las construcciones 4 y 5; los diagramas de análisis se actualizan con las entidades `CE_MicroServicio` y `CE_SobreMi`, sin añadir casos de uso.
 
 ## 7. Conclusiones
 - El Modelo de Análisis es un modelo de objetos conceptual que analiza los requisitos mediante su refinamiento y estructuración.
@@ -149,4 +155,4 @@ Actor: Administradora. Postcondición: catálogo actualizado sin volver a desple
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-11-25*
+*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-03*

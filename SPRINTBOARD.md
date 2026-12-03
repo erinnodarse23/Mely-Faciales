@@ -6,7 +6,7 @@ Los artefactos de **modelado UML** (casos de uso, clases del análisis, colabora
 Duración del sprint: **1 semana**.
 
 ## Visión del producto
-Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde las clientas puedan ver servicios de faciales con micro-videos, dejar reseñas con foto y valoración, y contactar por WhatsApp sin pasar por un sistema de citas.
+Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde las clientas puedan ver servicios de faciales con precios, tratamientos, micro-videos y un bloque «Sobre mí», dejar reseñas con foto obligatoria y valoración, y contactar por WhatsApp sin pasar por un sistema de citas.
 
 ## Roles
 - Product Owner: Mely (voz del negocio), Erin Nodarse (traducción a requisitos).
@@ -50,7 +50,7 @@ Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde
 | DOC-21 | Documentar la gestión de la configuración | Media | 5 | 0 |
 | DOC-22 | Documentar buenas prácticas de desarrollo personal | Media | 5 | 0 |
 | DOC-23 | Documentar buenas prácticas de métodos ágiles | Media | 5 | 0 |
-| RF-01 a RF-09 | Funcionalidades del catálogo, reseñas, WhatsApp y admin | Alta | Por estimar | 1 |
+| RF-01 a RF-12 | Funcionalidades del catálogo, tratamientos, precios, «Sobre mí», reseñas, WhatsApp y admin | Alta | Por estimar | 1 |
 | RNF-01 a RNF-10 | Rendimiento, responsive, seguridad, SEO, escalabilidad | Alta | Por estimar | 1 |
 | CU-01 a CU-08 | Realizaciones documentadas para Mely Faciales (análisis y diseño) | Alta | 8 | 0 |
 
@@ -103,11 +103,11 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 | 1 | Ninguno (base técnica) | Entidades, enumerados, repositorios, `DiscoMediaStorage`, esquema PostgreSQL, paquetes `domain`, `repository` e `infrastructure` y 22 pruebas JUnit 5 | Done |
 | 2 | CU-05 | `ServicioService`, `ResenaService` y `WhatsAppLinkGenerator` | Por hacer |
 | 3 | CU-07 | `AuthService` y regla de rol `ADMIN` | Por hacer |
-| 4 | CU-01, CU-02, CU-04 | Controladores REST, DTO y API del catálogo y del muro | Por hacer |
-| 5 | CU-03, CU-06, CU-08 | Foto opcional, borrado correctivo y edición de servicios | Por hacer |
+| 4 | CU-01, CU-02, CU-04 | Controladores REST, DTO, API del catálogo y del muro, `MicroServicio`, N:M `servicio_microservicio`, carrusel, servicio desplegable y «Sobre mí» (previsto) | Por hacer |
+| 5 | CU-03, CU-06, CU-08 | Foto obligatoria, gestión de servicios, tratamientos, precios y «Sobre mí», borrado lógico y edición (previsto) | Por hacer |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Por hacer |
 
-Construcción 1 verificada: 22 pruebas JUnit 5 en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) y único JAR `mely-faciales.jar`. Los paquetes `controller`, `service` y `dto` permanecen vacíos con `package-info.java`; la construcción 2 no se abre en este cambio.
+Construcción 1 verificada: 22 pruebas JUnit 5 en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) y único JAR `mely-faciales.jar`. Los paquetes `controller`, `service` y `dto` permanecen vacíos con `package-info.java`; la construcción 2 no se abre en este cambio. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria queda documentado como previsto para las construcciones 4 y 5; no se crean entidades, tablas ni código todavía.
 
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.

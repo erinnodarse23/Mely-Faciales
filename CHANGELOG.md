@@ -28,6 +28,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Buenas prácticas de métodos ágiles documentadas con tres diagramas de actividad propios.
 - Fase de prueba consolidada en el documento 11, con gestión de la calidad, estrategia de pruebas, caja negra y caja blanca, y tres diagramas de actividad nuevos.
 - Base técnica del backend en la construcción 1: proyecto Maven con Java 25 LTS y Spring Boot 4.1, entidades y enumerados del dominio, repositorios JPA, almacenamiento de medios en disco, esquema PostgreSQL y pruebas unitarias de repositorio con JUnit 5 y Mockito disponible.
+- Documentado como previsto para las construcciones 4 y 5 el alcance de tratamientos, precios, contenido «Sobre mí» y foto obligatoria, con `MicroServicio`, la relación N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y `Resena.fotoUrl` obligatoria en los documentos 01 a 11 y 15, el README y el SPRINTBOARD.
 
 ### Changed
 - Se eliminaron las referencias académicas de la documentación para presentarla como documentación profesional del proyecto.

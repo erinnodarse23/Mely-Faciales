@@ -1,12 +1,12 @@
 # Extracción de requisitos funcionales y no funcionales
 
-> **Resumen ejecutivo.** Se identifican 9 requisitos funcionales y 10 no funcionales para la web publicitaria de Mely Faciales. Son la entrada al modelado UML del proyecto y se planifican en `SPRINTBOARD.md` bajo Scrum.
+> **Resumen ejecutivo.** Se identifican 12 requisitos funcionales y 10 no funcionales para la web publicitaria de Mely Faciales. Son la entrada al modelado UML del proyecto y se planifican en `SPRINTBOARD.md` bajo Scrum. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria queda marcado como previsto para las construcciones 4 y 5.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.1 |
-| Estado | Aprobado para Sprint 0 |
-| Actualizado | 2026-11-25 |
+| Versión | 1.2 |
+| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
+| Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -33,7 +33,8 @@ Actores del sistema: **Cliente** (primario), **Administradora** = Mely (secundar
 ## 4. Supuestos y datos pendientes
 - WhatsApp: número confirmado de Mely, +5355795510; deep link https://wa.me/5355795510?text=...
 - Logo y paleta exacta pendientes: rosa/skincare como línea base.
-- Lista definitiva de servicios y precios pendiente de confirmación.
+- Lista definitiva de servicios, tratamientos y precios pendiente de confirmación.
+- Contenido inicial de «Sobre mí» (dirección, frase y foto) pendiente de confirmación.
 - Idioma: español neutro. Sin moneda definida todavía.
 
 ## 5. Requisitos funcionales (RF)
@@ -49,13 +50,16 @@ Prioridad: MoSCoW (Must / Should / Could).
 |---|---|---|---|---|
 | RF-01 | Mostrar el catálogo de servicios de faciales | Cliente | Must | Se listan los servicios activos; los inactivos no se muestran |
 | RF-02 | Mostrar detalle de servicio con micro-video de 5-10 s y descripción completa | Cliente | Must | Video en bucle y silenciado; si no hay video, se muestra imagen de portada |
-| RF-03 | Permitir publicar reseña con nombre, servicio, valoración 1-5, comentario y foto opcional | Cliente | Must | La reseña se publica de inmediato con estado PUBLICADA; datos inválidos muestran error |
+| RF-03 | Permitir publicar reseña con nombre, servicio, valoración 1-5, comentario y foto obligatoria | Cliente | Must | La reseña se publica de inmediato con estado PUBLICADA; foto ausente o inválida y datos inválidos muestran error. La foto es obligatoria porque no hay registro de usuarios que permita verificar la identidad de la clienta |
 | RF-04 | Mostrar el muro de reseñas | Cliente | Must | Se ven foto, valoración, comentario y servicio; si está vacío, mensaje "Sé la primera en opinar" |
 | RF-05 | Generar enlace de WhatsApp con mensaje contextual según servicio | Cliente | Must | https://wa.me/5355795510?text=... con el nombre del servicio |
 | RF-06 | Permitir a la administradora eliminar reseñas | Administradora | Must | Requiere sesión; la reseña desaparece del muro tras borrarla |
 | RF-07 | Autenticar a las administradoras | Administradora | Must | Usuario y clave válidos → rol ADMIN; inválidos → mensaje de error |
-| RF-08 | Permitir editar descripción y video de los servicios sin volver a desplegar | Administradora | Should | El cambio se refleja en el catálogo sin volver a desplegar |
+| RF-08 | Permitir a la administradora gestionar servicios, tratamientos, precios y contenido «Sobre mí» sin volver a desplegar | Administradora | Should | Alta, edición y baja lógica de servicios y tratamientos; cambio de precio y de «Sobre mí» se reflejan sin redesplegar. La baja de un servicio conserva sus reseñas con `activo = false` |
 | RF-09 | Mostrar galería de publicaciones (fotos y videos cortos con descripción) | Cliente | Should | Grid/mosaico de publicaciones |
+| RF-10 | Mostrar «Sobre mí» como primer bloque de la página | Cliente | Must | Dirección, frase y foto opcional visibles antes del catálogo |
+| RF-11 | Mostrar los tratamientos del carrusel con nombre, descripción breve, micro-video y orden | Cliente | Must | Solo se muestran tratamientos activos, ordenados por el campo `orden` |
+| RF-12 | Mostrar el servicio grande desplegable con los tratamientos que lo componen | Cliente | Should | Al desplegar un servicio se listan los tratamientos asociados mediante la relación N:M |
 
 ## 6. Requisitos no funcionales (RNF)
 | ID | Requisito | Medida / criterio |
@@ -72,17 +76,22 @@ Prioridad: MoSCoW (Must / Should / Could).
 | RNF-10 | Idioma | Español neutro en toda la interfaz y documentación |
 
 ## 7. Trazabilidad RF → CU → Sprint
-| RF | Caso de uso | Sprint |
-|---|---|---|
-| RF-01 | CU-01 | 1 |
-| RF-02 | CU-02 | 1 |
-| RF-03 | CU-03 | 1 |
-| RF-04 | CU-04 | 1 |
-| RF-05 | CU-05 | 1 |
-| RF-06 | CU-06 | 1 |
-| RF-07 | CU-07 | 1 |
-| RF-08 | CU-08 | 1 |
-| RF-09 | CU-01 / CU-02 | 1 |
+| RF | Caso de uso | Sprint | Construcción prevista |
+|---|---|---|---|
+| RF-01 | CU-01 | 1 | 4 |
+| RF-02 | CU-02 | 1 | 4 |
+| RF-03 | CU-03 | 1 | 5 |
+| RF-04 | CU-04 | 1 | 4 |
+| RF-05 | CU-05 | 1 | 2 |
+| RF-06 | CU-06 | 1 | 5 |
+| RF-07 | CU-07 | 1 | 3 |
+| RF-08 | CU-08 | 1 | 5 |
+| RF-09 | CU-01 / CU-02 | 1 | 4 |
+| RF-10 | CU-01 / CU-08 | 1 | 4 y 5 |
+| RF-11 | CU-01 / CU-08 | 1 | 4 y 5 |
+| RF-12 | CU-02 / CU-08 | 1 | 4 y 5 |
+
+La ampliación de RF-03 y RF-08 y los requisitos RF-10, RF-11 y RF-12 están previstos para las construcciones 4 y 5; no se declaran implementados en la construcción 1.
 
 ## 8. Requisitos excluidos explícitamente
 - Sistema de agenda o reserva de citas (fuera de alcance en esta fase).
@@ -93,4 +102,4 @@ Prioridad: MoSCoW (Must / Should / Could).
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-11-25*
+*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-03*

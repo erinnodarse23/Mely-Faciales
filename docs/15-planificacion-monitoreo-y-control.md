@@ -1,12 +1,12 @@
 # Planificación, integración, monitoreo y control
 
-> **Resumen ejecutivo.** Se adaptan los marcos de referencia CMMI, PMBOK e ISO 31000 a la planificación, la integración, el monitoreo y el control de Mely Faciales, con Scrum como metodología única y UML como notación única. Cuatro flujos de actividad muestran cómo se estima el trabajo, se controlan los cambios, se gestionan los riesgos y se corrigen las desviaciones.
+> **Resumen ejecutivo.** Se adaptan los marcos de referencia CMMI, PMBOK e ISO 31000 a la planificación, la integración, el monitoreo y el control de Mely Faciales, con Scrum como metodología única y UML como notación única. Cuatro flujos de actividad muestran cómo se estima el trabajo, se controlan los cambios, se gestionan los riesgos y se corrigen las desviaciones. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se incorpora como previsto para las construcciones 4 y 5.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.0 |
-| Estado | Aprobado para Sprint 0 |
-| Actualizado | 2026-11-25 |
+| Versión | 1.1 |
+| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
+| Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -25,7 +25,7 @@ Este documento completa la disciplina de gestión ya registrada en los documento
 | Scrum | Metodología única de trabajo: sprints, backlog, ceremonias y Definition of Done | No se combina con otra metodología |
 | UML | Notación única de los modelos y de los cuatro flujos de actividad | Un solo lenguaje de modelado en todos los documentos |
 
-El alcance queda delimitado por RF-01 a RF-09, CU-01 a CU-08 y por la decisión de no incluir agenda ni citas online. No se incorporan fuentes externas: solo prácticas verificables en el repositorio.
+El alcance queda delimitado por RF-01 a RF-12, CU-01 a CU-08 y por la decisión de no incluir agenda ni citas online. RF-03, RF-08 y RF-10 a RF-12 se marcan como previstos para las construcciones 4 y 5. No se incorporan fuentes externas: solo prácticas verificables en el repositorio.
 
 ## 2. La planeación y el WBS
 La EDT se deriva de la arquitectura en capas de `docs/03-modelo-de-diseno.md` y del orden de construcciones de `docs/10-plan-de-integracion.md`. Cada paquete de trabajo tiene una salida reconocible en el repositorio.
@@ -34,16 +34,16 @@ La EDT se deriva de la arquitectura en capas de `docs/03-modelo-de-diseno.md` y 
 |---|---|---|
 | Documentación | Requisitos, análisis, diseño, arquitectura, implementación, pruebas y gestión | `docs/01` a `docs/18`, con 68 diagramas UML referenciados (18 de análisis y 50 de diseño) |
 | Domain, Repository e Infrastructure | Entidades, repositorios, `DiscoMediaStorage` y esquema de PostgreSQL | Construcción 1 del documento 10 |
-| Service | `ServicioService`, `ResenaService` y `WhatsAppLinkGenerator` | Construcción 2 del documento 10 |
-| Controller, DTO y cliente | Controladores REST, DTO y cliente React | Construcciones 4 y 6 del documento 10 |
-| Datos y medios | PostgreSQL y volumen externo de fotos y micro-videos | Documentos 05 y 08 |
+| Service | `ServicioService`, `ResenaService`, `WhatsAppLinkGenerator` y gestión de servicios, tratamientos, precios y «Sobre mí» (prevista) | Construcciones 2, 4 y 5 del documento 10 |
+| Controller, DTO y cliente | Controladores REST, DTO, cliente React, carrusel de tratamientos, servicio desplegable y bloque «Sobre mí» (previstos) | Construcciones 4 y 6 del documento 10 |
+| Datos y medios | PostgreSQL, volumen externo de fotos y micro-videos, `microservicios`, `servicio_microservicio`, `sobre_mi` y `precio` (previstos) | Documentos 05 y 08 |
 | Cierre y operación | Despliegue y decisión de hosting pendiente | ADR previsto para Sprint 2 |
 
 La estimación se alimenta de entradas ya presentes en el proyecto. CMMI PP organiza esas entradas en SG1, SG2 y SG3.
 
 | Entrada de estimación y plan | Evidencia real | Tratamiento |
 |---|---|---|
-| Alcance | RF-01 a RF-09 y CU-01 a CU-08 | SG1: estimar el trabajo y los atributos de los productos |
+| Alcance | RF-01 a RF-12 y CU-01 a CU-08 | SG1: estimar el trabajo y los atributos de los productos |
 | Esfuerzo | Estimaciones 3, 5 y 8 en el backlog de `SPRINTBOARD.md` | SG1 y SG2: esfuerzo y calendario por tarea |
 | Costo | Sin presupuesto formal; decisión de infraestructura diferida | Se registrará en el ADR operativo |
 | Calendario | Sprint 0 del 2026-11-25 al 2026-12-08; sprints 1 y 2 previstos | SG2: presupuesto y cronograma |
@@ -84,7 +84,7 @@ La integración coordina documentación, backend, frontend y despliegue. El cont
 | Área | Práctica prevista | Evidencia real |
 |---|---|---|
 | Cronograma | Gantt y ruta crítica como técnicas de referencia; estimación y control por sprint | Sprint 0 fechado y construcciones 1 a 6 del documento 10 |
-| Alcance | EDT y línea base de RF y CU | RF-01 a RF-09, CU-01 a CU-08 y documento 03 |
+| Alcance | EDT y línea base de RF y CU | RF-01 a RF-12, CU-01 a CU-08 y documento 03 |
 | Interesados | Identificación, expectativas y atención por rol | Tabla de interesados del documento 13 |
 | Riesgos | Matriz probabilidad-impacto y estrategias evitar, transferir, mitigar y aceptar | Sección 7 de este documento |
 | Comunicaciones | Documentación en el repositorio, changelog y revisiones de sprint | `README.md`, `CHANGELOG.md` y `SPRINTBOARD.md` |
@@ -139,6 +139,7 @@ El valor ganado (EVM) usaría estas reglas para comparar valor planificado, valo
 | Control de configuración | Git, nombres normalizados y carpetas por documento | Aplicado |
 | Valor ganado (EVM) | Reglas 50-50, 0-100 y 20-70-100 descritas, sin ejecución real | Referencia para Sprint 1 |
 | Ejecución de pruebas | Casos diseñados en el documento 11 | Referencia para Sprint 1 |
+| Alcance nuevo | `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y foto obligatoria documentados | Previsto para las construcciones 4 y 5 |
 | Canal de WhatsApp | Número `+5355795510` y deep link en RF-05 | Aplicado |
 | Stack definido | Java 25 LTS con Spring Boot 4.1 y React con TypeScript en los documentos 03 y 09 | Aplicado |
 
@@ -159,7 +160,7 @@ La trazabilidad se apoya en `SPRINTBOARD.md`, `CHANGELOG.md` y en los documentos
 
 | Sección de este documento | Evidencia de origen |
 |---|---|
-| 1. Propósito y alcance | Documentos 12, 13 y 14; RF-01 a RF-09 y CU-01 a CU-08 en el documento 01 |
+| 1. Propósito y alcance | Documentos 12, 13 y 14; RF-01 a RF-12 y CU-01 a CU-08 en el documento 01 |
 | 2. La planeación y el WBS | `SPRINTBOARD.md` y construcciones del documento 10 |
 | 3. Integración y control de cambios | `CHANGELOG.md`, Git y documentos 03 y 13 |
 | 4. Planificación por áreas | Documentos 01, 02, 05 y 13 |

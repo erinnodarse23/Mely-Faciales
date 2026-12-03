@@ -67,7 +67,7 @@ La evaluación valora el porcentaje de actividades realizadas como no implementa
 ## 5. Aplicación a Mely Faciales
 | Proceso base | Evidencia actual | Valoración |
 |---|---|---|
-| Ingeniería de requisitos | RF-01 a RF-09 y trazabilidad con los 8 casos de uso | Altamente implementado |
+| Ingeniería de requisitos | RF-01 a RF-12 y trazabilidad con los 8 casos de uso | Altamente implementado |
 | Desarrollo de la solución técnica | Modelos de análisis, diseño, arquitectura e implementación | Altamente implementado |
 | Pruebas de software | Casos de caja negra y caja blanca diseñados | Parcialmente implementado: ejecución en Sprint 1 |
 | Gestión de la configuración | Git, changelog, nombres normalizados y alineados con el modelo | Altamente implementado |

@@ -1,11 +1,11 @@
 # Modelo de Diseño del Sistema
 
-> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18.
+> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como previsto para las construcciones 4 y 5.
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.0 |
-| Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1 |
+| Versión | 2.1 |
+| Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1; alcance nuevo previsto para las construcciones 4 y 5 |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -42,10 +42,10 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 
 | Capa | Paquete / tecnología | Contenido |
 |---|---|---|
-| 1. Presentación | React + `com.melyfaciales.controller` y `com.melyfaciales.dto` (Controller/DTO) | Componentes React, `@RestController`, DTO |
-| 2. Lógica de negocio | `com.melyfaciales.service` (Service) | `@Service`, interfaces de aplicación |
+| 1. Presentación | React + `com.melyfaciales.controller` y `com.melyfaciales.dto` (Controller/DTO) | Componentes React, `@RestController`, DTO; bloques «Sobre mí», carrusel y servicio desplegable |
+| 2. Lógica de negocio | `com.melyfaciales.service` (Service) | `@Service`, interfaces de aplicación; gestión de servicios, tratamientos, precios y «Sobre mí» |
 | 3. Acceso a datos e infraestructura | `com.melyfaciales.repository` y `com.melyfaciales.infrastructure` (Repository/Infrastructure) | Repositorios JPA, `MediaStorage`, configuración |
-| 4. Dominio | `com.melyfaciales.domain` (Domain) | Entidades, enums y reglas |
+| 4. Dominio | `com.melyfaciales.domain` (Domain) | Entidades, enums y reglas; `Servicio.precio`, `MicroServicio`, `SobreMi` y foto obligatoria de `Resena` |
 
 ![Arquitectura en capas](<images/modelo-de-diseno/capas-diseno.png>)
 
@@ -62,19 +62,23 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 
 La implementación usa la convención estándar de Java en inglés. En la construcción 1 están implementados `domain`, `repository` e `infrastructure`; `controller`, `service` y `dto` contienen únicamente `package-info.java` y se completarán en las construcciones 2 a 5. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 
+El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto`, la gestión de servicios, tratamientos, precios y «Sobre mí». Todo ello está previsto para las construcciones 4 y 5 y no forma parte de la construcción 1.
+
 ![Paquetes del diseño](<images/modelo-de-diseno/paquetes-diseno.png>)
 
 ## 5. Subsistemas de diseño
 
 | Subsistema | Interfaz que proporciona | Contenido principal |
 |---|---|---|
-| `SubsistemaCatalogo` | `GestionServicios` | ServicioController, ServicioService, repositorios de servicios y publicaciones |
+| `SubsistemaCatalogo` | `GestionServicios` | ServicioController, ServicioService, repositorios de servicios, tratamientos, «Sobre mí» y publicaciones |
 | `SubsistemaResenas` | `GestionResenas` | ResenaController, ResenaService, ResenaRepository, Resena |
 | `SubsistemaMedios` | `MediaStorage` | DiscoMediaStorage; sustituible por Object Storage o S3 |
 | `SubsistemaIdentidad` | `GestionIdentidad` | AuthController, AuthService, Administradora |
 | `SubsistemaIntegraciones` | `GeneradorEnlacesWhatsApp` | WhatsAppLinkGenerator |
 
-**Propuesta detallada — SubsistemaResenas.** Proporciona `GestionResenas` al resto del sistema. Contiene el controlador, el servicio, el repositorio y la entidad. Depende de `MediaStorage` del `SubsistemaMedios` para guardar la foto opcional, sin que el controlador conozca detalles de almacenamiento.
+**Propuesta detallada — SubsistemaResenas.** Proporciona `GestionResenas` al resto del sistema. Contiene el controlador, el servicio, el repositorio y la entidad. Depende de `MediaStorage` del `SubsistemaMedios` para guardar la foto obligatoria, sin que el controlador conozca detalles de almacenamiento.
+
+**Propuesta detallada — SubsistemaCatalogo (ampliación prevista).** Incorpora la entidad `MicroServicio` y la relación N:M con `Servicio` mediante `servicio_microservicio`, además de la entidad `SobreMi`. La administradora podrá dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin redesplegar. Forma parte de las construcciones 4 y 5.
 
 ![Subsistema de reseñas](<images/modelo-de-diseno/subsistema-resenas.png>)
 
@@ -82,13 +86,13 @@ La implementación usa la convención estándar de Java en inglés. En la constr
 
 | Interfaz | Operaciones principales |
 |---|---|
-| `GestionServicios` | `listarActivos`, `obtenerDetalle`, `actualizar` |
+| `GestionServicios` | `listarActivos`, `obtenerDetalle`, `actualizar`, `gestionarServicios`, `gestionarMicroServicios`, `gestionarSobreMi` |
 | `GestionResenas` | `publicar`, `listarPublicadas`, `eliminar` |
 | `MediaStorage` | `guardarFoto`, `guardarVideo`, `eliminar` |
 | `GestionIdentidad` | `autenticar` |
 | `GeneradorEnlacesWhatsApp` | `construir(servicio)` |
 
-No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos.
+No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar` rechaza foto ausente o inválida; las operaciones de gestión de `GestionServicios` están previstas para las construcciones 4 y 5.
 
 ![Interfaces de aplicación](<images/modelo-de-diseno/interfaces-aplicacion.png>)
 
@@ -98,15 +102,17 @@ No son interfaces gráficas: son contratos de aplicación entre subsistemas. La 
 |---|---|---|
 | `CI_CatalogoServicios` | `ServicioController` | `@RestController` en `com.melyfaciales.controller`; DTO en `com.melyfaciales.dto` |
 | `CC_GestorServicios` | `ServicioService` | `@Service` que implementa `GestionServicios` en `com.melyfaciales.service` |
-| `CE_Servicio` | `Servicio` | `@Entity` JPA con tipos Java en `com.melyfaciales.domain` |
+| `CE_Servicio` | `Servicio` | `@Entity` JPA con tipos Java en `com.melyfaciales.domain`; incluye `precio` |
+| `CE_MicroServicio` | `MicroServicio` | `@Entity` JPA en `com.melyfaciales.domain`; nombre, descripción breve, micro-video, orden y activo |
+| `CE_SobreMi` | `SobreMi` | `@Entity` JPA en `com.melyfaciales.domain`; dirección, frase y foto opcional |
 | `CI_FormularioReseña` | `ResenaController` | `@RestController` en `com.melyfaciales.controller` |
 | `CC_GestorReseñas` | `ResenaService` | `@Service` en `com.melyfaciales.service` |
-| `CE_Reseña` | `Resena` | `@Entity` JPA en `com.melyfaciales.domain` |
+| `CE_Reseña` | `Resena` | `@Entity` JPA en `com.melyfaciales.domain`; `fotoUrl` obligatoria |
 | `CC_GestorMedios` | `DiscoMediaStorage` | Implementación de `MediaStorage` en `com.melyfaciales.infrastructure` |
 | `CI_WhatsApp` | `WhatsAppLinkGenerator` | Implementación de `GeneradorEnlacesWhatsApp` en `com.melyfaciales.service` |
 | `CE_Administradora` | `Administradora` | `@Entity` JPA en `com.melyfaciales.domain` |
 
-Las clases del diseño especifican visibilidad, atributos, tipos y operaciones con sintaxis del lenguaje elegido.
+Las clases del diseño especifican visibilidad, atributos, tipos y operaciones con sintaxis del lenguaje elegido. `MicroServicio`, `SobreMi`, `Servicio.precio` y la foto obligatoria de `Resena` son previstos para las construcciones 4 y 5; no están implementados en la construcción 1.
 
 ![Modelo de diseño global](<images/modelo-de-diseno/modelo-diseno-clases.png>)
 
@@ -114,24 +120,24 @@ Las clases del diseño especifican visibilidad, atributos, tipos y operaciones c
 
 | CU | Clases del análisis | Clases del diseño |
 |---|---|---|
-| CU-01 | CI_Portada, CI_CatalogoServicios, CC_GestorServicios, CE_Servicio | ServicioController, GestionServicios, ServicioService, ServicioRepository, Servicio |
-| CU-02 | CI_DetalleServicio, CC_GestorServicios, CE_Servicio, CE_Publicacion | ServicioController, ServicioService, PublicacionRepository, Servicio, Publicacion |
+| CU-01 | CI_Portada, CI_CatalogoServicios, CC_GestorServicios, CE_Servicio, CE_MicroServicio, CE_SobreMi | ServicioController, GestionServicios, ServicioService, ServicioRepository, MicroServicioRepository, SobreMiRepository, Servicio, MicroServicio, SobreMi |
+| CU-02 | CI_DetalleServicio, CC_GestorServicios, CE_Servicio, CE_MicroServicio, CE_Publicacion | ServicioController, ServicioService, PublicacionRepository, MicroServicioRepository, Servicio, MicroServicio, Publicacion |
 | CU-03 | CI_FormularioReseña, CC_GestorReseñas, CC_GestorMedios, CE_Reseña | ResenaController, GestionResenas, ResenaService, MediaStorage, ResenaRepository, Resena |
 | CU-04 | CI_MuroReseñas, CC_GestorReseñas, CE_Reseña | ResenaController, ResenaService, ResenaRepository, Resena |
 | CU-05 | CI_DetalleServicio, CC_GestorWhatsApp, CI_WhatsApp | GeneradorEnlacesWhatsApp, WhatsAppLinkGenerator |
 | CU-06 | CI_PanelAdmin, CC_GestorAutenticación, CC_GestorReseñas, CE_Reseña | AuthController, GestionIdentidad, ResenaController, ResenaService, ResenaRepository |
 | CU-07 | CI_Login, CC_GestorAutenticación, CE_Administradora | AuthController, GestionIdentidad, AuthService, Administradora |
-| CU-08 | CI_PanelAdmin, CC_GestorServicios, CC_GestorMedios, CE_Servicio | ServicioController, ServicioService, MediaStorage, ServicioRepository, Servicio |
+| CU-08 | CI_PanelAdmin, CC_GestorServicios, CC_GestorMedios, CE_Servicio, CE_MicroServicio, CE_SobreMi | ServicioController, ServicioService, MediaStorage, ServicioRepository, MicroServicioRepository, SobreMiRepository, Servicio, MicroServicio, SobreMi |
 
 ## 9. Cobertura de escenarios
-- [x] CU-01: catálogo y estado vacío
-- [x] CU-02: video disponible y fallback a imagen
-- [x] CU-03: con foto, sin foto y validación
+- [x] CU-01: catálogo, «Sobre mí», carrusel de tratamientos y estado vacío
+- [x] CU-02: video disponible, fallback a imagen, con tratamientos y sin tratamientos
+- [x] CU-03: foto obligatoria, foto ausente o inválida y validación
 - [x] CU-04: muro con reseñas y estado vacío
 - [x] CU-05: número único y mensaje contextual según servicio
 - [x] CU-06: sesión válida, confirmación y error al borrar
 - [x] CU-07: credenciales válidas e inválidas
-- [x] CU-08: texto, video y error al guardar
+- [x] CU-08: servicios, tratamientos, precios, «Sobre mí», video y error al guardar
 - Los 8 diagramas de secuencia del diseño incluyen bloques `alt` para los flujos alternos.
 - Los 2 diagramas de [Descripción de la arquitectura](05-descripcion-de-la-arquitectura.md) muestran los nodos y la asignación de componentes.
 - El [Modelado de aplicaciones web](06-modelado-de-aplicaciones-web.md) aplica los estereotipos web a la realización de CU-07.
@@ -141,6 +147,7 @@ Las clases del diseño especifican visibilidad, atributos, tipos y operaciones c
 - El diseño especifica visibilidad, tipos y operaciones usando la sintaxis del lenguaje elegido.
 - El resultado principal es el modelo de diseño, integrado por clases del diseño, paquetes, subsistemas e interfaces de aplicación.
 - La arquitectura en capas garantiza dependencias descendentes entre Controller/DTO, Service, Repository/Infrastructure y Domain.
+- La ampliación prevista incorpora `MicroServicio`, la relación N:M con `Servicio`, `precio`, `SobreMi` y la foto obligatoria de `Resena`, sin alterar los seis paquetes de implementación.
 - El modelo de despliegue describe los nodos, sus conexiones y la ubicación física de los componentes.
 - Los mecanismos de diseño hacen homogénea y controlada la implementación de requisitos comunes.
 - El modelado web concreta las páginas cliente, las páginas servidor y los formularios con relaciones `<<Build>>`, `<<submit>>` y `<<redirect>>`.

@@ -63,7 +63,7 @@ Los artefactos de Scrum ya tienen una correspondencia concreta en el repositorio
 
 | Artefacto | Correspondencia real | Estado |
 |---|---|---|
-| Product backlog | `SPRINTBOARD.md` con RF-01 a RF-09 y CU-01 a CU-08 | Aplicado |
+| Product backlog | `SPRINTBOARD.md` con RF-01 a RF-12 y CU-01 a CU-08 | Aplicado |
 | Sprint backlog | Tareas DOC-01 a DOC-23 del sprintboard | Aplicado |
 | Incremento | Documentos 01 a 18 y su registro en `CHANGELOG.md` | Aplicado en la documentación |
 | Lista de impedimentos | Decisiones pendientes de hosting y ejecución de pruebas en el sprintboard | Aplicado de forma simplificada |
@@ -85,7 +85,7 @@ El formato de referencia es «Como (rol) quiero (algo) para poder (beneficio)».
 | Pequeña | Las tareas DOC se dividen por entrega documental | Aplicado en la documentación |
 | Verificable | Criterios de aceptación en el documento 01 | Aplicado en la documentación |
 
-La evidencia real son RF-01 a RF-09, con actores y criterios de aceptación en el documento 01, y su seguimiento en `SPRINTBOARD.md`. El formato literal que empieza con «Como...» no aparece redactado todavía: queda como Referencia para Sprint 1.
+La evidencia real son RF-01 a RF-12, con actores y criterios de aceptación en el documento 01, y su seguimiento en `SPRINTBOARD.md`. El formato literal que empieza con «Como...» no aparece redactado todavía: queda como Referencia para Sprint 1.
 
 ![Flujo de historias y entregas](<images/buenas-practicas-de-metodos-agiles/flujo-historias-y-entregas.png>)
 
@@ -147,7 +147,7 @@ La concentración de roles reduce la coordinación, pero también concentra el r
 | Roles y ceremonias | Adaptación a dos personas, con diario asíncrono | Aplicado de forma simplificada |
 | Artefactos de Scrum | Backlog, tareas e incremento en el repositorio | Aplicado |
 | Seguimiento visual | 31/31 tareas Done, sin horas reales | Aplicado de forma simplificada |
-| Historias de usuario | RF-01 a RF-09 con actores y criterios en el documento 01 | Aplicado en la documentación |
+| Historias de usuario | RF-01 a RF-12 con actores y criterios en el documento 01 | Aplicado en la documentación |
 | Formato literal de historia | Sin redacción «Como...» registrada | Referencia para Sprint 1 |
 | Prácticas de ingeniería de XP | Diseño simple, estándares y ritmo sostenible | Preparado para Sprint 1 |
 | Programación en pareja | Una sola desarrolladora | No aplicable con una sola desarrolladora |
