@@ -96,7 +96,7 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 | Modelos de mejora revisados | Done |
 
 ## Sprint 1 — Implementación
-**Objetivo:** abrir la iteración con la base técnica del backend Spring Boot y dejar el sistema ejecutable y probado antes de incorporar casos de uso.
+**Objetivo:** abrir la iteración con la base técnica del backend Spring Boot y el generador de enlaces de WhatsApp (CU-05), dejando el sistema ejecutable y probado antes de incorporar los casos de uso de las construcciones 4 y 5.
 
 | Construcción | Casos de uso | Componentes que se suman | Estado |
 |---|---|---|---|
