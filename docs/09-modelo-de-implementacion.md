@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2 |
+| Versión | 1.3 |
 | Estado | Aprobado para Sprint 0; construcciones 1 a 3 implementadas; alcance nuevo previsto para las construcciones 4 y 5 |
-| Actualizado | 2026-12-04 |
+| Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |

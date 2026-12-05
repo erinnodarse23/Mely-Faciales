@@ -92,4 +92,4 @@ mvn -DskipTests package
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 1 · Actualizado: 2026-12-04*
+*Mely Faciales · Documentación oficial · Sprint 1 · Actualizado: 2026-12-05*

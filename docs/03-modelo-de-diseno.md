@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.2 |
+| Versión | 2.3 |
 | Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1; alcance nuevo previsto para las construcciones 4 y 5 |
-| Actualizado | 2026-12-04 |
+| Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -155,4 +155,4 @@ Las clases del diseño especifican visibilidad, atributos, tipos y operaciones c
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-04*
+*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-05*
