@@ -90,4 +90,15 @@ class AuthServiceTest {
         assertThrows(CredencialesInvalidasException.class,
                 () -> service.autenticar("mely", "clave-de-prueba"));
     }
+
+    @Test
+    void autenticaAunqueElUsuarioTengaEspaciosAlrededor() {
+        when(repositorio.findByUsuario("mely"))
+                .thenReturn(Optional.of(new Administradora("mely", "Mely", Rol.ADMIN)));
+
+        Sesion sesion = service.autenticar("  mely  ", "clave-de-prueba");
+
+        assertEquals("mely", sesion.usuario());
+        assertEquals(Rol.ADMIN, sesion.rol());
+    }
 }

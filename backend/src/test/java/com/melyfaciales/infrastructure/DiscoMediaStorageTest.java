@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,6 +22,11 @@ class DiscoMediaStorageTest {
 
     private static final byte[] PNG = {
             (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x01
+    };
+
+    private static final byte[] MP4 = {
+            0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70,
+            0x69, 0x73, 0x6F, 0x6D
     };
 
     @TempDir
@@ -43,18 +49,20 @@ class DiscoMediaStorageTest {
         assertFalse(url.contains(".."));
         assertTrue(Files.exists(archivo));
         assertArrayEquals(JPEG, Files.readAllBytes(archivo));
+        assertTrue(url.endsWith(".jpg"));
     }
 
     @Test
     void guardarVideoCreatesRelativeUrlAndFile() throws IOException {
-        String url = storage.guardarVideo(PNG, "clip.mp4");
+        String url = storage.guardarVideo(MP4, "clip.mp4");
         Path archivo = temporal.resolve(url);
 
         assertTrue(url.startsWith("videos/"));
         assertFalse(Path.of(url).isAbsolute());
         assertFalse(url.contains(".."));
         assertTrue(Files.exists(archivo));
-        assertArrayEquals(PNG, Files.readAllBytes(archivo));
+        assertArrayEquals(MP4, Files.readAllBytes(archivo));
+        assertTrue(url.endsWith(".mp4"));
     }
 
     @Test
@@ -75,7 +83,7 @@ class DiscoMediaStorageTest {
         Path archivo = temporal.resolve(url).normalize();
 
         assertFalse(url.contains(".."));
-        assertTrue(nombre.matches("[A-Za-z0-9_-]+"));
+        assertTrue(nombre.matches("[A-Za-z0-9_-]+\\.png"));
         assertTrue(archivo.startsWith(temporal.toAbsolutePath().normalize()));
         assertTrue(Files.exists(archivo));
     }
@@ -104,5 +112,52 @@ class DiscoMediaStorageTest {
     void guardarVideoRechazaExtensionNoPermitida() {
         assertThrows(MediaInvalidoException.class,
                 () -> storage.guardarVideo(PNG, "clip.avi"));
+    }
+
+    @Test
+    void guardarFotoRechazaContenidoNuloOVacioYNombreNulo() {
+        assertThrows(MediaInvalidoException.class,
+                () -> storage.guardarFoto(null, "foto.jpg"));
+        assertThrows(MediaInvalidoException.class,
+                () -> storage.guardarFoto(new byte[0], "foto.jpg"));
+        assertThrows(MediaInvalidoException.class,
+                () -> storage.guardarFoto(PNG, null));
+    }
+
+    @Test
+    void guardarFotoRechazaExtensionEnMayusculas() {
+        assertThrows(MediaInvalidoException.class,
+                () -> storage.guardarFoto(PNG, "foto.JPG"));
+    }
+
+    @Test
+    void guardarFotoAceptaExactamenteCincoMB() throws IOException {
+        byte[] contenido = Arrays.copyOf(JPEG, 5 * 1024 * 1024);
+        String url = storage.guardarFoto(contenido, "foto.jpg");
+        assertEquals(5 * 1024 * 1024, Files.size(temporal.resolve(url)));
+    }
+
+    @Test
+    void guardarVideoRechazaTamanoMayorAVeinteMB() {
+        byte[] contenido = Arrays.copyOf(MP4, 20 * 1024 * 1024 + 1);
+        assertThrows(MediaInvalidoException.class,
+                () -> storage.guardarVideo(contenido, "clip.mp4"));
+    }
+
+    @Test
+    void guardarVideoRechazaCabeceraInvalida() {
+        assertThrows(MediaInvalidoException.class,
+                () -> storage.guardarVideo(PNG, "clip.mp4"));
+    }
+
+    @Test
+    void eliminarNoBorraDirectoriosNiRutasFueraDelDirectorio() throws IOException {
+        Files.createDirectories(temporal.resolve("fotos"));
+        storage.eliminar("fotos");
+        storage.eliminar(".");
+        storage.eliminar("../fuera");
+        storage.eliminar(null);
+        storage.eliminar("   ");
+        assertTrue(Files.exists(temporal.resolve("fotos")));
     }
 }

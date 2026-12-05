@@ -94,6 +94,33 @@ class RepositoriosTest {
     }
 
     @Test
+    void findByServicioIdReturnsOnlyThatServicio() {
+        Servicio uno = servicio("Uno", true);
+        Servicio dos = servicio("Dos", true);
+        publicaciones.saveAndFlush(new Publicacion(uno, TipoPublicacion.FOTO, "fotos/uno.jpg", "Uno"));
+        publicaciones.saveAndFlush(new Publicacion(dos, TipoPublicacion.FOTO, "fotos/dos.jpg", "Dos"));
+        em.clear();
+
+        List<Publicacion> deUno = publicaciones.findByServicioId(uno.getId());
+
+        assertEquals(1, deUno.size());
+        assertEquals("fotos/uno.jpg", deUno.get(0).getUrl());
+    }
+
+    @Test
+    void deletingServicioWithResenasIsRejected() {
+        Servicio conResenas = servicio("Con resenas", true);
+        resenas.saveAndFlush(new Resena(conResenas, "Clienta", 4,
+                "Comentario", null, EstadoResena.PUBLICADA));
+        em.clear();
+
+        assertThrows(DataIntegrityViolationException.class, () -> {
+            servicios.deleteById(conResenas.getId());
+            servicios.flush();
+        });
+    }
+
+    @Test
     void valoracionOneAndFiveAreAccepted() {
         Servicio servicio = servicio("Facial", true);
 

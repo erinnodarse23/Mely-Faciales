@@ -2,6 +2,7 @@ package com.melyfaciales.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.melyfaciales.domain.Servicio;
 import org.junit.jupiter.api.Test;
@@ -43,5 +44,35 @@ class WhatsAppLinkGeneratorTest {
 
         assertThrows(IllegalArgumentException.class, () -> generador.construir(null));
         assertThrows(IllegalArgumentException.class, () -> generador.construir(servicioSinNombre));
+    }
+
+    @Test
+    void fallaCuandoElNumeroEsNuloOSinDigitos() {
+        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, true);
+
+        assertThrows(IllegalStateException.class,
+                () -> new WhatsAppLinkGenerator(null).construir(servicio));
+        assertThrows(IllegalStateException.class,
+                () -> new WhatsAppLinkGenerator("abc").construir(servicio));
+    }
+
+    @Test
+    void normalizaElPrefijoInternacionalCeroCero() {
+        WhatsAppLinkGenerator generador = new WhatsAppLinkGenerator("0053 5000-0000");
+        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, true);
+
+        String enlace = generador.construir(servicio);
+
+        assertEquals("https://wa.me/5350000000?text=Hola+Mely%2C+quiero+informaci%C3%B3n+sobre+Limpieza+facial.", enlace);
+    }
+
+    @Test
+    void codificaAcentosYCaracteresEspeciales() {
+        WhatsAppLinkGenerator generador = new WhatsAppLinkGenerator("5350000000");
+        Servicio servicio = new Servicio("Limpieza & hidratación", "Descripcion", null, true);
+
+        String enlace = generador.construir(servicio);
+
+        assertTrue(enlace.contains("Limpieza+%26+hidrataci%C3%B3n"));
     }
 }

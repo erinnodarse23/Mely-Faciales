@@ -35,6 +35,10 @@ public class WhatsAppLinkGenerator implements GeneradorEnlacesWhatsApp {
         if (numero == null) {
             return "";
         }
-        return numero.replaceAll("\\D", "");
+        String digitos = numero.replaceAll("\\D", "");
+        if (digitos.startsWith("00")) {
+            digitos = digitos.substring(2);
+        }
+        return digitos;
     }
 }

@@ -33,7 +33,8 @@ public class AuthService implements GestionIdentidad {
             throw new CredencialesInvalidasException();
         }
 
-        Administradora admin = repositorio.findByUsuario(usuario)
+        String usuarioNormalizado = usuario.strip();
+        Administradora admin = repositorio.findByUsuario(usuarioNormalizado)
                 .orElseThrow(CredencialesInvalidasException::new);
         if (admin.getRol() != Rol.ADMIN) {
             throw new CredencialesInvalidasException();
