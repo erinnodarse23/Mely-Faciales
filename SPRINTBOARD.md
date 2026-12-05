@@ -101,13 +101,15 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 | Construcción | Casos de uso | Componentes que se suman | Estado |
 |---|---|---|---|
 | 1 | Ninguno (base técnica) | Entidades, enumerados, repositorios, `DiscoMediaStorage`, esquema PostgreSQL, paquetes `domain`, `repository` e `infrastructure` y 22 pruebas JUnit 5 | Done |
-| 2 | CU-05 | `GeneradorEnlacesWhatsApp` y `WhatsAppLinkGenerator` con su prueba unitaria | Por hacer |
+| 2 | CU-05 | `GeneradorEnlacesWhatsApp` y `WhatsAppLinkGenerator` con su prueba unitaria | Done |
 | 3 | CU-07 | `AuthService` y regla de rol `ADMIN` | Por hacer |
 | 4 | CU-01, CU-02, CU-04 | Controladores REST, DTO, `ServicioService`, `ResenaService`, API del catálogo y del muro, `MicroServicio`, N:M `servicio_microservicio`, carrusel, servicio desplegable y «Sobre mí» (previsto) | Por hacer |
 | 5 | CU-03, CU-06, CU-08 | `ResenaService.publicar`, foto obligatoria, gestión de servicios, tratamientos, precios y «Sobre mí», borrado lógico y edición (previsto) | Por hacer |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Por hacer |
 
 Construcción 1 verificada: 22 pruebas JUnit 5 en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) y único JAR `mely-faciales.jar`. Los paquetes `controller`, `service` y `dto` permanecen vacíos con `package-info.java`; la construcción 2 no se abre en este cambio. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria queda documentado como previsto para las construcciones 4 y 5; no se crean entidades, tablas ni código todavía.
+
+Construcción 2 verificada: 4 pruebas unitarias del generador de WhatsApp (26 en total) y único JAR `mely-faciales.jar`.
 
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.
