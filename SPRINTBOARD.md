@@ -113,6 +113,8 @@ Construcción 2 verificada: 4 pruebas unitarias del generador de WhatsApp (26 en
 
 Construcción 3 verificada: 7 pruebas unitarias de autenticación (33 en total) y único JAR `mely-faciales.jar`.
 
+Endurecimiento de las construcciones 1 a 3: 45 pruebas en total (30 de la construcción 1, 7 de la 2 y 8 de la 3) y único JAR `mely-faciales.jar`.
+
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.
 

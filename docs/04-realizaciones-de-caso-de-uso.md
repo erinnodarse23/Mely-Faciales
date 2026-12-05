@@ -65,7 +65,7 @@ Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio.
 - Mensajes: 1. credenciales · alt credenciales válidas: Sesion ADMIN, seleccionar reseña, alt confirmación aceptada: confirmar, DELETE, eliminar, deleteById, 204 No Content y muro actualizado; else cancelación: operación cancelada · else credenciales inválidas: 401 Unauthorized.
 
 ### CU-07 — Iniciar sesión
-`AuthController` delega en `GestionIdentidad`; `AuthService` valida contra `Administradora`.
+`AuthController` delega en `GestionIdentidad`; `AuthService` valida contra `Administradora` y devuelve `Sesion`.
 
 **Subsistema:** `SubsistemaIdentidad` · **Interfaz:** `GestionIdentidad`
 - Clases: ![Clases CU-07](<images/realizaciones-de-caso-de-uso/CU-07-clases-diseno.png>)

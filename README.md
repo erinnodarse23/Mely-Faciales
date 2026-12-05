@@ -8,7 +8,7 @@
 Web publicitaria para **Mely Faciales**: catálogo de tratamientos faciales con micro-videos, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3 completadas (base técnica del backend, generador de enlaces de WhatsApp de CU-05 y autenticación de administradoras de CU-07), con 33 pruebas JUnit 5 en verde (22 + 4 + 7) y paquetes Java alineados con la convención estándar en inglés. El nuevo alcance de tratamientos, precios, contenido «Sobre mí» y foto obligatoria está documentado como previsto para las construcciones 4 y 5; todavía no se implementa.
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3 completadas (base técnica del backend, generador de enlaces de WhatsApp de CU-05 y autenticación de administradoras de CU-07), con 45 pruebas JUnit 5 en verde (30 + 7 + 8) y paquetes Java alineados con la convención estándar en inglés. El nuevo alcance de tratamientos, precios, contenido «Sobre mí» y foto obligatoria está documentado como previsto para las construcciones 4 y 5; todavía no se implementa.
 
 ## Alcance previsto (construcciones 4 y 5)
 - `MicroServicio`: nombre, descripción breve, micro-video, orden y activo; relación N:M con `Servicio` mediante `servicio_microservicio`.
@@ -83,7 +83,7 @@ cd backend
 mvn test
 mvn -DskipTests package
 ```
-`mvn test` ejecuta 33 pruebas JUnit 5 (22 de la construcción 1, 4 del generador de WhatsApp y 7 de autenticación) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
+`mvn test` ejecuta 45 pruebas JUnit 5 (30 de la construcción 1, 7 del generador de WhatsApp y 8 de autenticación) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
 
 ## Enlaces
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git

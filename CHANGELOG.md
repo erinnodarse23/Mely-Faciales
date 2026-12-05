@@ -31,6 +31,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Documentado como previsto para las construcciones 4 y 5 el alcance de tratamientos, precios, contenido «Sobre mí» y foto obligatoria, con `MicroServicio`, la relación N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y `Resena.fotoUrl` obligatoria en los documentos 01 a 11 y 15, el README y el SPRINTBOARD.
 - Generador de enlaces de WhatsApp (CU-05) con número configurable por entorno, mensaje contextual por servicio y 4 pruebas unitarias JUnit 5; la construcción 2 queda cerrada con 26 pruebas en total.
 - Autenticación de administradoras (CU-07) con `AuthService`, `GestionIdentidad`, `Sesion` y `CredencialesInvalidasException`; validación de usuario en `administradoras`, regla de rol `ADMIN` y clave de administración por entorno (`MELY_ADMIN_CLAVE`) sin exponer la clave; 3 pruebas unitarias JUnit 5 con Mockito (29 pruebas en total).
+- 12 pruebas nuevas de endurecimiento (6 de almacenamiento, 2 de repositorios, 3 de WhatsApp y 1 de autenticación); 45 pruebas en total en el backend.
 
 ### Changed
 - Se eliminaron las referencias académicas de la documentación para presentarla como documentación profesional del proyecto.
@@ -58,8 +59,10 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Actualizado el estado documental de las construcciones 1 y 2 en README, documentos 03, 06, 09, 10, 11 y 15, SPRINTBOARD y `package-info.java` de `service`: 26 pruebas en verde, generador de WhatsApp incorporado y paquetes `controller`/`dto` aún pendientes.
 - Actualizado el estado documental de la construcción 3 en README, documentos 03, 09, 10, 11 y 15, SPRINTBOARD y `package-info.java` de `service`: autenticación de administradoras incorporada, 33 pruebas en verde y paquetes `controller`/`dto` aún pendientes.
 - Ampliada la cobertura de autenticación de administradoras a 7 pruebas unitarias (clave no configurada, usuario/clave en blanco o nulos y rol no ADMIN), con 33 pruebas en total en el backend.
+- Actualización de conteos de pruebas en README, SPRINTBOARD y docs 03/09/10/11 por el endurecimiento de las construcciones 1 a 3, y `Sesion` incorporada a la trazabilidad de CU-07.
 
 ### Fixed
+- Guarda de `DiscoMediaStorage.eliminar` para borrar solo archivos regulares bajo `fotos/` y `videos/`; conservación de la extensión en el nombre guardado; validación de cabecera MP4/WebM; normalización del prefijo 00 en WhatsApp; recorte de espacios en el usuario de autenticación; contraseña local parametrizable y `open-in-view` desactivado.
 - Corregida la trazabilidad del caso de foto ausente o inválida: RF-04 queda cubierto por `CP-03-05` y `CP-03-09` en los documentos 10 y 11.
 - Alineada la descripción del mapa de navegación del documento 06 con el nuevo contenido de Inicio y Catálogo.
 

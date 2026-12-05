@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.3 |
+| Versión | 2.4 |
 | Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1; alcance nuevo previsto para las construcciones 4 y 5 |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
