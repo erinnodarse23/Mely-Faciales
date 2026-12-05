@@ -8,14 +8,14 @@
 Web publicitaria para **Mely Faciales**: catálogo de tratamientos faciales con micro-videos, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 y 2 completadas (base técnica del backend y generador de enlaces de WhatsApp de CU-05), con 26 pruebas JUnit 5 en verde y paquetes Java alineados con la convención estándar en inglés. El nuevo alcance de tratamientos, precios, contenido «Sobre mí» y foto obligatoria está documentado como previsto para las construcciones 4 y 5; todavía no se implementa.
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3 completadas (base técnica del backend, generador de enlaces de WhatsApp de CU-05 y autenticación de administradoras de CU-07), con 29 pruebas JUnit 5 en verde (22 + 4 + 3) y paquetes Java alineados con la convención estándar en inglés. El nuevo alcance de tratamientos, precios, contenido «Sobre mí» y foto obligatoria está documentado como previsto para las construcciones 4 y 5; todavía no se implementa.
 
 ## Alcance previsto (construcciones 4 y 5)
 - `MicroServicio`: nombre, descripción breve, micro-video, orden y activo; relación N:M con `Servicio` mediante `servicio_microservicio`.
 - `Servicio.precio` y gestión de alta, edición y baja lógica de servicios y tratamientos.
 - `Resena.fotoUrl` obligatoria, porque no hay registro de usuarios.
 - Contenido «Sobre mí» editable en base de datos y visible como primer bloque de la página, gestionado desde CU-08.
-- Las tablas `microservicios`, `servicio_microservicio` y `sobre_mi` aún no existen en `schema.sql`; la base local de las construcciones 1 y 2 conserva cuatro tablas.
+- Las tablas `microservicios`, `servicio_microservicio` y `sobre_mi` aún no existen en `schema.sql`; la base local de las construcciones 1 a 3 conserva cuatro tablas.
 
 ## Equipo
 - **Product Owner:** Mely (dueña del negocio) + Erin Nodarse (responsable técnico).
@@ -29,7 +29,7 @@ Documentación de definición completada en Sprint 0 (requisitos, análisis y di
 
 ## Estructura del repositorio
 - `backend/` — proyecto Maven del servidor (Java 25 LTS + Spring Boot 4.1).
-- `backend/src/main/java/com/melyfaciales/` — seis paquetes de implementación: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`. En las construcciones 1 y 2 están implementados `domain`, `repository`, `infrastructure` y el generador de enlaces en `service`; `controller` y `dto` contienen solo `package-info.java`. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
+- `backend/src/main/java/com/melyfaciales/` — seis paquetes de implementación: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`. En las construcciones 1 a 3 están implementados `domain`, `repository`, `infrastructure` y, en `service`, el generador de enlaces de WhatsApp y la autenticación de administradoras; `controller` y `dto` contienen solo `package-info.java`. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 - `frontend/` — cliente React previsto para la construcción 6.
 - `docs/01-requisitos-funcionales-y-no-funcionales.md` — extracción de requisitos.
 - `docs/02-modelo-de-analisis.md` — modelo de análisis UML y referencia a diagramas.
@@ -75,14 +75,15 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local
 Requiere PostgreSQL en `localhost:5432` con la base `mely_faciales`. El perfil `local` aporta la conexión de desarrollo; las pruebas usan H2 y no necesitan PostgreSQL.
 
 Para generar enlaces de WhatsApp, define la variable de entorno `MELY_WHATSAPP_NUMERO`; el número no se versiona en `backend/src`.
+Para la autenticación de administradoras (CU-07), define la variable de entorno `MELY_ADMIN_CLAVE`; la clave no se versiona en `backend/src`.
 
-Verificación de las construcciones 1 y 2:
+Verificación de las construcciones 1 a 3:
 ```bash
 cd backend
 mvn test
 mvn -DskipTests package
 ```
-`mvn test` ejecuta 26 pruebas JUnit 5 (22 de la construcción 1 y 4 del generador de WhatsApp) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
+`mvn test` ejecuta 29 pruebas JUnit 5 (22 de la construcción 1, 4 del generador de WhatsApp y 3 de autenticación) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
 
 ## Enlaces
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git
