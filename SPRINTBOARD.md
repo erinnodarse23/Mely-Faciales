@@ -111,7 +111,7 @@ Construcción 1 verificada: 22 pruebas JUnit 5 en verde (4 de dominio, 10 de rep
 
 Construcción 2 verificada: 4 pruebas unitarias del generador de WhatsApp (26 en total) y único JAR `mely-faciales.jar`.
 
-Construcción 3 verificada: 3 pruebas unitarias de autenticación (29 en total) y único JAR `mely-faciales.jar`.
+Construcción 3 verificada: 7 pruebas unitarias de autenticación (33 en total) y único JAR `mely-faciales.jar`.
 
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.
