@@ -54,6 +54,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Ajustada la construcción 1: JAR canónico `mely-faciales.jar`, credenciales de base de datos sin valores por defecto con perfil `local`, validación de medios (extensiones, tamaño y cabecera), métodos de dominio para publicar y actualizar contenido, y pruebas ampliadas a 22 casos.
 - Adoptada la convención estándar de paquetes Java en `backend/src`: `domain`, `repository`, `infrastructure`, `service`, `controller` y `dto`; documentación, estado de la construcción 1 y cinco diagramas actualizados, con 22 pruebas en verde y sin abrir la construcción 2.
 - Ajustado el alcance de la construcción 2 al caso de uso CU-05 y al generador de enlaces; `ServicioService` y `ResenaService` pasan a la construcción 4, y el número real de WhatsApp se configura por entorno sin versionarse en `backend/src`.
+- Actualizado el estado documental de las construcciones 1 y 2 en README, documentos 03, 06, 09, 10, 11 y 15, SPRINTBOARD y `package-info.java` de `service`: 26 pruebas en verde, generador de WhatsApp incorporado y paquetes `controller`/`dto` aún pendientes.
 
 ### Fixed
 - Corregida la trazabilidad de `CP-03-04` como caso de foto ausente o inválida: RF-04 queda cubierto por `CP-03-05` y `CP-03-09` en los documentos 10 y 11.

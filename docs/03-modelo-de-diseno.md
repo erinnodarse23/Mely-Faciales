@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 2.1 |
+| Versión | 2.2 |
 | Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1; alcance nuevo previsto para las construcciones 4 y 5 |
-| Actualizado | 2026-12-03 |
+| Actualizado | 2026-12-04 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -60,9 +60,9 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 | Infraestructura | `com.melyfaciales.infrastructure` | Almacenamiento de medios y configuración | Aislar detalles técnicos |
 | Dominio | `com.melyfaciales.domain` | Entidades, enums y reglas | Representar Mely Faciales |
 
-La implementación usa la convención estándar de Java en inglés. En la construcción 1 están implementados `domain`, `repository` e `infrastructure`; `controller`, `service` y `dto` contienen únicamente `package-info.java` y se completarán en las construcciones 2 a 5. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
+La implementación usa la convención estándar de Java en inglés. En las construcciones 1 y 2 están implementados `domain`, `repository`, `infrastructure` y el generador de enlaces de WhatsApp en `service`; `controller` y `dto` contienen únicamente `package-info.java` y se completarán en las construcciones 4 y 5. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 
-El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto`, la gestión de servicios, tratamientos, precios y «Sobre mí». Todo ello está previsto para las construcciones 4 y 5 y no forma parte de la construcción 1.
+El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto`, la gestión de servicios, tratamientos, precios y «Sobre mí». Todo ello está previsto para las construcciones 4 y 5 y no forma parte de las construcciones 1 y 2.
 
 ![Paquetes del diseño](<images/modelo-de-diseno/paquetes-diseno.png>)
 
@@ -155,4 +155,4 @@ Las clases del diseño especifican visibilidad, atributos, tipos y operaciones c
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-03*
+*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-04*

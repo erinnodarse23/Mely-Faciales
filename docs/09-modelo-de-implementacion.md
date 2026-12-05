@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; construcción 1 implementada; alcance nuevo previsto para las construcciones 4 y 5 |
-| Actualizado | 2026-12-03 |
+| Versión | 1.2 |
+| Estado | Aprobado para Sprint 0; construcciones 1 y 2 implementadas; alcance nuevo previsto para las construcciones 4 y 5 |
+| Actualizado | 2026-12-04 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -23,7 +23,7 @@ Navegación: [Modelo de diseño](03-modelo-de-diseno.md) · [Arquitectura](05-de
 | Integrar cada paquete | Componentes implementados | Paquete integrado y probado | Integrador |
 | Integrar el sistema | Paquetes integrados | Sistema ejecutable | Integrador |
 
-La disciplina se planificó en Sprint 0. En Sprint 1 se implementó la construcción 1: entidades de dominio, repositorios JPA, almacenamiento de medios en disco, esquema PostgreSQL y 22 pruebas unitarias en verde. Las construcciones 2 a 6 siguen pendientes según la planificación registrada en `SPRINTBOARD.md` y el documento 10. El alcance nuevo (entidad `MicroServicio`, relación N:M, `Servicio.precio`, `SobreMi` y foto obligatoria) se incorporará en las construcciones 4 y 5 y no se declara implementado.
+La disciplina se planificó en Sprint 0. En Sprint 1 se implementaron las construcciones 1 y 2: entidades de dominio, repositorios JPA, almacenamiento de medios en disco, esquema PostgreSQL, generador de enlaces de WhatsApp y 26 pruebas unitarias en verde (22 de la construcción 1 y 4 de la construcción 2). Las construcciones 3 a 6 siguen pendientes según la planificación registrada en `SPRINTBOARD.md` y el documento 10. El alcance nuevo (entidad `MicroServicio`, relación N:M, `Servicio.precio`, `SobreMi` y foto obligatoria) se incorporará en las construcciones 4 y 5 y no se declara implementado.
 
 ## 2. Estructura del modelo de implementación
 Un paquete de implementación es el análogo físico de un paquete de diseño, no de un subsistema de diseño: agrupa componentes para poder integrarlos y probarlos por separado. Por eso los cinco subsistemas de diseño (`SubsistemaCatalogo`, `SubsistemaResenas`, `SubsistemaMedios`, `SubsistemaIdentidad` y `SubsistemaIntegraciones`) permanecen como agrupaciones lógicas multcapa y no se replican como paquetes de implementación. La implementación se organiza en seis paquetes: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`.
@@ -37,7 +37,7 @@ Un paquete de implementación es el análogo físico de un paquete de diseño, n
 | Infraestructura | Infrastructure (`com.melyfaciales.infrastructure`) | Almacenamiento de medios y configuración |
 | Dominio | Domain (`com.melyfaciales.domain`) | Entidades, enumerados y reglas de negocio |
 
-En la construcción 1 están implementados `domain`, `repository` e `infrastructure`; `controller`, `service` y `dto` contienen únicamente `package-info.java`. La clase ejecutable `MelyFacialesApplication` permanece en `com.melyfaciales`, fuera de los seis paquetes. En las construcciones 4 y 5 se prevén `MicroServicio`, `SobreMi` y `precio` en Domain; `MicroServicioRepository` y `SobreMiRepository` en Repository; y la gestión de servicios, tratamientos, precios y «Sobre mí» en Service, Controller y DTO.
+En las construcciones 1 y 2 están implementados `domain`, `repository`, `infrastructure` y el generador de enlaces de WhatsApp en `service`; `controller` y `dto` contienen únicamente `package-info.java`. La clase ejecutable `MelyFacialesApplication` permanece en `com.melyfaciales`, fuera de los seis paquetes. En las construcciones 4 y 5 se prevén `MicroServicio`, `SobreMi` y `precio` en Domain; `MicroServicioRepository` y `SobreMiRepository` en Repository; y la gestión de servicios, tratamientos, precios y «Sobre mí» en Service, Controller y DTO.
 
 ![Estructura del modelo de implementación](<images/modelo-de-implementacion/estructura-modelo-implementacion.png>)
 
@@ -59,7 +59,7 @@ En la construcción 1 están implementados `domain`, `repository` e `infrastruct
 | Service | Infrastructure | Los servicios usan el almacenamiento de medios. |
 | Repository | Domain | Los repositorios persisten entidades del dominio. |
 
-En Java estas dependencias se expresan con directivas `import`. Todas son unidireccionales, por lo que no hace falta extraer elementos a una capa inferior para romper ciclos. Las dependencias que involucran Controller, DTO y Service están previstas hasta que existan esas clases; Repository e Infrastructure ya se compilan en la construcción 1.
+En Java estas dependencias se expresan con directivas `import`. Todas son unidireccionales, por lo que no hace falta extraer elementos a una capa inferior para romper ciclos. Las dependencias que involucran Controller y DTO están previstas hasta que existan esas clases; Service ya incluye el generador de enlaces, y Repository e Infrastructure ya se compilan desde la construcción 1.
 
 ## 5. Elementos de implementación y objetos derivados
 | Estereotipo | Elementos | Tratamiento |
@@ -78,13 +78,13 @@ Esta vista complementa el modelo de despliegue documentado en `docs/05-descripci
 
 | Comprobación del modelo | Resultado |
 |---|---|
-| Cada clase del diseño tiene un fichero fuente correspondiente | Parcial: la construcción 1 cubre entidades, repositorios y almacenamiento; Controller, Service y DTO se incorporan en las construcciones 2 a 5. |
+| Cada clase del diseño tiene un fichero fuente correspondiente | Parcial: las construcciones 1 y 2 cubren entidades, repositorios, almacenamiento y el generador de WhatsApp; Controller y DTO se incorporan en las construcciones 4 y 5. |
 | Dependencias de import unidireccionales | Sí, según la sección 4; las previstas se activarán al crear esas clases. |
 | Objetos derivados 1:1 excluidos del diagrama | Sí, `.class`, JAR y `frontend/dist/` no se dibujan. |
 | Componentes agrupados en directorios por capa | Sí, seis paquetes de implementación más el cliente; la clase ejecutable queda en la raíz `com.melyfaciales`. |
 | Ejecutable y tablas visibles | Sí, con estereotipos `«executable»` y `«table»`. |
-| Alcance nuevo | Previsto para las construcciones 4 y 5: `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y `Resena.fotoUrl` obligatoria; no implementado en la construcción 1. |
+| Alcance nuevo | Previsto para las construcciones 4 y 5: `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y `Resena.fotoUrl` obligatoria; no implementado en las construcciones 1 y 2. |
 | Estado de la construcción 1 | 22 pruebas JUnit 5 en verde: 4 de dominio, 10 de repositorios y 8 de almacenamiento; único artefacto `mely-faciales.jar`. |
 
 ## 7. Conclusión
-La estructura de implementación mantiene la arquitectura en capas del diseño, organiza el backend en seis paquetes con la convención estándar de Java en inglés y deja preparado el orden de integración descrito en `docs/10-plan-de-integracion.md`. La construcción 1 está cerrada; las construcciones 2 a 6 permanecen pendientes. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria queda documentado como previsto para las construcciones 4 y 5, sin código ni tablas en la construcción 1.
+La estructura de implementación mantiene la arquitectura en capas del diseño, organiza el backend en seis paquetes con la convención estándar de Java en inglés y deja preparado el orden de integración descrito en `docs/10-plan-de-integracion.md`. Las construcciones 1 y 2 están cerradas; las construcciones 3 a 6 permanecen pendientes. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria queda documentado como previsto para las construcciones 4 y 5, sin código ni tablas en la construcción 1.

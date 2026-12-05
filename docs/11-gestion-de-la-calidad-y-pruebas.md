@@ -1,12 +1,12 @@
 # Gestión de la calidad y pruebas
 
-> **Resumen ejecutivo.** Se consolida en un solo documento la gestión de la calidad y la fase de prueba de Mely Faciales. Scrum es la metodología única; PMBOK y CMMI se usan solo como marcos de referencia y UML como notación única. Se cubren los atributos de calidad mapeados a RNF-01 a RNF-10, el costo de la calidad, PPQA, la verificación y la validación, el ciclo de pruebas, los niveles y tipos, el diseño de casos desde CU-03 y la prueba del camino básico de `ResenaService.publicar`. Los quince casos CP diseñados siguen pendientes de ejecución; la construcción 1 ya ejecutó 22 pruebas JUnit 5 de dominio, repositorios y almacenamiento. La foto obligatoria y la gestión de servicios, tratamientos, precios y «Sobre mí» se reflejan en los CP existentes y en el alcance previsto para las construcciones 4 y 5, sin añadir ni quitar casos.
+> **Resumen ejecutivo.** Se consolida en un solo documento la gestión de la calidad y la fase de prueba de Mely Faciales. Scrum es la metodología única; PMBOK y CMMI se usan solo como marcos de referencia y UML como notación única. Se cubren los atributos de calidad mapeados a RNF-01 a RNF-10, el costo de la calidad, PPQA, la verificación y la validación, el ciclo de pruebas, los niveles y tipos, el diseño de casos desde CU-03 y la prueba del camino básico de `ResenaService.publicar`. Los quince casos CP diseñados siguen pendientes de ejecución; las construcciones 1 y 2 ya ejecutaron 26 pruebas JUnit 5 (22 de dominio, repositorios y almacenamiento, y 4 del generador de WhatsApp). La foto obligatoria y la gestión de servicios, tratamientos, precios y «Sobre mí» se reflejan en los CP existentes y en el alcance previsto para las construcciones 4 y 5, sin añadir ni quitar casos.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; construcción 1 verificada; alcance nuevo previsto para las construcciones 4 y 5 |
-| Actualizado | 2026-12-03 |
+| Versión | 1.2 |
+| Estado | Aprobado para Sprint 0; construcciones 1 y 2 verificadas; alcance nuevo previsto para las construcciones 4 y 5 |
+| Actualizado | 2026-12-04 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -15,7 +15,7 @@
 Navegación: [Modelo de implementación](09-modelo-de-implementacion.md) · [Plan de integración](10-plan-de-integracion.md) · [Organización y roles](12-organizacion-y-roles-del-proyecto.md)
 
 ## 1. Propósito, alcance y marcos
-Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron las 22 pruebas unitarias de la construcción 1. Ningún CP numerado se presenta como ejecutado ni ningún defecto como cerrado.
+Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron 26 pruebas unitarias: 22 de la construcción 1 y 4 de la construcción 2. Ningún CP numerado se presenta como ejecutado ni ningún defecto como cerrado.
 
 | Marco | Papel en Mely Faciales | Límite de aplicación |
 |---|---|---|
@@ -24,7 +24,7 @@ Este documento reúne la disciplina de calidad y la estrategia de pruebas del pr
 | CMMI | Referencia de PPQA, verificación y validación | Solo como prácticas aplicables al proyecto |
 | UML | Notación única de los modelos, de los tres flujos de actividad y del grafo de flujo | Un solo lenguaje de modelado |
 
-El alcance cubre los requisitos funcionales RF-03 y RF-04, la gestión de RF-08 y los requisitos RF-10 a RF-12, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en la construcción 1 se declara **Ejecutado**, lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. La construcción 1 se cerró con 22 pruebas en verde; los CP-03 y CP-B siguen sin ejecutar. La ampliación de alcance se marca como prevista para las construcciones 4 y 5.
+El alcance cubre los requisitos funcionales RF-03 y RF-04, la gestión de RF-08 y los requisitos RF-10 a RF-12, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en la construcción 1 se declara **Ejecutado**, lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. La construcción 1 se cerró con 22 pruebas en verde y la construcción 2 con 4; los CP-03 y CP-B siguen sin ejecutar. La ampliación de alcance se marca como prevista para las construcciones 4 y 5.
 
 ## 2. Calidad de software
 La calidad de software es el grado en que un producto, componente o proceso cumple las necesidades y expectativas de las interesadas. Se mide sobre los requisitos explícitos y sobre las características implícitas esperadas en un producto profesional: menos defectos, mejor situación económica y clientas satisfechas.
@@ -86,7 +86,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 ## 5. Niveles y tipos
 | Nivel | Objetivo | Momento | Estado |
 |---|---|---|---|
-| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutada en la construcción 1: 22 pruebas JUnit 5 en verde |
+| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas en las construcciones 1 y 2: 26 pruebas JUnit 5 en verde (22 + 4) |
 | Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Preparado para las construcciones 4 y 5 |
 | Regresión | Repetir un subconjunto de pruebas ante cada cambio | Sprint 1 | Preparado para Sprint 1 |
 | Humo | Revisar rápido el flujo crítico de extremo a extremo | Sprint 1 | Referencia para Sprint 1 |
@@ -96,7 +96,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 | Alfa | Usuarios representativos en el sitio del desarrollador | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 | Beta | Clientes seleccionados en entornos no controlados | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 
-Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de la construcción 1 ya tiene 22 pruebas ejecutadas; los CP funcionales y los tipos no funcionales restantes siguen previstos.
+Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 y 2 ya tiene 26 pruebas ejecutadas; los CP funcionales y los tipos no funcionales restantes siguen previstos.
 
 ## 6. Caja negra y diseño de casos desde el caso de uso
 ![Flujo de diseño de casos desde caso de uso](<images/gestion-de-la-calidad-y-pruebas/flujo-diseno-de-casos-desde-caso-de-uso.png>)
@@ -190,15 +190,16 @@ La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a
 | Capa | Herramienta | Qué cubre | Estado |
 |---|---|---|---|
 | Backend · unidad (construcción 1) | JUnit 5 | Dominio, repositorios JPA y almacenamiento de medios en disco | Ejecutada: 22 pruebas en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) |
+| Backend · unidad (construcción 2) | JUnit 5 | Generador de enlaces de WhatsApp | Ejecutada: 4 pruebas en verde (enlace válido, normalización, número ausente y servicio inválido) |
 | Backend · unidad | JUnit 5 + Mockito | `ResenaService.publicar` con `MediaStorage` y `ResenaRepository` aislados; caminos CP-B | Preparado para Sprint 1 |
 | Backend · integración | JUnit 5 sobre la API REST | `POST /api/resenas` con los 10 casos CP-03 | Preparado para Sprint 1 |
 | Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp `+5355795510` | Referencia para Sprint 1 |
 | Frontend · React | Vitest | Lógica y componentes del catálogo, galería, muro de reseñas y enlaces de WhatsApp | Preparado para Sprint 1 |
 
-La construcción 1 ya tiene código y 22 pruebas unitarias ejecutadas; los 15 CP y las pruebas de API y frontend siguen previstos para las construcciones 2 a 6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
+Las construcciones 1 y 2 ya tienen código y 26 pruebas unitarias ejecutadas; los 15 CP se ejecutan en la construcción 5 y las pruebas de API y frontend siguen previstas para las construcciones 3 a 6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
 
 ## 9. Criterios de cierre y trazabilidad
-Los quince casos están diseñados pero **NO ejecutados**. Las 22 pruebas de la construcción 1 no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
+Los quince casos están diseñados pero **NO ejecutados**. Las 26 pruebas de las construcciones 1 y 2 no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
 
 | Evidencia de origen | Cubierta por | Estado |
 |---|---|---|
@@ -215,4 +216,4 @@ La trazabilidad se apoya en el documento 01 para los requisitos, en el documento
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-03*
+*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-04*

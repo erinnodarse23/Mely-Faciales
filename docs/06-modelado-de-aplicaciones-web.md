@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.0 |
+| Versión | 1.1 |
 | Estado | Aprobado para Sprint 0 |
-| Actualizado | 2026-11-25 |
+| Actualizado | 2026-12-04 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |

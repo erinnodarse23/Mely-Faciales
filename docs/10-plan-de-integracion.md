@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; construcción 1 completada; alcance nuevo previsto para las construcciones 4 y 5 |
-| Actualizado | 2026-12-03 |
+| Versión | 1.2 |
+| Estado | Aprobado para Sprint 0; construcciones 1 y 2 completadas; alcance nuevo previsto para las construcciones 4 y 5 |
+| Actualizado | 2026-12-04 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -51,7 +51,7 @@ Los seis paquetes se integran de abajo hacia arriba. La clase ejecutable `MelyFa
 | 5 | CU-03, CU-06, CU-08 | `ResenaService.publicar`, foto obligatoria, gestión de servicios, tratamientos, precios y «Sobre mí», borrado lógico y edición (previsto) | Flujo publicar → listar → eliminar, alta y edición de servicios y tratamientos, y edición de «Sobre mí» sin redespliegue | CP-03-01 a CP-03-10 con JUnit 5 sobre la API REST y CP-B-01 a CP-B-05 con JUnit 5 + Mockito; gestión y borrado lógico sin CP numerado, verificados en el flujo de esta construcción |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Smoke test del flujo crítico catálogo → reseña → WhatsApp contra la API desplegada | Humo E2E del flujo crítico; Vitest en el cliente; los 15 CP se ejecutan con JUnit 5 en la construcción 5; evidencia en Git |
 
-Cada construcción adiciona sus componentes a la anterior; ninguna incorpora un componente sin su prueba unitaria correspondiente. La construcción 1 está completada; las construcciones 2 a 6 permanecen pendientes. Las entidades `MicroServicio` y `SobreMi`, la relación N:M, `Servicio.precio` y la foto obligatoria de `Resena` están previstas para las construcciones 4 y 5; no se implementan en esta tanda.
+Cada construcción adiciona sus componentes a la anterior; ninguna incorpora un componente sin su prueba unitaria correspondiente. Las construcciones 1 y 2 están completadas; las construcciones 3 a 6 permanecen pendientes. Las entidades `MicroServicio` y `SobreMi`, la relación N:M, `Servicio.precio` y la foto obligatoria de `Resena` están previstas para las construcciones 4 y 5; no se implementan en esta tanda.
 
 ## 5. Criterios de aceptación de la integración
 - El resultado de cada construcción es ejecutable y se puede demostrar al final de la iteración.
