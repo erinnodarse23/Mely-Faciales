@@ -20,7 +20,7 @@ La web de Mely Faciales se modela con la extensión UML para aplicaciones web. L
 ### 1.1 Mapa de navegación
 ![Mapa de navegación](<images/modelado-de-aplicaciones-web/mapa-navegacion-web.png>)
 
-El mapa muestra cuatro niveles de profundidad: Inicio; Catálogo, Muro y Login; Detalle, Formulario de reseña y Panel; y Editor de servicio. El detalle de servicio enlaza con WhatsApp mediante un deep link HTTPS.
+El mapa muestra cuatro niveles de profundidad: Inicio, con «Sobre mí» y el carrusel de tratamientos; Catálogo, con servicios desplegables, Muro y Login; Detalle, Formulario de reseña y Panel; y Editor de servicio. El detalle de servicio enlaza con WhatsApp mediante un deep link HTTPS.
 
 ### 1.2 Guía de estilos
 | Elemento | Definición |

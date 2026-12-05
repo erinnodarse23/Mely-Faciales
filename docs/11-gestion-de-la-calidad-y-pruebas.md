@@ -203,7 +203,7 @@ Los quince casos están diseñados pero **NO ejecutados**. Las 22 pruebas de la 
 | Evidencia de origen | Cubierta por | Estado |
 |---|---|---|
 | RF-03 Publicar reseña | CP-03-01 a CP-03-10 y CP-B-01 a CP-B-05 | Diseñado, no ejecutado |
-| RF-04 Mostrar reseñas | CP-03-04 y CP-03-09 | Diseñado, no ejecutado |
+| RF-04 Mostrar reseñas | CP-03-05 y CP-03-09 | Diseñado, no ejecutado |
 | RNF-05 Seguridad | CP-03-08 y CP-03-10 | Diseñado, no ejecutado |
 | RNF-09 Almacenamiento de medios | CP-03-05 y CP-B-04 | Diseñado, no ejecutado |
 | RNF-10 Idioma | CP-03-09 | Diseñado, no ejecutado |

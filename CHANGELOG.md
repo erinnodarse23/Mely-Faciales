@@ -52,6 +52,11 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Reestructurado el repositorio en `backend/` (proyecto Maven) y `frontend/` (cliente React previsto), con el código Java bajo `backend/src/` y las rutas de fuentes y del build actualizadas en los documentos 09 y 10, el README y el SPRINTBOARD.
 - Ajustada la construcción 1: JAR canónico `mely-faciales.jar`, credenciales de base de datos sin valores por defecto con perfil `local`, validación de medios (extensiones, tamaño y cabecera), métodos de dominio para publicar y actualizar contenido, y pruebas ampliadas a 22 casos.
 - Adoptada la convención estándar de paquetes Java en `backend/src`: `domain`, `repository`, `infrastructure`, `service`, `controller` y `dto`; documentación, estado de la construcción 1 y cinco diagramas actualizados, con 22 pruebas en verde y sin abrir la construcción 2.
+- Ajustado el alcance de la construcción 2 al caso de uso CU-05 y al generador de enlaces; `ServicioService` y `ResenaService` pasan a la construcción 4, y el número real de WhatsApp se configura por entorno sin versionarse en `backend/src`.
+
+### Fixed
+- Corregida la trazabilidad de `CP-03-04` como caso de foto ausente o inválida: RF-04 queda cubierto por `CP-03-05` y `CP-03-09` en los documentos 10 y 11.
+- Alineada la descripción del mapa de navegación del documento 06 con el nuevo contenido de Inicio y Catálogo.
 
 ## [0.1.0] - 2026-11-25
 
