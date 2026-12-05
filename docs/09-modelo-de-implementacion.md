@@ -65,7 +65,7 @@ En Java estas dependencias se expresan con directivas `import`. Todas son unidir
 | Estereotipo | Elementos | Tratamiento |
 |---|---|---|
 | `«executable»` | `MelyFacialesApplication.java` | Se muestra: es el punto de arranque de la aplicación. |
-| `«file»` | Archivos de `domain`, `repository` e `infrastructure`; `package-info.java` de `controller`, `service` y `dto`; `application.properties`; `MicroServicio.java`, `SobreMi.java`, `MicroServicioRepository.java` y `SobreMiRepository.java` (previstos) | Se agrupan por paquete; no se dibuja un fichero por cada clase del modelo de diseño. |
+| `«file»` | Archivos de `domain`, `repository` e `infrastructure`; `GeneradorEnlacesWhatsApp.java`, `WhatsAppLinkGenerator.java` y `package-info.java` de `service`; `package-info.java` de `controller` y `dto`; `application.properties`; `MicroServicio.java`, `SobreMi.java`, `MicroServicioRepository.java` y `SobreMiRepository.java` (previstos) | Se agrupan por paquete; no se dibuja un fichero por cada clase del modelo de diseño. |
 | `«table»` | `servicios`, `publicaciones`, `resenas`, `administradoras` (construcción 1); `microservicios`, `servicio_microservicio`, `sobre_mi` y `servicios.precio` (previstas para las construcciones 4 y 5) | Se muestran porque son artefactos desplegables definidos en `docs/08-diseno-de-la-base-de-datos.md`. |
 | Derivados | Ficheros `.class`, JAR de Spring Boot y `frontend/dist/` de Vite | No se muestran: se regeneran desde el código fuente y no aportan información arquitectónica. |
 
@@ -85,6 +85,7 @@ Esta vista complementa el modelo de despliegue documentado en `docs/05-descripci
 | Ejecutable y tablas visibles | Sí, con estereotipos `«executable»` y `«table»`. |
 | Alcance nuevo | Previsto para las construcciones 4 y 5: `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y `Resena.fotoUrl` obligatoria; no implementado en las construcciones 1 y 2. |
 | Estado de la construcción 1 | 22 pruebas JUnit 5 en verde: 4 de dominio, 10 de repositorios y 8 de almacenamiento; único artefacto `mely-faciales.jar`. |
+| Estado de la construcción 2 | 4 pruebas JUnit 5 del generador de WhatsApp en verde; 26 pruebas en total y único artefacto `mely-faciales.jar`. |
 
 ## 7. Conclusión
-La estructura de implementación mantiene la arquitectura en capas del diseño, organiza el backend en seis paquetes con la convención estándar de Java en inglés y deja preparado el orden de integración descrito en `docs/10-plan-de-integracion.md`. Las construcciones 1 y 2 están cerradas; las construcciones 3 a 6 permanecen pendientes. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria queda documentado como previsto para las construcciones 4 y 5, sin código ni tablas en la construcción 1.
+La estructura de implementación mantiene la arquitectura en capas del diseño, organiza el backend en seis paquetes con la convención estándar de Java en inglés y deja preparado el orden de integración descrito en `docs/10-plan-de-integracion.md`. Las construcciones 1 y 2 están cerradas; las construcciones 3 a 6 permanecen pendientes. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria queda documentado como previsto para las construcciones 4 y 5, sin código ni tablas del alcance nuevo en las construcciones 1 y 2.

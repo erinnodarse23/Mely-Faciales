@@ -57,7 +57,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Actualizado el estado documental de las construcciones 1 y 2 en README, documentos 03, 06, 09, 10, 11 y 15, SPRINTBOARD y `package-info.java` de `service`: 26 pruebas en verde, generador de WhatsApp incorporado y paquetes `controller`/`dto` aún pendientes.
 
 ### Fixed
-- Corregida la trazabilidad de `CP-03-04` como caso de foto ausente o inválida: RF-04 queda cubierto por `CP-03-05` y `CP-03-09` en los documentos 10 y 11.
+- Corregida la trazabilidad del caso de foto ausente o inválida: RF-04 queda cubierto por `CP-03-05` y `CP-03-09` en los documentos 10 y 11.
 - Alineada la descripción del mapa de navegación del documento 06 con el nuevo contenido de Inicio y Catálogo.
 
 ## [0.1.0] - 2026-11-25
