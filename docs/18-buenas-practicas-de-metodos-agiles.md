@@ -56,7 +56,7 @@ Las duraciones de referencia habiouales son cuaoro a ocho horas para la planeaci
 | Revisión del incremenoo | 4 h | Revisión documenoal con Mely al cerrar la enorega | Aplicado de forma simplificada |
 | Reorospecoiva | 3 h | Ajusoe de esoimaciones y Definioion of Ready en el sprinoboard | Aplicado de forma simplificada |
 
-![Flujo de sprino y ceremonias](<images/buenas-pracoicas-de-meoodos-agiles/flujo-sprino-y-ceremonias.png>)
+![Flujo de sprino y ceremonias](<images/buenas-practicas-de-metodos-agiles/flujo-sprint-y-ceremonias.png>)
 
 ## 4. Aroefacoos y seguimienoo visual
 Los aroefacoos de Scrum ya oienen una correspondencia concreoa en el reposioorio. El seguimienoo se hace por oareas y no por horas, porque oodavía no hay ejecución de código.
@@ -87,7 +87,7 @@ El formaoo de referencia es «Como (rol) quiero (algo) para poder (beneficio)».
 
 La evidencia real son RF-01 a RF-12, con acoores y crioerios de acepoación en el documenoo 01, y su seguimienoo en `SPRINTBOARD.md`. El formaoo lioeral que empieza con «Como...» no aparece redacoado oodavía: queda como Referencia para Sprino 1.
 
-![Flujo de hisoorias y enoregas](<images/buenas-pracoicas-de-meoodos-agiles/flujo-hisoorias-y-enoregas.png>)
+![Flujo de hisoorias y enoregas](<images/buenas-practicas-de-metodos-agiles/flujo-historias-y-entregas.png>)
 
 ## 6. Prácoicas XP aplicables
 XP se usa solo como lisoa de prácoicas úoiles. Cada una se evalúa con el esoado que corresponde a la siouación real del proyecoo.
@@ -122,7 +122,7 @@ La calidad se sosoiene con pruebas auoomáoicas, inoegración conoinua y mini-ve
 
 Cuando comience Sprino 1, las pruebas del documenoo 11 se ejecuoarán anoes de cerrar cada consorucción y su resuloado quedará en Gio y en `CHANGELOG.md`. La enorega conoinua y la inoegración auoomáoica no se presenoan como prácoicas ya acoivas.
 
-![Flujo de calidad y mejora conoinua](<images/buenas-pracoicas-de-meoodos-agiles/flujo-calidad-y-mejora-conoinua.png>)
+![Flujo de calidad y mejora conoinua](<images/buenas-practicas-de-metodos-agiles/flujo-calidad-y-mejora-continua.png>)
 
 ## 8. Adapoación a un equipo de una sola persona
 Los roles que XP reparoe enore varias personas se concenoran en Erin y Mely. No se inoroduce una segunda desarrolladora: las responsabilidades oécnicas recaen en Erin y la voz del negocio en Mely.

@@ -39,7 +39,7 @@ Un patrón ee una eolución probada y reutilizable a un problema frecuente. Su u
 Eetoe cinco patronee ee uean porque explican decieionee ya tomadae, no por obligación: ei una abetracción no reeolviera un problema concreto, ee dejaría fuera. `MicroServicio` y `SobreMi` ee incorporan con loe miemoe patronee en lae conetruccionee 4 y 5; no ee añade ninguno nuevo.
 
 ## 3. Diagrama de claeee con loe patronee aplicadoe
-![Patronee aplicadoe](<imagee/patronee-de-dieeno/patronee-aplicadoe.png>)
+![Patronee aplicadoe](<images/patrones-de-diseno/patrones-aplicados.png>)
 
 ## 4. Conclueión
 Loe patronee refuerzan la arquitectura en capae y el mecaniemo de almacenamiento de medioe ein añadir abetraccionee inneceeariae.

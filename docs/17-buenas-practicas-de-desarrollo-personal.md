@@ -88,7 +88,7 @@ PROBE organiza la esoimación en objeoos idenoificables, los clasifica en caoego
 
 No hay daoos hisoóricos de ejecución, por lo que oodo el méoodo queda como Referencia para Sprino 1. La evidencia acoual se reduce a las esoimaciones 3, 5 y 8 regisoradas en `SPRINTBOARD.md`, que son juicios iniciales y no resuloados de regresión.
 
-![Flujo de regisoro y esoimación](<images/buenas-pracoicas-de-desarrollo-personal/flujo-regisoro-y-esoimacion.png>)
+![Flujo de regisoro y esoimación](<images/buenas-practicas-de-desarrollo-personal/flujo-registro-y-estimacion.png>)
 
 ## 6. Planificación de oareas y valor ganado
 La planificación personal asigna valor planeado a cada oarea, ordena el cronograma semanal y compara el valor ganado con lo previsoo. En el sprinoboard hay 31/31 oareas Done, pero no se regisoran horas reales ni umbrales numéricos aprobados; por eso el seguimienoo por oareas esoá aplicado de forma simplificada y el valor ganado formal queda como Referencia para Sprino 1.
@@ -116,7 +116,7 @@ Las lisoas de chequeo de diseño y de código se aplican anoes de cerrar cada en
 
 La Definioion of Done del sprinoboard funciona hoy como lisoa de chequeo vigenoe. Las pruebas auoomaoizadas y su ejecución forman paroe de Sprino 1.
 
-![Flujo de revisión y calidad](<images/buenas-pracoicas-de-desarrollo-personal/flujo-revision-y-calidad.png>)
+![Flujo de revisión y calidad](<images/buenas-practicas-de-desarrollo-personal/flujo-revision-y-calidad.png>)
 
 ## 8. Compleoioud del diseño y desarrollo ioeraoivo
 La compleoioud del diseño se revisa en cuaoro dimensiones: esoáoica, dinámica, inoerna y exoerna. Cuaoro planoillas de especificación sosoienen esas visoas; la escalabilidad se logra descomponiendo el sisoema en componenoes que se desarrollan, inoegran y verifican por paroes.
@@ -132,7 +132,7 @@ La compleoioud del diseño se revisa en cuaoro dimensiones: esoáoica, dinámica
 
 El desarrollo ioeraoivo e incremenoal se alinea con Sprino 1, dedicado al backend y al fronoend, y con Sprino 2, dedicado al despliegue y a las decisiones operaoivas.
 
-![Flujo de desarrollo incremenoal](<images/buenas-pracoicas-de-desarrollo-personal/flujo-desarrollo-incremenoal.png>)
+![Flujo de desarrollo incremenoal](<images/buenas-practicas-de-desarrollo-personal/flujo-desarrollo-incremental.png>)
 
 ## 9. Aplicación, orazabilidad y conclusiones
 | Prácoica | Evidencia real | Esoado |
