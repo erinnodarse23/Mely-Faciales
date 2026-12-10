@@ -12,7 +12,7 @@ class WhatsAppLinkGeneratorTest {
     @Test
     void generaEnlaceValidoConServicioYNumeroConfigurado() {
         WhatsAppLinkGenerator generador = new WhatsAppLinkGenerator("5350000000");
-        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, true);
+        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, null, true);
 
         String enlace = generador.construir(servicio);
 
@@ -22,7 +22,7 @@ class WhatsAppLinkGeneratorTest {
     @Test
     void normalizaElNumeroAntesDeConstruirElEnlace() {
         WhatsAppLinkGenerator generador = new WhatsAppLinkGenerator("+53 5000-0000");
-        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, true);
+        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, null, true);
 
         String enlace = generador.construir(servicio);
 
@@ -32,7 +32,7 @@ class WhatsAppLinkGeneratorTest {
     @Test
     void fallaCuandoElNumeroNoEstaConfigurado() {
         WhatsAppLinkGenerator generador = new WhatsAppLinkGenerator("   ");
-        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, true);
+        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, null, true);
 
         assertThrows(IllegalStateException.class, () -> generador.construir(servicio));
     }
@@ -40,7 +40,7 @@ class WhatsAppLinkGeneratorTest {
     @Test
     void fallaCuandoElServicioEsNuloONoTieneNombre() {
         WhatsAppLinkGenerator generador = new WhatsAppLinkGenerator("5350000000");
-        Servicio servicioSinNombre = new Servicio("   ", "Descripcion", null, true);
+        Servicio servicioSinNombre = new Servicio("   ", "Descripcion", null, null, true);
 
         assertThrows(IllegalArgumentException.class, () -> generador.construir(null));
         assertThrows(IllegalArgumentException.class, () -> generador.construir(servicioSinNombre));
@@ -48,7 +48,7 @@ class WhatsAppLinkGeneratorTest {
 
     @Test
     void fallaCuandoElNumeroEsNuloOSinDigitos() {
-        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, true);
+        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, null, true);
 
         assertThrows(IllegalStateException.class,
                 () -> new WhatsAppLinkGenerator(null).construir(servicio));
@@ -59,7 +59,7 @@ class WhatsAppLinkGeneratorTest {
     @Test
     void normalizaElPrefijoInternacionalCeroCero() {
         WhatsAppLinkGenerator generador = new WhatsAppLinkGenerator("0053 5000-0000");
-        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, true);
+        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, null, true);
 
         String enlace = generador.construir(servicio);
 
@@ -69,7 +69,7 @@ class WhatsAppLinkGeneratorTest {
     @Test
     void codificaAcentosYCaracteresEspeciales() {
         WhatsAppLinkGenerator generador = new WhatsAppLinkGenerator("5350000000");
-        Servicio servicio = new Servicio("Limpieza & hidratación", "Descripcion", null, true);
+        Servicio servicio = new Servicio("Limpieza & hidratación", "Descripcion", null, null, true);
 
         String enlace = generador.construir(servicio);
 
@@ -78,7 +78,7 @@ class WhatsAppLinkGeneratorTest {
 
     @Test
     void fallaCuandoElNumeroEsImplausible() {
-        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, true);
+        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, null, true);
 
         assertThrows(IllegalStateException.class,
                 () -> new WhatsAppLinkGenerator("0").construir(servicio));

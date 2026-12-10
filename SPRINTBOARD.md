@@ -128,3 +128,6 @@ Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security
 ---
 
 *Mely Faciales · Documentación oficial · Sprint 1 · Actualizado: 2026-12-05*
+
+
+Construcción 4.2 verificada (CU-01/CU-02/CU-04, API lectura): endpoints GET /api/servicios, /api/servicios/{id}, /api/resenas; dominio/esquema MicroServicio, SobreMi, Servicio.precio (opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL); DTOs/servicios/repositorios de lectura. 19 pruebas nuevas (2 dominio, 5 repositorio, 7 servicio, 5 controlador); 85 pruebas en total y único JAR mely-faciales.jar. Construcciones 1-3, 4.1 y 4.2 Done; 4.3+ pendientes.

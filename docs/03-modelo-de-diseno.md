@@ -60,7 +60,7 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 | Infraestructura | `com.melyfaciales.infrastructure` | Almacenamiento de medios y configuración | Aislar detalles técnicos |
 | Dominio | `com.melyfaciales.domain` | Entidades, enums y reglas | Representar Mely Faciales |
 
-La implementación usa la convención estándar de Java en inglés. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, en `service` el generador de enlaces de WhatsApp y la autenticación de administradoras, y en `controller` `AuthController` (login web 4.1); `dto` conserva solo `package-info.java` y se implementará en las construcciones siguientes. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
+La implementación usa la convención estándar de Java en inglés. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, en `service` el generador de enlaces de WhatsApp y la autenticación de administradoras, y en `controller` `AuthController` (login web 4.1); `dto` incorpora records de lectura (`CatalogoDto`, `ServicioDetalleDto`, `ResenaDto`, etc.) en 4.2; la escritura/admin se implementará en construcciones siguientes. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 
 El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto`, la gestión de servicios, tratamientos, precios y «Sobre mí». Todo ello está previsto para las construcciones 4 y 5 y no forma parte de las construcciones 1 a 3.
 

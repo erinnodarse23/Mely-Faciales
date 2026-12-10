@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -48,6 +49,9 @@ public class Resena {
             columnDefinition = "VARCHAR(20) CHECK (estado = 'PUBLICADA')")
     private EstadoResena estado;
 
+    @Column(name = "fecha", nullable = false)
+    private Instant fecha;
+
     protected Resena() {
     }
 
@@ -59,6 +63,7 @@ public class Resena {
         this.comentario = comentario;
         this.fotoUrl = fotoUrl;
         this.estado = estado;
+        this.fecha = Instant.now();
     }
 
     public void publicar(String fotoUrl) {
@@ -92,5 +97,9 @@ public class Resena {
 
     public EstadoResena getEstado() {
         return estado;
+    }
+
+    public Instant getFecha() {
+        return fecha;
     }
 }

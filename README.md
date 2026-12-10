@@ -83,7 +83,7 @@ cd backend
 mvn test
 mvn -DskipTests package
 ```
-`mvn test` ejecuta 66 pruebas JUnit 5 (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación y 13 del login web 4.1) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
+$IGNORE$ (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación y 13 del login web 4.1) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
 
 ## Enlaces
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git

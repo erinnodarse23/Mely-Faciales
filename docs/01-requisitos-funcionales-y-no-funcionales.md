@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.2 |
-| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
-| Actualizado | 2026-12-03 |
+| Versi�n | 1.3 |
+| Estado | Aprobado para Sprint 0; 4.2 cerrada (API lectura); 4.3+ y 5-6 pendientes |
+| Actualizado | 2026-12-10 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -14,6 +14,11 @@
 
 ## 1. Propósito
 Documentar qué debe hacer la web de Mely Faciales (requisitos funcionales) y cómo debe comportarse (requisitos no funcionales), como entrada al Modelo de Casos de Uso del Sistema y al Modelo de Análisis del proyecto.
+
+
+Estado 4.2 (API pública de lectura): RF-01, RF-02, RF-04, RF-09, RF-10, RF-11 y RF-12 implementados en la construcción 4.2 (endpoints GET de catálogo/detalle/muro); la gestión/admin (RF-05..RF-08) y el envío/publicación cliente (RF-03) quedan pendientes.
+
+Estado 4.2 (API pública de lectura): RF-01, RF-02, RF-04, RF-09, RF-10, RF-11 y RF-12 implementados en la construcción 4.2 (endpoints GET de catálogo/detalle/muro); la gestión/admin (RF-05..RF-08) y el envío/publicación cliente (RF-03) quedan pendientes.
 
 ## 2. Técnicas de extracción utilizadas
 - **Entrevistas** con Mely (voz del negocio): servicios que ofrece, estilo visual, forma de contacto.

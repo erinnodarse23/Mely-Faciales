@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class DominioTest {
 
     private Servicio servicio() {
-        return new Servicio("Limpieza facial", "Descripción anterior", "fotos/antigua.jpg", true);
+        return new Servicio("Limpieza facial", "Descripción anterior", "fotos/antigua.jpg", null, true);
     }
 
     @Test
@@ -37,7 +37,7 @@ class DominioTest {
     void actualizarContenidoServicioReemplazaValores() {
         Servicio servicio = servicio();
 
-        servicio.actualizarContenido("Nueva descripción", "fotos/nueva.jpg", false);
+        servicio.actualizarContenido("Nueva descripción", "fotos/nueva.jpg", null, false);
 
         assertEquals("Nueva descripción", servicio.getDescripcion());
         assertEquals("fotos/nueva.jpg", servicio.getImagenUrl());

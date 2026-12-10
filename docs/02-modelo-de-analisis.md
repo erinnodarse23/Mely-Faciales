@@ -146,7 +146,7 @@ Actor: Administradora. Postcondición: catálogo, tratamientos, precios y «Sobr
 - [x] CU-07: válida / inválida / ya activa
 - [x] CU-08: servicios / tratamientos / precios / «Sobre mí» / video inválido / baja lógica / error
 
-El alcance nuevo de CU-01, CU-02, CU-03 y CU-08 se documenta como previsto para las construcciones 4 y 5; los diagramas de análisis se actualizan con las entidades `CE_MicroServicio` y `CE_SobreMi`, sin añadir casos de uso.
+El alcance de CU-01, CU-02 y CU-04 (lectura API) está implementado en 4.2; CU-03 (publicación con foto) y CU-08 siguen previstos para construcciones siguientes. Los diagramas de análisis ya incluyen `CE_MicroServicio` y `CE_SobreMi`.
 
 ## 7. Conclusiones
 - El Modelo de Análisis es un modelo de objetos conceptual que analiza los requisitos mediante su refinamiento y estructuración.

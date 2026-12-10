@@ -48,7 +48,17 @@ class RepositoriosTest {
     private AdministradoraRepository administradoras;
 
     private Servicio servicio(String nombre, boolean activo) {
-        return em.persistAndFlush(new Servicio(nombre, "Descripcion", null, activo));
+        return em.persistAndFlush(new Servicio(nombre, "Descripcion", null, null, activo));
+    }
+
+    private void setFecha(Resena resena, java.time.Instant fecha) {
+        try {
+            java.lang.reflect.Field f = Resena.class.getDeclaredField("fecha");
+            f.setAccessible(true);
+            f.set(resena, fecha);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Test
@@ -176,11 +186,17 @@ class RepositoriosTest {
     }
 
     @Test
-    void findByUsuarioAndFindByEstadoOrderByIdDescWork() {
+    void findByUsuarioAndFindResenasPublicadasOrdenadasPorFecha() {
         Servicio servicio = servicio("Facial", true);
-        resenas.saveAndFlush(new Resena(servicio, "A", 3, "c", null, EstadoResena.PUBLICADA));
-        resenas.saveAndFlush(new Resena(servicio, "B", 4, "c", null, EstadoResena.PUBLICADA));
-        resenas.saveAndFlush(new Resena(servicio, "C", 5, "c", null, EstadoResena.PUBLICADA));
+        Resena a = new Resena(servicio, "A", 3, "c", null, EstadoResena.PUBLICADA);
+        Resena b = new Resena(servicio, "B", 4, "c", null, EstadoResena.PUBLICADA);
+        Resena c = new Resena(servicio, "C", 5, "c", null, EstadoResena.PUBLICADA);
+        setFecha(a, java.time.Instant.parse("2026-12-01T10:00:00Z"));
+        setFecha(b, java.time.Instant.parse("2026-12-03T10:00:00Z"));
+        setFecha(c, java.time.Instant.parse("2026-12-02T10:00:00Z"));
+        resenas.saveAndFlush(a);
+        resenas.saveAndFlush(b);
+        resenas.saveAndFlush(c);
         administradoras.saveAndFlush(new Administradora("mely", "Mely", Rol.ADMIN));
         em.flush();
         em.clear();
@@ -189,14 +205,10 @@ class RepositoriosTest {
         assertEquals("Mely", administradoras.findByUsuario("mely").orElseThrow().getNombre());
         assertTrue(administradoras.findByUsuario("inexistente").isEmpty());
 
-        List<UUID> esperados = jdbcTemplate.queryForList(
-                "select cast(id as varchar) from resenas where estado = 'PUBLICADA' order by id desc",
-                String.class).stream().map(UUID::fromString).toList();
-        List<UUID> actuales = resenas.findByEstadoOrderByIdDesc(EstadoResena.PUBLICADA).stream()
-                .map(Resena::getId)
+        List<String> nombres = resenas.findByEstadoOrderByFechaDescIdDesc(EstadoResena.PUBLICADA).stream()
+                .map(Resena::getNombreClienta)
                 .toList();
 
-        assertEquals(3, actuales.size());
-        assertEquals(esperados, actuales);
+        assertEquals(List.of("B", "C", "A"), nombres);
     }
 }
