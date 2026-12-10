@@ -1,11 +1,11 @@
 # Realizaciones de caso de uso — Diseño
 
-> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales y 16 diagramas referenciados desde `images/modelo-de-diseno/`. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como previsto para las construcciones 4 y 5.
+> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales. 4.1 (CU-07) y 4.2 (CU-01/CU-02/CU-04 lectura) implementadas; CRUD/foto/UI quedan para 4.3+/5.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
+| Estado | 4.1 y 4.2 implementadas; CRUD/foto/UI 4.3+/5 |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -16,15 +16,15 @@
 
 ## 1. Realizaciones de caso de uso — Diseño
 
-### CU-01 — Consultar catálogo de servicios y tratamientos
+### CU-01 Consultar catálogo de servicios (implementado en 4.2)
 `ServicioController` expone `GET /api/servicios`; `ServicioService` delega en `ServicioRepository` y convierte entidades en DTO. La portada muestra «Sobre mí» como primer bloque y el carrusel de tratamientos activos ordenados por `orden`; el servicio grande es desplegable y muestra sus tratamientos asociados. Alcance previsto para la construcción 4.
 
 **Subsistema:** `SubsistemaCatalogo` · **Interfaz:** `GestionServicios`
 - Clases: ![Clases CU-01](<images/realizaciones-de-caso-de-uso/CU-01-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-01](<images/realizaciones-de-caso-de-uso/CU-01-colaboracion-diseno.png>)
-- Mensajes: 1. GET /api/servicios · 2. listarSobreMi() · 3. findFirst() · 4. listarActivos() · 5. findByActivoTrue() · 6. listarTratamientos() · 7. findByActivoTrueOrderByOrdenAsc() · alt hay servicios y tratamientos activos: contenido, listas, DTO, 200 OK · else sin servicios activos: Próximamente.
+- Mensajes: 1. GET /api/servicios · 2. listarSobreMi() · 3. findFirstByOrderByIdAsc() · 4. listarActivos() · 5. findByActivoTrue() · 6. listarTratamientosActivos() · 7. findByActivoTrueOrderByOrdenAsc() · alt hay servicios y tratamientos activos: contenido, listas, DTO, 200 OK · else sin servicios activos: Próximamente.
 
-### CU-02 — Ver detalle de servicio
+### CU-02 Consultar detalle del servicio (implementado en 4.2)
 Incluye `Publicacion` como fuente del micro-video o la imagen de portada; si no hay video, se devuelve `imagenUrl`. El DTO incorpora `precio` y los tratamientos asociados por la relación N:M `servicio_microservicio`; el servicio se muestra desplegable. Alcance previsto para la construcción 4.
 
 **Subsistema:** `SubsistemaCatalogo` · **Interfaz:** `GestionServicios`
@@ -40,13 +40,13 @@ Incluye `Publicacion` como fuente del micro-video o la imagen de portada; si no 
 - Colaboración: ![Colaboración CU-03](<images/realizaciones-de-caso-de-uso/CU-03-colaboracion-diseno.png>)
 - Mensajes: 1. POST /api/resenas · 2. publicar(datos) · alt datos válidos: validar; alt foto presente y válida: guardarFoto(foto) y fotoUrl; guardar(Resena), DTO, 201 Created · else foto ausente o inválida: 400 Bad Request · else datos inválidos: 400 Bad Request.
 
-### CU-04 — Consultar muro de reseñas
+### CU-04 Consultar muro de reseñas (implementado en 4.2)
 Filtra por `EstadoResena.PUBLICADA`.
 
 **Subsistema:** `SubsistemaResenas` · **Interfaz:** `GestionResenas`
 - Clases: ![Clases CU-04](<images/realizaciones-de-caso-de-uso/CU-04-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-04](<images/realizaciones-de-caso-de-uso/CU-04-colaboracion-diseno.png>)
-- Mensajes: 1. GET /api/resenas · 2. listarPublicadas() · 3. findByEstadoOrderByIdDesc(PUBLICADA) (orden por identificador; el orden cronológico llega con la fecha en la construcción 4) · alt hay reseñas publicadas: entidades, DTO, 200 OK · else muro vacío: Sé la primera en opinar.
+- Mensajes: 1. GET /api/resenas → 2. ResenaService.listarPublicadas() → 3. ResenaRepository.findByEstadoOrderByFechaDescIdDesc(PUBLICADA) → 4. mostrarResenas (fecha DESC, id DESC).
 
 ### CU-05 — Contactar por WhatsApp
 `WhatsAppLinkGenerator` construye el deep link con el número único de Mely y mensaje contextual según el servicio.

@@ -71,7 +71,7 @@ class ServicioServiceTest {
         MicroServicio m = new MicroServicio("Limpieza", "d", "v1", 1, true);
         s.getMicroservicios().add(m);
         when(servicios.findById(id)).thenReturn(Optional.of(s));
-        when(publicaciones.findByServicioId(id)).thenReturn(List.of(new Publicacion(s, TipoPublicacion.VIDEO, "videos/x.mp4", "v")));
+        when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of(new Publicacion(s, TipoPublicacion.VIDEO, "videos/x.mp4", "v")));
 
         ServicioDetalleDto dto = service.obtenerDetalle(id);
 
@@ -85,7 +85,7 @@ class ServicioServiceTest {
         UUID id = UUID.randomUUID();
         Servicio s = new Servicio("Facial", "d", "img.jpg", null, true);
         when(servicios.findById(id)).thenReturn(Optional.of(s));
-        when(publicaciones.findByServicioId(id)).thenReturn(List.of());
+        when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of());
 
         ServicioDetalleDto dto = service.obtenerDetalle(id);
 
@@ -100,5 +100,45 @@ class ServicioServiceTest {
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.obtenerDetalle(id));
         assertEquals(404, ex.getStatusCode().value());
+    }
+
+    @Test
+    void detalleFiltraYOrdenaTratamientosActivos() {
+        UUID id = UUID.randomUUID();
+        Servicio s = new Servicio("Facial", "d", "img.jpg", null, true);
+        MicroServicio m2 = new MicroServicio("Segundo", "d", "v2", 2, true);
+        MicroServicio inactivo = new MicroServicio("Inactivo", "d", "v0", 0, false);
+        MicroServicio m1 = new MicroServicio("Primero", "d", "v1", 1, true);
+        s.getMicroservicios().add(m2);
+        s.getMicroservicios().add(inactivo);
+        s.getMicroservicios().add(m1);
+        when(servicios.findById(id)).thenReturn(Optional.of(s));
+        when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of());
+
+        ServicioDetalleDto dto = service.obtenerDetalle(id);
+
+        assertEquals(List.of("Primero", "Segundo"), dto.tratamientos().stream().map(m -> m.nombre()).toList());
+    }
+
+    @Test
+    void detalleConMultiplesVideosUsaElPrimeroPorId() throws Exception {
+        UUID id = UUID.randomUUID();
+        Servicio s = new Servicio("Facial", "d", "img.jpg", null, true);
+        Publicacion primero = new Publicacion(s, TipoPublicacion.VIDEO, "videos/primero.mp4", "v1");
+        Publicacion segundo = new Publicacion(s, TipoPublicacion.VIDEO, "videos/segundo.mp4", "v2");
+        setId(primero, UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        setId(segundo, UUID.fromString("00000000-0000-0000-0000-000000000002"));
+        when(servicios.findById(id)).thenReturn(Optional.of(s));
+        when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of(primero, segundo));
+
+        ServicioDetalleDto dto = service.obtenerDetalle(id);
+
+        assertEquals("videos/primero.mp4", dto.videoUrl());
+    }
+
+    private void setId(Object entity, UUID id) throws Exception {
+        java.lang.reflect.Field f = entity.getClass().getDeclaredField("id");
+        f.setAccessible(true);
+        f.set(entity, id);
     }
 }

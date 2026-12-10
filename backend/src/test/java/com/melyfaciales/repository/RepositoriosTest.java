@@ -111,7 +111,7 @@ class RepositoriosTest {
         publicaciones.saveAndFlush(new Publicacion(dos, TipoPublicacion.FOTO, "fotos/dos.jpg", "Dos"));
         em.clear();
 
-        List<Publicacion> deUno = publicaciones.findByServicioId(uno.getId());
+        List<Publicacion> deUno = publicaciones.findByServicioIdOrderByIdAsc(uno.getId());
 
         assertEquals(1, deUno.size());
         assertEquals("fotos/uno.jpg", deUno.get(0).getUrl());

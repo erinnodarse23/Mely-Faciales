@@ -48,6 +48,20 @@ class IntentosAccesoTest {
         assertDoesNotThrow(() -> intentos.registrarFallo("ip-3"));
     }
 
+    @Test
+    void ventanaExpiraFallosSinBloqueo() {
+        RelojMutable reloj = new RelojMutable(Instant.parse("2026-12-10T10:00:00Z"));
+        IntentosAcceso intentos = new IntentosAcceso(3, 15, reloj);
+
+        intentos.registrarFallo("ip-4");
+        intentos.registrarFallo("ip-4");
+
+        reloj.adelantarMinutos(16);
+
+        assertDoesNotThrow(() -> intentos.comprobar("ip-4"));
+        assertDoesNotThrow(() -> intentos.registrarFallo("ip-4"));
+    }
+
     private static final class RelojMutable extends Clock {
         private Instant actual;
 

@@ -31,7 +31,7 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `Servicio` ↔ `MicroServicio` | `servicio_microservicio` | `(servicio_id, microservicio_id)` | `servicio_id UUID FK`, `microservicio_id UUID FK` |
 | `SobreMi` | `sobre_mi` | `id UUID` | `direccion TEXT`, `frase TEXT`, `foto_url TEXT` |
 | `Publicacion` | `publicaciones` | `id UUID` | `servicio_id UUID FK`, `tipo VARCHAR(20)`, `url TEXT`, `descripcion TEXT` |
-| `Resena` | `resenas` | `id UUID` | `servicio_id UUID FK`, `nombre_clienta VARCHAR(80)`, `valoracion INTEGER`, `comentario TEXT`, `foto_url TEXT NOT NULL`, `estado VARCHAR(20)` |
+| `Resena` | `resenas` | `id UUID` | `servicio_id UUID FK`, `nombre_clienta VARCHAR(80)`, `valoracion INTEGER`, `comentario TEXT`, `foto_url TEXT` (obligatoria en 5), `estado VARCHAR(20)`, `fecha TIMESTAMPTZ` |
 | `Administradora` | `administradoras` | `id UUID` | `usuario VARCHAR(60) UNIQUE`, `nombre VARCHAR(80)`, `rol VARCHAR(20)` |
 
 `String` se convierte a `VARCHAR` o `TEXT` según longitud, `boolean` a `BOOLEAN`, `int` a `INTEGER` y los enumerados a `VARCHAR` con restricción `CHECK`.
@@ -91,3 +91,7 @@ El esquema se versiona en Git junto al código que lo consume en Sprint 1: cada 
 
 ## 5. Trazabilidad
 El modelo relacional da soporte a RF-01 a RF-12: RF-03 con foto obligatoria, RF-08 con gestión de servicios, tratamientos, precios y «Sobre mí», RF-10 con `sobre_mi`, RF-11 con `microservicios` y RF-12 con la relación N:M `servicio_microservicio`. También respalda los mecanismos de persistencia y autorización documentados en `docs/05-descripcion-de-la-arquitectura.md`. Las tablas y columnas nuevas están previstas para las construcciones 4 y 5.
+
+
+Nota: la fila única de sobre_mi se resolverá en 4.3/5; mientras, indFirstByOrderByIdAsc es determinista por id. Índices futuros (no creados aún): 
+esenas(estado, fecha DESC, id DESC), publicaciones(servicio_id).

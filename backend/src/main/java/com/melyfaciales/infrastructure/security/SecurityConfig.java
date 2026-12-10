@@ -1,6 +1,7 @@
 package com.melyfaciales.infrastructure.security;
 
 import java.time.Clock;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -14,7 +15,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/panel").hasRole("ADMIN")
-                        .requestMatchers("/", "/acceso", "/error", "/api/**", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/", "/acceso", "/error", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/servicios/*", "/api/resenas").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/acceso")
@@ -26,7 +28,7 @@ public class SecurityConfig {
                 .logout(logout -> logout
                         .logoutUrl("/salir")
                         .logoutSuccessUrl("/acceso?salir"));
-        // Nota: POST /api/resenas (futuro) requerirá decisión explícita de CSRF/CORS si se consume cross-origin.
+        // Nota: POST /api/resenas y CRUD admin requerirán regla explícita + decisión de CSRF/CORS.
         return http.build();
     }
 

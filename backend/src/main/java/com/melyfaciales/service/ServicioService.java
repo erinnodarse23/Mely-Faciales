@@ -68,7 +68,7 @@ public class ServicioService implements GestionServicios {
     public ServicioDetalleDto obtenerDetalle(UUID id) {
         Servicio servicio = servicios.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
-        List<Publicacion> pubs = publicaciones.findByServicioId(id);
+        List<Publicacion> pubs = publicaciones.findByServicioIdOrderByIdAsc(id);
         String videoUrl = pubs.stream()
                 .filter(p -> p.getTipo() == TipoPublicacion.VIDEO)
                 .map(Publicacion::getUrl)

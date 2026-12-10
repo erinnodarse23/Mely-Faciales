@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Versión | 1.0 |
-| Estado | Aprobado para Sprint 0 |
+| Estado | Sprint 1 en curso; 1-3, 4.1 y 4.2 implementadas |
 | Actualizado | 2026-11-25 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -133,7 +133,7 @@ Los roles que XP reparte entre varias personas se concentran en Erin y Mely. No 
 | Cliente | Mely, dueña del negocio y priorizadora del alcance | Aplicado de forma simplificada |
 | Pruebas | Erin, con los casos del documento 11 | Preparado para Sprint 1 |
 | Seguimiento | Erin, con progreso y estimaciones en el sprintboard | Aplicado de forma simplificada |
-| Entrenador | Sin figura asignada; acompañamiento previsto para Sprint 1 | Referencia para Sprint 1 |
+| Entrenador | Sin figura asignada; acompañamiento implementado en Sprint 1 (1-3, 4.1, 4.2; resto pendiente) | Referencia para Sprint 1 |
 | Consultor | Mely como fuente de decisiones de producto | Aplicado de forma simplificada |
 | Gestor | Erin, con planificación y registro en el repositorio | Aplicado de forma simplificada |
 

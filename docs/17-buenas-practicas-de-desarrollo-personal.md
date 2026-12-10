@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Versión | 1.0 |
-| Estado | Aprobado para Sprint 0 |
+| Estado | Sprint 1 en curso; 1-3, 4.1 y 4.2 implementadas |
 | Actualizado | 2026-11-25 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |

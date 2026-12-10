@@ -128,4 +128,49 @@ class AccesoWebTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/acceso"));
     }
+
+    @Test
+    void apiPublicaSinAutenticacion() throws Exception {
+        mockMvc.perform(get("/api/servicios")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/resenas")).andExpect(status().isOk());
+    }
+
+    @Test
+    void apiUuidInvalidoDevuelve400() throws Exception {
+        mockMvc.perform(get("/api/servicios/no-es-uuid")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void logoutInvalidaSesion() throws Exception {
+        MvcResult login = mockMvc.perform(post("/acceso")
+                        .with(csrf())
+                        .param("usuario", "mely")
+                        .param("clave", "clave-de-prueba"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/panel"))
+                .andReturn();
+
+        org.springframework.mock.web.MockHttpSession session = (org.springframework.mock.web.MockHttpSession) login.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+
+        mockMvc.perform(post("/salir")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/acceso?salir"));
+
+        assertThat(session.isInvalid()).isTrue();
+
+        mockMvc.perform(get("/panel"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/acceso"));
+    }
+
+    @Test
+    void panelContieneCsrf() throws Exception {
+        MvcResult result = mockMvc.perform(get("/panel").with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(result.getResponse().getContentAsString()).contains("name=\"_csrf\"");
+    }
 }

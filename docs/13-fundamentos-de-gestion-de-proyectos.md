@@ -41,8 +41,8 @@ Se detectan en etapas tempranas, se mantienen informados y se gestionan sus expe
 | Objetivo | Medida | Estado |
 |---|---|---|
 | Web pública con catálogo y reseñas | Los 8 casos de uso implementados y verificados | Planificado para Sprint 1 |
-| Contenido editable sin redespliegue | Cambio de texto o video reflejado desde PostgreSQL | RF-08, planificado |
-| Contacto directo | Deep link `https://wa.me/5355795510?text=...` con mensaje por servicio | RF-05, planificado |
+| Contenido editable sin redespliegue | Cambio de texto o video reflejado desde PostgreSQL | RF-08, implementado parcialmente (1-3,4.1,4.2) |
+| Contacto directo | Deep link `https://wa.me/5355795510?text=...` con mensaje por servicio | RF-05 implementado en construcción 2; lectura 4.2 y edición 5 |
 | Experiencia móvil | Carga inicial menor a 2 s y usable a 320 px | RNF-01 y RNF-02 |
 | Calidad documental | 68 diagramas UML referenciados (18 de análisis y 50 de diseño) y 0 imágenes rotas | Cumplido en Sprint 0 |
 | Sin citas online | Ningún componente de agenda en el alcance | Cumplido por diseño |

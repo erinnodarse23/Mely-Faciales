@@ -1,11 +1,11 @@
 # Planificación, integración, monitoreo y control
 
-> **Resumen ejecutivo.** Se adaptan los marcos de referencia CMMI, PMBOK e ISO 31000 a la planificación, la integración, el monitoreo y el control de Mely Faciales, con Scrum como metodología única y UML como notación única. Cuatro flujos de actividad muestran cómo se estima el trabajo, se controlan los cambios, se gestionan los riesgos y se corrigen las desviaciones. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se incorpora como previsto para las construcciones 4 y 5.
+> **Resumen ejecutivo.** Se adaptan los marcos de referencia CMMI, PMBOK e ISO 31000 a la planificación, la integración, el monitoreo y el control de Mely Faciales, con Scrum como metodología única y UML como notación única. Cuatro flujos de actividad muestran cómo se estima el trabajo, se controlan los cambios, se gestionan los riesgos y se corrigen las desviaciones. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se incorpora como implementado (lectura 4.2) / pendiente CRUD 4.3+/5 para las 4.3+/5 (lectura 4.2 ya implementada).
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.3 |
-| Estado | Aprobado para Sprint 0; construcciones 1 a 3 implementadas; alcance nuevo previsto para las construcciones 4 y 5 |
+| Estado | 1-3, 4.1 y 4.2 implementadas; 4.3+, 5 y 6 pendientes |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -25,7 +25,7 @@ Este documento completa la disciplina de gestión ya registrada en los documento
 | Scrum | Metodología única de trabajo: sprints, backlog, ceremonias y Definition of Done | No se combina con otra metodología |
 | UML | Notación única de los modelos y de los cuatro flujos de actividad | Un solo lenguaje de modelado en todos los documentos |
 
-El alcance queda delimitado por RF-01 a RF-12, CU-01 a CU-08 y por la decisión de no incluir agenda ni citas online. RF-03, RF-08 y RF-10 a RF-12 se marcan como previstos para las construcciones 4 y 5. No se incorporan fuentes externas: solo prácticas verificables en el repositorio.
+El alcance queda delimitado por RF-01 a RF-12, CU-01 a CU-08 y por la decisión de no incluir agenda ni citas online. RF-03, RF-08 y RF-10 a RF-12 se marcan como implementado (lectura 4.2) / pendiente CRUD 4.3+/5s para las 4.3+/5 (lectura 4.2 ya implementada). No se incorporan fuentes externas: solo prácticas verificables en el repositorio.
 
 ## 2. La planeación y el WBS
 La EDT se deriva de la arquitectura en capas de `docs/03-modelo-de-diseno.md` y del orden de construcciones de `docs/10-plan-de-integracion.md`. Cada paquete de trabajo tiene una salida reconocible en el repositorio.
@@ -34,10 +34,10 @@ La EDT se deriva de la arquitectura en capas de `docs/03-modelo-de-diseno.md` y 
 |---|---|---|
 | Documentación | Requisitos, análisis, diseño, arquitectura, implementación, pruebas y gestión | `docs/01` a `docs/18`, con 68 diagramas UML referenciados (18 de análisis y 50 de diseño) |
 | Domain, Repository e Infrastructure | Entidades, repositorios, `DiscoMediaStorage` y esquema de PostgreSQL | Construcción 1 del documento 10 |
-| Service | `WhatsAppLinkGenerator` en la construcción 2; `ServicioService`, `ResenaService` y gestión de servicios, tratamientos, precios y «Sobre mí» (prevista) en las construcciones 4 y 5 | Construcciones 2, 4 y 5 del documento 10 |
-| Controller, DTO y cliente | Controladores REST, DTO, cliente React, carrusel de tratamientos, servicio desplegable y bloque «Sobre mí» (previstos) | Construcciones 4 y 6 del documento 10 |
-| Datos y medios | PostgreSQL, volumen externo de fotos y micro-videos, `microservicios`, `servicio_microservicio`, `sobre_mi` y `precio` (previstos) | Documentos 05 y 08 |
-| Cierre y operación | Despliegue y decisión de hosting pendiente | ADR previsto para Sprint 2 |
+| Service | `WhatsAppLinkGenerator` en la construcción 2; `ServicioService`, `ResenaService` y gestión de servicios, tratamientos, precios y «Sobre mí» (prevista) en las 4.3+/5 (lectura 4.2 ya implementada) | Construcciones 2, 4 y 5 del documento 10 |
+| Controller, DTO y cliente | Controladores REST, DTO, cliente React, carrusel de tratamientos, servicio desplegable y bloque «Sobre mí» (implementado (lectura 4.2) / pendiente CRUD 4.3+/5s) | Construcciones 4 y 6 del documento 10 |
+| Datos y medios | PostgreSQL, volumen externo de fotos y micro-videos, `microservicios`, `servicio_microservicio`, `sobre_mi` y `precio` (implementado (lectura 4.2) / pendiente CRUD 4.3+/5s) | Documentos 05 y 08 |
+| Cierre y operación | Despliegue y decisión de hosting pendiente | ADR implementado (lectura 4.2) / pendiente CRUD 4.3+/5 para Sprint 2 |
 
 La estimación se alimenta de entradas ya presentes en el proyecto. CMMI PP organiza esas entradas en SG1, SG2 y SG3.
 
@@ -46,7 +46,7 @@ La estimación se alimenta de entradas ya presentes en el proyecto. CMMI PP orga
 | Alcance | RF-01 a RF-12 y CU-01 a CU-08 | SG1: estimar el trabajo y los atributos de los productos |
 | Esfuerzo | Estimaciones 3, 5 y 8 en el backlog de `SPRINTBOARD.md` | SG1 y SG2: esfuerzo y calendario por tarea |
 | Costo | Sin presupuesto formal; decisión de infraestructura diferida | Se registrará en el ADR operativo |
-| Calendario | Sprint 0 del 2026-11-25 al 2026-12-08; sprints 1 y 2 previstos | SG2: presupuesto y cronograma |
+| Calendario | Sprint 0 del 2026-11-25 al 2026-12-08; sprints 1 y 2 implementado (lectura 4.2) / pendiente CRUD 4.3+/5s | SG2: presupuesto y cronograma |
 | Riesgos | Matriz de la sección 7 | SG2: identificación y análisis |
 | Datos | Esquema relacional y medios fuera de la base de datos | SG2: plan de gestión de datos |
 | Recursos | Un desarrollador con apoyo de la dueña del negocio | SG2: plan de recursos |
@@ -64,13 +64,13 @@ La integración coordina documentación, backend, frontend y despliegue. El cont
 |---|---|---|
 | Acta de constitución | Visión y autorización en `README.md` y en la visión de `SPRINTBOARD.md`, con Mely como patrocinadora | Aplicado de forma simplificada |
 | Plan para la dirección | Sprintboard, plan de construcciones y documentos 01 a 18 | Aplicado |
-| Dirigir y gestionar el trabajo | Erin ejecuta la documentación en el orden previsto; las construcciones de código están previstas para Sprint 1 | Aplicado en la documentación |
+| Dirigir y gestionar el trabajo | Erin ejecuta la documentación en el orden implementado (lectura 4.2) / pendiente CRUD 4.3+/5; las construcciones de código están previstas para Sprint 1 | Aplicado en la documentación |
 | Gestionar el conocimiento | Cambios y decisiones registrados en `CHANGELOG.md` | Aplicado |
 | Monitorear el trabajo | Progreso de tareas en `SPRINTBOARD.md` | Aplicado |
 | Control integrado de cambios | Cada cambio se documenta con mensaje de commit y entrada de changelog | Aplicado |
 | CCC | Comité formal aún no constituido; las decisiones las toman Erin y Mely | Referencia para Sprint 1 |
 | Control de configuración | Git, nombres sin acentos, carpetas por documento y líneas base; detalle en el documento 16 | Aplicado |
-| Cierre de proyecto o fase | Fin de sprint con revisión del incremento; ADR operativo previsto para Sprint 2 | Preparado para el cierre de Sprint 0 |
+| Cierre de proyecto o fase | Fin de sprint con revisión del incremento; ADR operativo implementado (lectura 4.2) / pendiente CRUD 4.3+/5 para Sprint 2 | Preparado para el cierre de Sprint 0 |
 
 | Control de configuración | Control de cambios |
 |---|---|
@@ -89,7 +89,7 @@ La integración coordina documentación, backend, frontend y despliegue. El cont
 | Riesgos | Matriz probabilidad-impacto y estrategias evitar, transferir, mitigar y aceptar | Sección 7 de este documento |
 | Comunicaciones | Documentación en el repositorio, changelog y revisiones de sprint | `README.md`, `CHANGELOG.md` y `SPRINTBOARD.md` |
 | Costos | Registro de decisiones con impacto de infraestructura | Sin presupuesto formal; ADR posterior |
-| Adquisiciones | Servicios externos previstos | Dominio, hosting y WhatsApp como canal |
+| Adquisiciones | Servicios externos implementado (lectura 4.2) / pendiente CRUD 4.3+/5s | Dominio, hosting y WhatsApp como canal |
 
 La criticidad se obtiene al combinar probabilidad e impacto en una escala cualitativa de tres niveles.
 
@@ -114,7 +114,7 @@ CMMI PMC define dos metas específicas. SG1 monitorea el trabajo frente al plan 
 
 Una desviación significativa aparece cuando el avance real se aparta de la línea base aprobada más allá de la tolerancia definida. Hoy no hay umbrales numéricos aprobados: su definición queda como referencia para Sprint 1.
 
-| Regla de progreso | Cómo asigna el valor | Uso previsto |
+| Regla de progreso | Cómo asigna el valor | Uso implementado (lectura 4.2) / pendiente CRUD 4.3+/5 |
 |---|---|---|
 | 50-50 | 50 % al iniciar la tarea y 50 % al terminarla | Referencia para sprints futuros |
 | 0-100 | 0 % hasta la finalización y 100 % al cerrarla | Referencia para sprints futuros |
@@ -130,7 +130,7 @@ El valor ganado (EVM) usaría estas reglas para comparar valor planificado, valo
 | Planificación CMMI PP | `SPRINTBOARD.md` con 30 tareas Done previas y 31/31 tras incorporar DOC-23 | Aplicado |
 | EDT y línea base | Construcciones del documento 10 y documentos 01 a 18 | Aplicado |
 | Estimación | Estimaciones 3, 5 y 8 en el backlog | Aplicado |
-| Calendario | Sprint 0 del 2026-11-25 al 2026-12-08 y sprints futuros previstos | Aplicado |
+| Calendario | Sprint 0 del 2026-11-25 al 2026-12-08 y sprints futuros implementado (lectura 4.2) / pendiente CRUD 4.3+/5s | Aplicado |
 | Registro de riesgos | Matriz cualitativa de la sección 7 y ADR operativo pendiente | Aplicado |
 | Análisis cuantitativo de riesgos | Solo matriz cualitativa; sin simulación numérica | Referencia para Sprint 1 |
 | Monitoreo | Progreso del sprintboard y registro histórico del changelog | Aplicado |
@@ -139,7 +139,7 @@ El valor ganado (EVM) usaría estas reglas para comparar valor planificado, valo
 | Control de configuración | Git, nombres normalizados y carpetas por documento | Aplicado |
 | Valor ganado (EVM) | Reglas 50-50, 0-100 y 20-70-100 descritas, sin ejecución real | Referencia para Sprint 1 |
 | Ejecución de pruebas | Casos diseñados en el documento 11 | Referencia para Sprint 1 |
-| Alcance nuevo | `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y foto obligatoria documentados | Previsto para las construcciones 4 y 5 |
+| Alcance nuevo | `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y foto obligatoria documentados | Previsto para las 4.3+/5 (lectura 4.2 ya implementada) |
 | Canal de WhatsApp | Número `+5355795510` y deep link en RF-05 | Aplicado |
 | Stack definido | Java 25 LTS con Spring Boot 4.1 y React con TypeScript en los documentos 03 y 09 | Aplicado |
 
