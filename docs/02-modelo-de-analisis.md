@@ -1,11 +1,11 @@
 # Modelo de Análisis del Sistema
 
-> **Resumen ejecutivo.** 8 casos de uso, 19 clases del análisis y 18 diagramas (1 global, 1 de paquetes, 8 de clases y 8 de colaboración). Los diagramas se referencian desde `images/diagramas de clases del analisis/`, salvo el modelo global, que se incrusta en la sección 3. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se documenta como previsto para las construcciones 4 y 5.
+> **Resumen ejecutivo.** 8 casos de uso, 19 clases del análisis y 18 diagramas (1 global, 1 de paquetes, 8 de clases y 8 de colaboración). Los diagramas se referencian desde `images/diagramas de clases del analisis/`, salvo el modelo global, que se incrusta en la sección 3. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se documenta como lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.2 |
-| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
+| Estado | Aprobado para Sprint 0; alcance nuevo lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5 |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -68,7 +68,7 @@ Paquetes: `Paquete_Interfaz` (Boundary), `Paquete_Negocio` (Control), `Paquete_D
 | Entidad | CE_Publicacion | Dominio | Galería: tipo FOTO/VIDEO, url, descripción |
 | Entidad | CE_Administradora | Dominio | usuario, nombre, rol |
 
-`CE_Servicio` y `CE_MicroServicio` se relacionan en N:M mediante la tabla de unión `servicio_microservicio`: un tratamiento puede pertenecer a varios servicios grandes. `CE_SobreMi` alimenta el primer bloque de la página. Estas clases y relaciones están previstas para las construcciones 4 y 5; no existen aún en el código de la construcción 1.
+`CE_Servicio` y `CE_MicroServicio` se relacionan en N:M mediante la tabla de unión `servicio_microservicio`: un tratamiento puede pertenecer a varios servicios grandes. `CE_SobreMi` alimenta el primer bloque de la página. Estas clases y relaciones están lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5; no existen aún en el código de la construcción 1.
 
 **Diagrama global:** ![Modelo global de clases del análisis](<images/diagramas de clases del analisis/clases/modelo-analisis-clases.png>)
 

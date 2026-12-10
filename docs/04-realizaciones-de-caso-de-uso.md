@@ -22,7 +22,7 @@
 **Subsistema:** `SubsistemaCatalogo` · **Interfaz:** `GestionServicios`
 - Clases: ![Clases CU-01](<images/realizaciones-de-caso-de-uso/CU-01-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-01](<images/realizaciones-de-caso-de-uso/CU-01-colaboracion-diseno.png>)
-- Mensajes: 1. GET /api/servicios · 2. listarSobreMi() · 3. findFirst() · 4. listarActivos() · 5. findByActivoTrue() · 6. listarTratamientos() · 7. findByActivoTrueOrderByOrden() · alt hay servicios y tratamientos activos: contenido, listas, DTO, 200 OK · else sin servicios activos: Próximamente.
+- Mensajes: 1. GET /api/servicios · 2. listarSobreMi() · 3. findFirst() · 4. listarActivos() · 5. findByActivoTrue() · 6. listarTratamientos() · 7. findByActivoTrueOrderByOrdenAsc() · alt hay servicios y tratamientos activos: contenido, listas, DTO, 200 OK · else sin servicios activos: Próximamente.
 
 ### CU-02 — Ver detalle de servicio
 Incluye `Publicacion` como fuente del micro-video o la imagen de portada; si no hay video, se devuelve `imagenUrl`. El DTO incorpora `precio` y los tratamientos asociados por la relación N:M `servicio_microservicio`; el servicio se muestra desplegable. Alcance previsto para la construcción 4.
@@ -70,7 +70,7 @@ Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio.
 **Subsistema:** `SubsistemaIdentidad` · **Interfaz:** `GestionIdentidad`
 - Clases: ![Clases CU-07](<images/realizaciones-de-caso-de-uso/CU-07-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-07](<images/realizaciones-de-caso-de-uso/CU-07-colaboracion-diseno.png>)
-- Mensajes: 1. GET /acceso · 2. formulario (usuario fijo oculto + clave) · 3. POST /acceso · 4. AutenticacionMely.authenticate · 5. IntentosAcceso.comprobar/registrarFallo · 6. AuthService.autenticar(usuario fijo, clave) · alt credenciales válidas: token ROLE_ADMIN, 302 /panel · else inválidas o bloqueadas: 302 /acceso?error (mensaje genérico).
+- Mensajes: 1. GET /acceso → 2. formulario (usuario fijo oculto + clave) → 3. POST /acceso → 4. AutenticacionMely.authenticate → 5. IntentosAcceso.comprobar/registrarFallo → 6. AuthService.autenticar(usuario fijo, clave) → alt credenciales válidas: token ROLE_ADMIN, 302 /panel → else inválidas o bloqueadas: 302 /acceso?error (mensaje genérico). Logout: POST /salir (CSRF) → 302 /acceso?salir.
 
 ### CU-08 — Gestionar servicios, tratamientos, precios y contenido «Sobre mí»
 Permite dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin volver a desplegar; el video se sube vía `MediaStorage`. La baja de un servicio es lógica (`activo = false`) para no perder reseñas por la FK RESTRICT. Alcance previsto para la construcción 5.

@@ -8,14 +8,14 @@
 Web publicitaria para **Mely Faciales**: catálogo de tratamientos faciales con micro-videos, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3 completadas y construcción 4.1 (login web real de CU-07 con Spring Security en /acceso, panel /panel protegido por rol ADMIN, CSRF activo y límite de intentos por IP), con 66 pruebas JUnit 5 en verde y paquetes Java alineados con la convención estándar en inglés. El nuevo alcance de tratamientos, precios, contenido «Sobre mí» y foto obligatoria está documentado como previsto para las construcciones 4.2+ y 5; todavía no se implementa.
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP) y 4.2 (API pública de lectura: catálogo, detalle y muro) completadas, con 86 pruebas JUnit 5 en verde. La UI cliente, CRUD/admin y la validación backend de foto obligatoria quedan para 4.3+/5.
 
 ## Alcance previsto (construcciones 4 y 5)
 - `MicroServicio`: nombre, descripción breve, micro-video, orden y activo; relación N:M con `Servicio` mediante `servicio_microservicio`.
 - `Servicio.precio` y gestión de alta, edición y baja lógica de servicios y tratamientos.
 - `Resena.fotoUrl` obligatoria, porque no hay registro de usuarios.
 - Contenido «Sobre mí» editable en base de datos y visible como primer bloque de la página, gestionado desde CU-08.
-- Las tablas `microservicios`, `servicio_microservicio` y `sobre_mi` aún no existen en `schema.sql`; la base local de las construcciones 1 a 3 conserva cuatro tablas.
+- Las tablas microservicios, servicio_microservicio y sobre_mi ya existen en schema.sql (4.2, lectura); la gestión/UI queda para construcciones siguientes.
 
 ## Equipo
 - **Product Owner:** Mely (dueña del negocio) + Erin Nodarse (responsable técnico).
@@ -68,22 +68,22 @@ Documentación de definición completada en Sprint 0 (requisitos, análisis y di
 - `CHANGELOG.md` — historial de cambios.
 
 ## Ejecución local del backend
-```bash
+``bash
 cd backend
 mvn spring-boot:run -Dspring-boot.run.profiles=local
-```
+``
 Requiere PostgreSQL en `localhost:5432` con la base `mely_faciales`. El perfil `local` aporta la conexión de desarrollo; las pruebas usan H2 y no necesitan PostgreSQL.
 
 Para generar enlaces de WhatsApp, define la variable de entorno `MELY_WHATSAPP_NUMERO`; el número no se versiona en `backend/src`.
 Para la autenticación de administradoras (CU-07), define las variables de entorno `MELY_ADMIN_USUARIO` (por defecto `mely`) y `MELY_ADMIN_CLAVE` (obligatoria); ninguna credencial se versiona en `backend/src`. El login web está en la ruta discreta `/acceso` (no enlazada desde el sitio público): la ruta discreta es una medida de UX; la protección real es una clave fuerte + HTTPS + límite de intentos. En despliegue con HTTPS configura `MELY_COOKIE_SECURE=true`. Si cambias `MELY_ADMIN_USUARIO`, crea/ajusta manualmente la fila correspondiente en `administradoras` (el `data.sql` solo siembra el usuario por defecto `mely`).
 
-Verificación (construcciones 1 a 3 y 4.1):
-```bash
+Verificación (construcciones 1 a 3, 4.1 y 4.2):
+``bash
 cd backend
 mvn test
 mvn -DskipTests package
-```
-$IGNORE$ (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación y 13 del login web 4.1) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
+``
+`mvn test` ejecuta 86 pruebas JUnit 5 (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación, 14 del login web 4.1 y 19 de la API pública 4.2) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`. (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación y 13 del login web 4.1) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
 
 ## Enlaces
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git

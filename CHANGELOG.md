@@ -6,7 +6,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 ## [Unreleased]
 
 ### Added
-- Construcción 4.2 (CU-01/CU-02/CU-04, API pública de lectura, Sprint 1): endpoints GET /api/servicios (catálogo sobreMi+servicios activos+tratamientos activos), /api/servicios/{id} (detalle con tratamientos activos ordenados, publicaciones, ideoUrl=primer VIDEO o imagen de respaldo; 404 si no existe) y /api/resenas (PUBLICADA por fecha desc, id desc); dominio/esquema MicroServicio, SobreMi, Servicio.precio (NUMERIC 10,2 opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL, backfill); DTOs/servicios/repositorios de lectura; 19 pruebas nuevas (85 en total).
+- Construcción 4.2 (CU-01/CU-02/CU-04, API pública de lectura, Sprint 1): endpoints GET /api/servicios (catálogo sobreMi+servicios activos+tratamientos activos), /api/servicios/{id} (detalle con tratamientos activos ordenados, publicaciones, `videoUrl`=primer VIDEO o imagen de respaldo; 404 si no existe) y /api/resenas (PUBLICADA por fecha desc, id desc); dominio/esquema MicroServicio, SobreMi, Servicio.precio (NUMERIC 10,2 opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL, backfill); DTOs/servicios/repositorios de lectura; 19 pruebas nuevas; total 86 con 4.1 (incluye test de logout).
 - Documento del Modelo de Diseño del Sistema con paquetes, subsistemas, interfaces y realizaciones de caso de uso.
 - Estructura de carpetas de imágenes con 47 diagramas de diseño exportados.
 - Actualización de README.md y SPRINTBOARD.md con la documentación cerrada en Sprint 0.
@@ -74,7 +74,6 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 ## [0.1.0] - 2026-11-25
 
 ### Added
-- Construcción 4.2 (CU-01/CU-02/CU-04, API pública de lectura, Sprint 1): endpoints GET /api/servicios (catálogo sobreMi+servicios activos+tratamientos activos), /api/servicios/{id} (detalle con tratamientos activos ordenados, publicaciones, ideoUrl=primer VIDEO o imagen de respaldo; 404 si no existe) y /api/resenas (PUBLICADA por fecha desc, id desc); dominio/esquema MicroServicio, SobreMi, Servicio.precio (NUMERIC 10,2 opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL, backfill); DTOs/servicios/repositorios de lectura; 19 pruebas nuevas (85 en total).
 - Estructura inicial del repositorio.
 - `README.md` con visión, equipo, stack previsto y enlaces.
 - `SPRINTBOARD.md` con la planificación Scrum del Sprint 0.

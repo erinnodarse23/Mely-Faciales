@@ -96,7 +96,7 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 | Modelos de mejora revisados | Done |
 
 ## Sprint 1 — Implementación
-**Objetivo:** abrir la iteración con la base técnica del backend Spring Boot, el generador de enlaces de WhatsApp (CU-05) y el login web real de CU-07 en `/acceso`, dejando el sistema ejecutable y probado antes de incorporar los casos de uso de las construcciones 4.2+ y 5.
+**Objetivo:** abrir la iteración con la base técnica del backend Spring Boot, el generador de enlaces de WhatsApp (CU-05), el login web real de CU-07 en `/acceso` y la API pública de lectura (4.2), dejando el sistema ejecutable y probado antes de incorporar UI cliente/admin y CRUD (4.3+, 5-6).
 
 | Construcción | Casos de uso | Componentes que se suman | Estado |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Construcción 3 verificada: 7 pruebas unitarias de autenticación (33 en total) 
 
 Endurecimiento de las construcciones 1 a 3: 53 pruebas en total (35 de la construcción 1, 8 de la 2 y 10 de la 3) y único JAR `mely-faciales.jar`.
 
-Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP y `/panel` protegido por rol ADMIN. 13 pruebas nuevas (3 + 3 + 7); 66 pruebas en total y único JAR `mely-faciales.jar`.
+Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP, logout POST `/salir` -> `/acceso?salir` y `/panel` protegido por rol ADMIN. 14 pruebas nuevas (3 + 3 + 8); base incluida en 86 pruebas totales y único JAR `mely-faciales.jar`.
 
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.
@@ -127,7 +127,9 @@ Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 1 · Actualizado: 2026-12-05*
 
 
-Construcción 4.2 verificada (CU-01/CU-02/CU-04, API lectura): endpoints GET /api/servicios, /api/servicios/{id}, /api/resenas; dominio/esquema MicroServicio, SobreMi, Servicio.precio (opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL); DTOs/servicios/repositorios de lectura. 19 pruebas nuevas (2 dominio, 5 repositorio, 7 servicio, 5 controlador); 85 pruebas en total y único JAR mely-faciales.jar. Construcciones 1-3, 4.1 y 4.2 Done; 4.3+ pendientes.
+
+Construcción 4.2 verificada (CU-01/CU-02/CU-04, API lectura): endpoints GET /api/servicios, /api/servicios/{id}, /api/resenas; dominio/esquema MicroServicio, SobreMi, Servicio.precio (opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL); DTOs/servicios/repositorios de lectura. 19 pruebas nuevas (2 dominio, 5 repositorio, 7 servicio, 5 controlador); 86 pruebas en total y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1 y 4.2 Done; 4.3+ pendientes.
+
+*Mely Faciales - Documentación oficial - Sprint 1 - Actualizado: 2026-12-10*

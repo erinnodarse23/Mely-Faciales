@@ -43,9 +43,9 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `servicios.nombre` | `VARCHAR(120)` | `NOT NULL` |
 | `servicios.descripcion` | `TEXT` | Opcional |
 | `servicios.imagen_url` | `TEXT` | Opcional |
-| `servicios.precio` | `NUMERIC(10,2)` | `NOT NULL`, `CHECK (precio >= 0)`; previsto para la construcción 5 |
+| `servicios.precio` | `NUMERIC(10,2)` | `NOT NULL`, `CHECK (precio >= 0)`; implementado en 4.2 (lectura); gestión en 5 |
 | `servicios.activo` | `BOOLEAN` | `NOT NULL` |
-| `microservicios.id` | `UUID` | `NOT NULL`, clave primaria; previsto para la construcción 4 |
+| `microservicios.id` | `UUID` | `NOT NULL`, clave primaria; implementado en 4.2 |
 | `microservicios.nombre` | `VARCHAR(120)` | `NOT NULL` |
 | `microservicios.descripcion` | `VARCHAR(255)` | `NOT NULL` |
 | `microservicios.video_url` | `TEXT` | `NOT NULL` |
@@ -53,7 +53,7 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `microservicios.activo` | `BOOLEAN` | `NOT NULL` |
 | `servicio_microservicio.servicio_id` | `UUID` | `NOT NULL`, clave foránea a `servicios(id)` con `ON DELETE CASCADE` |
 | `servicio_microservicio.microservicio_id` | `UUID` | `NOT NULL`, clave foránea a `microservicios(id)` con `ON DELETE CASCADE` |
-| `sobre_mi.id` | `UUID` | `NOT NULL`, clave primaria; previsto para la construcción 5 |
+| `sobre_mi.id` | `UUID` | `NOT NULL`, clave primaria; implementado en 4.2 (lectura); gestión en 5 |
 | `sobre_mi.direccion` | `TEXT` | `NOT NULL` |
 | `sobre_mi.frase` | `TEXT` | `NOT NULL` |
 | `sobre_mi.foto_url` | `TEXT` | Opcional |

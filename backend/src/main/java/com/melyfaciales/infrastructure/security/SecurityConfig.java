@@ -14,7 +14,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/panel").hasRole("ADMIN")
-                        .anyRequest().permitAll())
+                        .requestMatchers("/", "/acceso", "/error", "/api/**", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
+                        .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/acceso")
                         .loginProcessingUrl("/acceso")
@@ -23,7 +24,9 @@ public class SecurityConfig {
                         .defaultSuccessUrl("/panel", true)
                         .failureUrl("/acceso?error"))
                 .logout(logout -> logout
-                        .logoutUrl("/salir"));
+                        .logoutUrl("/salir")
+                        .logoutSuccessUrl("/acceso?salir"));
+        // Nota: POST /api/resenas (futuro) requerirá decisión explícita de CSRF/CORS si se consume cross-origin.
         return http.build();
     }
 

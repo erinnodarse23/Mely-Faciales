@@ -17,9 +17,12 @@ public class AuthController {
     }
 
     @GetMapping("/acceso")
-    public String acceso(@RequestParam(name = "error", required = false) String error, Model model) {
+    public String acceso(@RequestParam(name = "error", required = false) String error,
+            @RequestParam(name = "salir", required = false) String salir,
+            Model model) {
         model.addAttribute("usuario", usuarioFijo);
         model.addAttribute("error", error != null);
+        model.addAttribute("salir", salir != null);
         return "acceso";
     }
 

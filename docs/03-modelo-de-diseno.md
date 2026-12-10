@@ -1,11 +1,11 @@
 # Modelo de Diseño del Sistema
 
-> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como previsto para las construcciones 4 y 5.
+> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5.
 
 | Campo | Valor |
 |---|---|
 | Versión | 2.4 |
-| Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1; alcance nuevo previsto para las construcciones 4 y 5 |
+| Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1; alcance nuevo lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5 |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -62,7 +62,7 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 
 La implementación usa la convención estándar de Java en inglés. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, en `service` el generador de enlaces de WhatsApp y la autenticación de administradoras, y en `controller` `AuthController` (login web 4.1); `dto` incorpora records de lectura (`CatalogoDto`, `ServicioDetalleDto`, `ResenaDto`, etc.) en 4.2; la escritura/admin se implementará en construcciones siguientes. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 
-El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto`, la gestión de servicios, tratamientos, precios y «Sobre mí». Todo ello está previsto para las construcciones 4 y 5 y no forma parte de las construcciones 1 a 3.
+El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto`, la gestión de servicios, tratamientos, precios y «Sobre mí». Todo ello está lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5 y no forma parte de las construcciones 1 a 3.
 
 ![Paquetes del diseño](<images/modelo-de-diseno/paquetes-diseno.png>)
 
@@ -92,7 +92,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 | `GestionIdentidad` | `autenticar` |
 | `GeneradorEnlacesWhatsApp` | `construir(servicio)` |
 
-No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar` rechaza foto ausente o inválida; las operaciones de gestión de `GestionServicios` están previstas para las construcciones 4 y 5.
+No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar` rechaza foto ausente o inválida; las operaciones de gestión de `GestionServicios` están lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5.
 
 ![Interfaces de aplicación](<images/modelo-de-diseno/interfaces-aplicacion.png>)
 

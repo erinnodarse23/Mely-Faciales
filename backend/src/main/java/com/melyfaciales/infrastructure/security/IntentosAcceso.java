@@ -26,8 +26,8 @@ public class IntentosAcceso {
         this.reloj = reloj;
     }
 
-    public void comprobar(String clave) {
-        Intento intento = intentos.get(clave);
+    public void comprobar(String ip) {
+        Intento intento = intentos.get(ip);
         if (intento == null) {
             return;
         }
@@ -35,26 +35,28 @@ public class IntentosAcceso {
         if (estaBloqueado(intento, ahora)) {
             throw new LockedException("Acceso bloqueado temporalmente");
         }
-        if (intento.bloqueadoHasta() != null) {
-            intentos.remove(clave, intento);
+        if (intento.bloqueadoHasta() != null || ventanaExpirada(intento, ahora)) {
+            intentos.remove(ip, intento);
         }
     }
 
-    public void registrarFallo(String clave) {
+    public void registrarFallo(String ip) {
         Instant ahora = reloj.instant();
-        Intento actual = intentos.compute(clave, (k, existente) -> {
-            Intento base = (existente == null || vencido(existente, ahora)) ? new Intento(0, null) : existente;
+        Intento actual = intentos.compute(ip, (k, existente) -> {
+            Intento base = (existente == null || vencido(existente, ahora) || ventanaExpirada(existente, ahora))
+                    ? new Intento(0, null, ahora)
+                    : existente;
             int fallos = base.fallos() + 1;
             Instant bloqueadoHasta = fallos >= maximo ? ahora.plus(ventana) : null;
-            return new Intento(fallos, bloqueadoHasta);
+            return new Intento(fallos, bloqueadoHasta, ahora);
         });
         if (actual.bloqueadoHasta() != null) {
             throw new LockedException("Acceso bloqueado temporalmente");
         }
     }
 
-    public void registrarExito(String clave) {
-        intentos.remove(clave);
+    public void registrarExito(String ip) {
+        intentos.remove(ip);
     }
 
     public void limpiar() {
@@ -69,6 +71,11 @@ public class IntentosAcceso {
         return intento.bloqueadoHasta() != null && !ahora.isBefore(intento.bloqueadoHasta());
     }
 
-    private record Intento(int fallos, Instant bloqueadoHasta) {
+    private boolean ventanaExpirada(Intento intento, Instant ahora) {
+        return intento.bloqueadoHasta() == null && intento.ultimoFallo() != null
+                && intento.ultimoFallo().plus(ventana).isBefore(ahora);
+    }
+
+    private record Intento(int fallos, Instant bloqueadoHasta, Instant ultimoFallo) {
     }
 }

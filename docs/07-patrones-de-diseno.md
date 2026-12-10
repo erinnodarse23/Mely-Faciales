@@ -1,11 +1,11 @@
 # Patrones de diseño aplicados
 
-> **Resumen ejecutivo.** Se documentan los patrones de diseño que resuelven problemas reales de Mely Faciales. No se aplica ningún patrón por obligación: solo cuando el problema lo justifica. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria reutiliza los mismos patrones y se marca como previsto para las construcciones 4 y 5.
+> **Resumen ejecutivo.** Se documentan los patrones de diseño que resuelven problemas reales de Mely Faciales. No se aplica ningún patrón por obligación: solo cuando el problema lo justifica. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria reutiliza los mismos patrones y se marca como lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
+| Estado | Aprobado para Sprint 0; alcance nuevo lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5 |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |

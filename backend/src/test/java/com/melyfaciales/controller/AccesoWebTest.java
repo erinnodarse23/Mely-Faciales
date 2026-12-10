@@ -54,6 +54,7 @@ class AccesoWebTest {
         assertThat(html).contains("type=\"password\"");
         assertThat(html).contains("name=\"usuario\"");
         assertThat(html).contains("type=\"hidden\"");
+        assertThat(html).contains("name=\"_csrf\"");
         assertThat(html).doesNotContain("id=\"usuario\"");
     }
 
@@ -113,5 +114,18 @@ class AccesoWebTest {
                         .param("clave", "clave-de-prueba"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/acceso?error"));
+    }
+
+    @Test
+    void logoutConSesionRedirigeAAcceso() throws Exception {
+        mockMvc.perform(post("/salir")
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/acceso?salir"));
+
+        mockMvc.perform(get("/panel"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/acceso"));
     }
 }

@@ -8,6 +8,7 @@
 <body>
 <main>
     <h1>Acceso</h1>
+    <p th:if="${salir}">Sesión cerrada</p>
     <p th:if="${error}">Contraseña incorrecta o demasiados intentos</p>
     <form th:action="@{/acceso}" method="post">
         <input type="hidden" name="usuario" th:value="${usuario}">
