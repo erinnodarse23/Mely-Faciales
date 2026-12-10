@@ -34,6 +34,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - 12 pruebas nuevas de endurecimiento (6 de almacenamiento, 2 de repositorios, 3 de WhatsApp y 1 de autenticación); 45 pruebas en total en el backend.
 
 ### Changed
+- Alineados los conteos de pruebas y las referencias a Sesion, orden de reseñas y fecha en los documentos 02, 03, 04, 09, 10 y 11, README y SPRINTBOARD.
 - Se eliminaron las referencias académicas de la documentación para presentarla como documentación profesional del proyecto.
 - Se unificó la metodología del proyecto en Scrum; el modelado UML se usa únicamente como notación de análisis.
 - Se aplicó una plantilla visual consistente: metadatos, resumen ejecutivo, índice y pie de documento.
@@ -62,6 +63,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Actualización de conteos de pruebas en README, SPRINTBOARD y docs 03/09/10/11 por el endurecimiento de las construcciones 1 a 3, y `Sesion` incorporada a la trazabilidad de CU-07.
 
 ### Fixed
+- Cierre de robustez de las construcciones 1 a 3: borrado limitado a fotos/ y videos/, rechazo de directorio de medios vacío, truncado de nombres largos, validación de MP4 con cajas previas, longitud válida del número de WhatsApp y pruebas de autenticación con usuario recortado y clave Unicode; 8 pruebas nuevas y 53 en total (35 + 8 + 10).
 - Guarda de `DiscoMediaStorage.eliminar` para borrar solo archivos regulares bajo `fotos/` y `videos/`; conservación de la extensión en el nombre guardado; validación de cabecera MP4/WebM; normalización del prefijo 00 en WhatsApp; recorte de espacios en el usuario de autenticación; contraseña local parametrizable y `open-in-view` desactivado.
 - Corregida la trazabilidad del caso de foto ausente o inválida: RF-04 queda cubierto por `CP-03-05` y `CP-03-09` en los documentos 10 y 11.
 - Alineada la descripción del mapa de navegación del documento 06 con el nuevo contenido de Inicio y Catálogo.

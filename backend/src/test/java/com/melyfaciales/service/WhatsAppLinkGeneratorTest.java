@@ -75,4 +75,16 @@ class WhatsAppLinkGeneratorTest {
 
         assertTrue(enlace.contains("Limpieza+%26+hidrataci%C3%B3n"));
     }
+
+    @Test
+    void fallaCuandoElNumeroEsImplausible() {
+        Servicio servicio = new Servicio("Limpieza facial", "Descripcion", null, true);
+
+        assertThrows(IllegalStateException.class,
+                () -> new WhatsAppLinkGenerator("0").construir(servicio));
+        assertThrows(IllegalStateException.class,
+                () -> new WhatsAppLinkGenerator("123").construir(servicio));
+        assertThrows(IllegalStateException.class,
+                () -> new WhatsAppLinkGenerator("1234567890123456").construir(servicio));
+    }
 }

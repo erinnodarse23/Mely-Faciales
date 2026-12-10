@@ -64,7 +64,7 @@ Paquetes: `Paquete_Interfaz` (Boundary), `Paquete_Negocio` (Control), `Paquete_D
 | Entidad | CE_Servicio | Dominio | id, nombre, descripción, videoUrl, imagenUrl, precio, activo |
 | Entidad | CE_MicroServicio | Dominio | id, nombre, descripción breve, videoUrl, orden, activo |
 | Entidad | CE_SobreMi | Dominio | dirección, frase, fotoUrl |
-| Entidad | CE_Reseña | Dominio | id, nombreClienta, servicio, valoración, comentario, fotoUrl (obligatoria), estado, fecha |
+| Entidad | CE_Reseña | Dominio | id, nombreClienta, servicio, valoración, comentario, fotoUrl (obligatoria), estado, fecha (prevista para la construcción 4) |
 | Entidad | CE_Publicacion | Dominio | Galería: tipo FOTO/VIDEO, url, descripción |
 | Entidad | CE_Administradora | Dominio | usuario, nombre, rol |
 

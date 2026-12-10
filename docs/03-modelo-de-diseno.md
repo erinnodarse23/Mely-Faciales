@@ -73,7 +73,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 | `SubsistemaCatalogo` | `GestionServicios` | ServicioController, ServicioService, repositorios de servicios, tratamientos, «Sobre mí» y publicaciones |
 | `SubsistemaResenas` | `GestionResenas` | ResenaController, ResenaService, ResenaRepository, Resena |
 | `SubsistemaMedios` | `MediaStorage` | DiscoMediaStorage; sustituible por Object Storage o S3 |
-| `SubsistemaIdentidad` | `GestionIdentidad` | AuthController, AuthService, Administradora |
+| `SubsistemaIdentidad` | `GestionIdentidad` | AuthController, AuthService, Sesion, Administradora |
 | `SubsistemaIntegraciones` | `GeneradorEnlacesWhatsApp` | WhatsAppLinkGenerator |
 
 **Propuesta detallada — SubsistemaResenas.** Proporciona `GestionResenas` al resto del sistema. Contiene el controlador, el servicio, el repositorio y la entidad. Depende de `MediaStorage` del `SubsistemaMedios` para guardar la foto obligatoria, sin que el controlador conozca detalles de almacenamiento.
@@ -126,7 +126,7 @@ Las clases del diseño especifican visibilidad, atributos, tipos y operaciones c
 | CU-04 | CI_MuroReseñas, CC_GestorReseñas, CE_Reseña | ResenaController, ResenaService, ResenaRepository, Resena |
 | CU-05 | CI_DetalleServicio, CC_GestorWhatsApp, CI_WhatsApp | GeneradorEnlacesWhatsApp, WhatsAppLinkGenerator |
 | CU-06 | CI_PanelAdmin, CC_GestorAutenticación, CC_GestorReseñas, CE_Reseña | AuthController, GestionIdentidad, ResenaController, ResenaService, ResenaRepository |
-| CU-07 | CI_Login, CC_GestorAutenticación, CE_Administradora | AuthController, GestionIdentidad, AuthService, Administradora |
+| CU-07 | CI_Login, CC_GestorAutenticación, CE_Administradora | AuthController, GestionIdentidad, AuthService, Sesion, Administradora |
 | CU-08 | CI_PanelAdmin, CC_GestorServicios, CC_GestorMedios, CE_Servicio, CE_MicroServicio, CE_SobreMi | ServicioController, ServicioService, MediaStorage, ServicioRepository, MicroServicioRepository, SobreMiRepository, Servicio, MicroServicio, SobreMi |
 
 ## 9. Cobertura de escenarios

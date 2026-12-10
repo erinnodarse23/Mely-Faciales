@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class WhatsAppLinkGenerator implements GeneradorEnlacesWhatsApp {
 
+    private static final int MIN_DIGITOS = 8;
+    private static final int MAX_DIGITOS = 15;
+
     private final String numero;
 
     public WhatsAppLinkGenerator(@Value("${mely.whatsapp.numero:}") String numero) {
@@ -38,6 +41,9 @@ public class WhatsAppLinkGenerator implements GeneradorEnlacesWhatsApp {
         String digitos = numero.replaceAll("\\D", "");
         if (digitos.startsWith("00")) {
             digitos = digitos.substring(2);
+        }
+        if (digitos.length() < MIN_DIGITOS || digitos.length() > MAX_DIGITOS) {
+            return "";
         }
         return digitos;
     }

@@ -3,6 +3,7 @@ package com.melyfaciales.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -100,5 +101,26 @@ class AuthServiceTest {
 
         assertEquals("mely", sesion.usuario());
         assertEquals(Rol.ADMIN, sesion.rol());
+    }
+
+    @Test
+    void consultaConElUsuarioYaRecortado() {
+        when(repositorio.findByUsuario("mely"))
+                .thenReturn(Optional.of(new Administradora("mely", "Mely", Rol.ADMIN)));
+
+        service.autenticar("  mely  ", "clave-de-prueba");
+
+        verify(repositorio).findByUsuario("mely");
+    }
+
+    @Test
+    void comparaLaClaveConAcentosSinAlterarla() {
+        AuthService unicode = new AuthService(repositorio, "contraseña-áéíóú");
+        when(repositorio.findByUsuario("mely"))
+                .thenReturn(Optional.of(new Administradora("mely", "Mely", Rol.ADMIN)));
+
+        assertEquals(Rol.ADMIN, unicode.autenticar("mely", "contraseña-áéíóú").rol());
+        assertThrows(CredencialesInvalidasException.class,
+                () -> unicode.autenticar("mely", "contrasena-aeiou"));
     }
 }

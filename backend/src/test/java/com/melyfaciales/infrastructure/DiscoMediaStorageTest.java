@@ -29,6 +29,13 @@ class DiscoMediaStorageTest {
             0x69, 0x73, 0x6F, 0x6D
     };
 
+    private static final byte[] MP4_CON_FREE = {
+            0x00, 0x00, 0x00, 0x10, 0x66, 0x72, 0x65, 0x65,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70,
+            0x69, 0x73, 0x6F, 0x6D, 0x00, 0x00, 0x00, 0x00
+    };
+
     @TempDir
     Path temporal;
 
@@ -159,5 +166,49 @@ class DiscoMediaStorageTest {
         storage.eliminar(null);
         storage.eliminar("   ");
         assertTrue(Files.exists(temporal.resolve("fotos")));
+    }
+
+    @Test
+    void eliminarNoBorraArchivosFueraDeFotosNiVideos() throws IOException {
+        Files.createDirectories(temporal.resolve("fotos"));
+        Path raiz = temporal.resolve("raiz.png");
+        Files.write(raiz, PNG);
+
+        storage.eliminar("fotos/../raiz.png");
+        storage.eliminar("videos/../raiz.png");
+
+        assertTrue(Files.exists(raiz));
+    }
+
+    @Test
+    void guardarFotoTruncaNombreMuyLargo() throws IOException {
+        String url = storage.guardarFoto(PNG, "a".repeat(300) + ".png");
+        Path archivo = temporal.resolve(url);
+
+        assertTrue(Files.exists(archivo));
+        assertTrue(archivo.getFileName().toString().length() <= 125);
+        assertTrue(url.endsWith(".png"));
+    }
+
+    @Test
+    void constructorRechazaDirectorioVacio() {
+        assertThrows(IllegalStateException.class, () -> new DiscoMediaStorage(null));
+        assertThrows(IllegalStateException.class, () -> new DiscoMediaStorage(""));
+        assertThrows(IllegalStateException.class, () -> new DiscoMediaStorage("   "));
+    }
+
+    @Test
+    void guardarVideoAceptaMp4ConCajaFreeAntesDeFtyp() {
+        String url = storage.guardarVideo(MP4_CON_FREE, "clip.mp4");
+
+        assertTrue(url.startsWith("videos/"));
+    }
+
+    @Test
+    void guardarVideoRechazaArchivoSinFtyp() {
+        byte[] soloFree = Arrays.copyOf(MP4_CON_FREE, 16);
+
+        assertThrows(MediaInvalidoException.class,
+                () -> storage.guardarVideo(soloFree, "clip.mp4"));
     }
 }

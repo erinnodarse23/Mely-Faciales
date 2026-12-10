@@ -24,14 +24,22 @@ public class DiscoMediaStorage implements MediaStorage {
     private static final byte[] CABECERA_PNG = {
             (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
     };
-    private static final byte[] CABECERA_MP4 = {0x66, 0x74, 0x79, 0x70};
+    private static final byte[] TIPO_FTYP = {0x66, 0x74, 0x79, 0x70};
+    private static final byte[] TIPO_FREE = {0x66, 0x72, 0x65, 0x65};
+    private static final byte[] TIPO_WIDE = {0x77, 0x69, 0x64, 0x65};
+    private static final byte[] TIPO_SKIP = {0x73, 0x6B, 0x69, 0x70};
+    private static final int MAX_CAJAS_PREVIAS = 8;
     private static final byte[] CABECERA_WEBM = {
             (byte) 0x1A, 0x45, (byte) 0xDF, (byte) 0xA3
     };
+    private static final int MAX_NOMBRE_BASE = 80;
 
     private final Path directorio;
 
     public DiscoMediaStorage(@Value("${mely.media.dir}") String directorio) {
+        if (directorio == null || directorio.isBlank()) {
+            throw new IllegalStateException("El directorio de medios no está configurado");
+        }
         this.directorio = Path.of(directorio).toAbsolutePath().normalize();
     }
 
@@ -94,7 +102,38 @@ public class DiscoMediaStorage implements MediaStorage {
         if (extension.equals(".webm")) {
             return coincideCabecera(contenido, CABECERA_WEBM, 0);
         }
-        return coincideCabecera(contenido, CABECERA_MP4, 4);
+        int tipo = 4;
+        for (int caja = 0; caja < MAX_CAJAS_PREVIAS && tipo + 4 <= contenido.length; caja++) {
+            if (coincideCabecera(contenido, TIPO_FTYP, tipo)) {
+                return true;
+            }
+            if (!esCajaPrevia(contenido, tipo)) {
+                return false;
+            }
+            long tamano = leerEntero(contenido, tipo - 4);
+            if (tamano < 8 || tamano > contenido.length) {
+                return false;
+            }
+            int siguiente = (int) (tipo - 4 + tamano);
+            if (siguiente <= tipo - 4) {
+                return false;
+            }
+            tipo = siguiente + 4;
+        }
+        return false;
+    }
+
+    private boolean esCajaPrevia(byte[] contenido, int tipo) {
+        return coincideCabecera(contenido, TIPO_FREE, tipo)
+                || coincideCabecera(contenido, TIPO_WIDE, tipo)
+                || coincideCabecera(contenido, TIPO_SKIP, tipo);
+    }
+
+    private static long leerEntero(byte[] contenido, int inicio) {
+        return ((contenido[inicio] & 0xFFL) << 24)
+                | ((contenido[inicio + 1] & 0xFFL) << 16)
+                | ((contenido[inicio + 2] & 0xFFL) << 8)
+                | (contenido[inicio + 3] & 0xFFL);
     }
 
     private String guardar(byte[] contenido, String nombreArchivo, String subcarpeta) {
@@ -115,7 +154,13 @@ public class DiscoMediaStorage implements MediaStorage {
         String extension = punto < 0 ? "" : base.substring(punto).toLowerCase(Locale.ROOT);
         String sinExtension = punto < 0 ? base : base.substring(0, punto);
         String limpio = sinExtension.replaceAll("[^A-Za-z0-9_-]", "_");
-        return (limpio.isEmpty() ? "archivo" : limpio) + extension;
+        if (limpio.isEmpty()) {
+            limpio = "archivo";
+        }
+        if (limpio.length() > MAX_NOMBRE_BASE) {
+            limpio = limpio.substring(0, MAX_NOMBRE_BASE);
+        }
+        return limpio + extension;
     }
 
     @Override
@@ -124,11 +169,13 @@ public class DiscoMediaStorage implements MediaStorage {
             return;
         }
         String relativa = url.replace('\\', '/');
-        if (!relativa.startsWith(FOTOS + "/") && !relativa.startsWith(VIDEOS + "/")) {
+        Path objetivo = directorio.resolve(relativa).normalize();
+        Path fotos = directorio.resolve(FOTOS);
+        Path videos = directorio.resolve(VIDEOS);
+        if (!objetivo.startsWith(fotos) && !objetivo.startsWith(videos)) {
             return;
         }
-        Path objetivo = directorio.resolve(relativa).normalize();
-        if (!objetivo.startsWith(directorio) || !Files.isRegularFile(objetivo)) {
+        if (!Files.isRegularFile(objetivo)) {
             return;
         }
         try {

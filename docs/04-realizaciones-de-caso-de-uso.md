@@ -46,7 +46,7 @@ Filtra por `EstadoResena.PUBLICADA`.
 **Subsistema:** `SubsistemaResenas` · **Interfaz:** `GestionResenas`
 - Clases: ![Clases CU-04](<images/realizaciones-de-caso-de-uso/CU-04-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-04](<images/realizaciones-de-caso-de-uso/CU-04-colaboracion-diseno.png>)
-- Mensajes: 1. GET /api/resenas · 2. listarPublicadas() · 3. findByEstado(PUBLICADA) · alt hay reseñas publicadas: entidades, DTO, 200 OK · else muro vacío: Sé la primera en opinar.
+- Mensajes: 1. GET /api/resenas → 2. listarPublicadas() → 3. findByEstadoOrderByIdDesc(PUBLICADA) (orden por identificador; el orden cronológico llega con la fecha en la construcción 4) → alt hay reseñas publicadas: entidades, DTO, 200 OK → else muro vacío: Sé la primera en opinar.
 
 ### CU-05 — Contactar por WhatsApp
 `WhatsAppLinkGenerator` construye el deep link con el número único de Mely y mensaje contextual según el servicio.
