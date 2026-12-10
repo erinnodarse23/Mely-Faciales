@@ -1,6 +1,6 @@
 # Gestión de la calidad y pruebas
 
-> **Resumen ejecutivo.** Se consolida en un solo documento la gestión de la calidad y la fase de prueba de Mely Faciales. Scrum es la metodología única; PMBOK y CMMI se usan solo como marcos de referencia y UML como notación única. Se cubren los atributos de calidad mapeados a RNF-01 a RNF-10, el costo de la calidad, PPQA, la verificación y la validación, el ciclo de pruebas, los niveles y tipos, el diseño de casos desde CU-03 y la prueba del camino básico de `ResenaService.publicar`. Los quince casos CP diseñados siguen pendientes de ejecución; las construcciones 1 a 3 ya ejecutaron 53 pruebas JUnit 5 (35 de dominio, repositorios y almacenamiento, 8 del generador de WhatsApp y 10 de autenticación). La foto obligatoria y la gestión de servicios, tratamientos, precios y «Sobre mí» se reflejan en los CP existentes y en el alcance previsto para las construcciones 4 y 5, sin añadir ni quitar casos.
+> **Resumen ejecutivo.** Se consolida en un solo documento la gestión de la calidad y la fase de prueba de Mely Faciales. Scrum es la metodología única; PMBOK y CMMI se usan solo como marcos de referencia y UML como notación única. Se cubren los atributos de calidad mapeados a RNF-01 a RNF-10, el costo de la calidad, PPQA, la verificación y la validación, el ciclo de pruebas, los niveles y tipos, el diseño de casos desde CU-03 y la prueba del camino básico de `ResenaService.publicar`. Los quince casos CP diseñados siguen pendientes de ejecución; las construcciones 1 a 3 ya ejecutaron 53 pruebas JUnit 5 y la 4.1 agregó 12 pruebas del login web (total 65). La foto obligatoria y la gestión de servicios, tratamientos, precios y «Sobre mí» se reflejan en los CP existentes y en el alcance previsto para las construcciones 4 y 5, sin añadir ni quitar casos.
 
 | Campo | Valor |
 |---|---|
@@ -15,7 +15,7 @@
 Navegación: [Modelo de implementación](09-modelo-de-implementacion.md) · [Plan de integración](10-plan-de-integracion.md) · [Organización y roles](12-organizacion-y-roles-del-proyecto.md)
 
 ## 1. Propósito, alcance y marcos
-Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron 53 pruebas unitarias: 35 de la construcción 1, 8 de la construcción 2 y 10 de la construcción 3. Ningún CP numerado se presenta como ejecutado ni ningún defecto como cerrado.
+Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron 53 pruebas unitarias de las construcciones 1 a 3 y 12 pruebas de la construcción 4.1 (login web CU-07), para un total de 65. Ningún CP numerado se presenta como ejecutado ni ningún defecto como cerrado.
 
 | Marco | Papel en Mely Faciales | Límite de aplicación |
 |---|---|---|
@@ -86,7 +86,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 ## 5. Niveles y tipos
 | Nivel | Objetivo | Momento | Estado |
 |---|---|---|---|
-| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas en las construcciones 1 a 3: 53 pruebas JUnit 5 en verde (35 + 8 + 10) |
+| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas en las construcciones 1 a 3 y 4.1: 65 pruebas JUnit 5 en verde (35 + 8 + 10 + 12) |
 | Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Preparado para las construcciones 4 y 5 |
 | Regresión | Repetir un subconjunto de pruebas ante cada cambio | Sprint 1 | Preparado para Sprint 1 |
 | Humo | Revisar rápido el flujo crítico de extremo a extremo | Sprint 1 | Referencia para Sprint 1 |
@@ -96,7 +96,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 | Alfa | Usuarios representativos en el sitio del desarrollador | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 | Beta | Clientes seleccionados en entornos no controlados | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 
-Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 ya tiene 53 pruebas ejecutadas; los CP funcionales y los tipos no funcionales restantes siguen previstos.
+Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web de 4.1 ya tienen 65 pruebas ejecutadas; los CP funcionales y los tipos no funcionales restantes siguen previstos.
 
 ## 6. Caja negra y diseño de casos desde el caso de uso
 ![Flujo de diseño de casos desde caso de uso](<images/gestion-de-la-calidad-y-pruebas/flujo-diseno-de-casos-desde-caso-de-uso.png>)
@@ -192,15 +192,15 @@ La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a
 | Backend · unidad (construcción 1) | JUnit 5 | Dominio, repositorios JPA y almacenamiento de medios en disco | Ejecutada: 35 pruebas en verde (4 de dominio, 12 de repositorios y 19 de almacenamiento) |
 | Backend · unidad (construcción 2) | JUnit 5 | Generador de enlaces de WhatsApp | Ejecutada: 8 pruebas en verde (enlace válido, normalización, número nulo o sin dígitos, número implausible, prefijo 00, acentos, número ausente y servicio inválido) |
 | Backend · unidad (construcción 3) | JUnit 5 + Mockito | Autenticación de administradoras | Ejecutada: 10 pruebas en verde (válidas, usuario con espacios, usuario recortado verificado, clave incorrecta, usuario inexistente, clave no configurada, usuario en blanco/nulo, clave en blanco/nula, clave Unicode y rol nulo) |
-| Backend · unidad | JUnit 5 + Mockito | `ResenaService.publicar` con `MediaStorage` y `ResenaRepository` aislados; caminos CP-B | Preparado para Sprint 1 |
+| Backend · web/integración (construcción 4.1) | JUnit 5 + Spring Boot Test + MockMvc | Login web CU-07 (`/acceso`, `/panel`, CSRF, límite de intentos) | Ejecutada: 12 pruebas en verde (3 IntentosAcceso, 3 AutenticacionMely, 6 AccesoWeb) |
 | Backend · integración | JUnit 5 sobre la API REST | `POST /api/resenas` con los 10 casos CP-03 | Preparado para Sprint 1 |
 | Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp `+5355795510` | Referencia para Sprint 1 |
 | Frontend · React | Vitest | Lógica y componentes del catálogo, galería, muro de reseñas y enlaces de WhatsApp | Preparado para Sprint 1 |
 
-Las construcciones 1 a 3 ya tienen código y 53 pruebas unitarias ejecutadas; los 15 CP se ejecutan en la construcción 5 y las pruebas de API y frontend siguen previstas para las construcciones 4 a 6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
+Las construcciones 1 a 3 y 4.1 ya tienen código y 65 pruebas ejecutadas; los 15 CP se ejecutan en la construcción 5 y las pruebas de API/frontend restantes siguen previstas para 4.2+ a 6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
 
 ## 9. Criterios de cierre y trazabilidad
-Los quince casos están diseñados pero **NO ejecutados**. Las 53 pruebas de las construcciones 1 a 3 no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
+Los quince casos están diseñados pero **NO ejecutados**. Las 65 pruebas de las construcciones 1 a 3 y 4.1 no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
 
 | Evidencia de origen | Cubierta por | Estado |
 |---|---|---|

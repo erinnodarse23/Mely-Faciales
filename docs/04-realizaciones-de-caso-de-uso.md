@@ -65,12 +65,12 @@ Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio.
 - Mensajes: 1. credenciales · alt credenciales válidas: Sesion ADMIN, seleccionar reseña, alt confirmación aceptada: confirmar, DELETE, eliminar, deleteById, 204 No Content y muro actualizado; else cancelación: operación cancelada · else credenciales inválidas: 401 Unauthorized.
 
 ### CU-07 — Iniciar sesión
-`AuthController` delega en `GestionIdentidad`; `AuthService` valida contra `Administradora` y devuelve `Sesion`.
+`AuthController` (web) muestra `/acceso` y delega el POST a Spring Security; `AutenticacionMely` (`AuthenticationProvider`) aplica límite de intentos por IP (`IntentosAcceso`) y llama a `GestionIdentidad`/`AuthService.autenticar(usuarioFijo, clave)`. Si es válido crea `UsernamePasswordAuthenticationToken` con `ROLE_ADMIN` y redirige a `/panel`; si no, redirige a `/acceso?error` con mensaje genérico.
 
 **Subsistema:** `SubsistemaIdentidad` · **Interfaz:** `GestionIdentidad`
-- Clases: ![Clases CU-07](<images/realizaciones-de-caso-de-uso/CU-07-clases-diseno.png>)
+**Subsistema:** `SubsistemaIdentidad` · **Interfaz:** `GestionIdentidad`
 - Colaboración: ![Colaboración CU-07](<images/realizaciones-de-caso-de-uso/CU-07-colaboracion-diseno.png>)
-- Mensajes: 1. /admin · 2. Mostrar formulario · 3. usuario y clave · 4. POST /api/auth/login · 5. autenticar · 6. buscarPorUsuario · 7. resultado · alt credenciales válidas y sesión inactiva: Sesion ADMIN, 200 OK y Panel · else credenciales inválidas: 401 · else sesión ya activa: mensaje.
+- Mensajes: 1. GET /acceso · 2. formulario (usuario fijo oculto + clave) · 3. POST /acceso · 4. AutenticacionMely.authenticate · 5. IntentosAcceso.comprobar/registrarFallo · 6. AuthService.autenticar(usuario fijo, clave) · alt credenciales válidas: token ROLE_ADMIN, 302 /panel · else inválidas o bloqueadas: 302 /acceso?error (mensaje genérico).
 
 ### CU-08 — Gestionar servicios, tratamientos, precios y contenido «Sobre mí»
 Permite dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin volver a desplegar; el video se sube vía `MediaStorage`. La baja de un servicio es lógica (`activo = false`) para no perder reseñas por la FK RESTRICT. Alcance previsto para la construcción 5.

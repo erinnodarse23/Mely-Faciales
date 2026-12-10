@@ -1,0 +1,101 @@
+package com.melyfaciales.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.melyfaciales.domain.Administradora;
+import com.melyfaciales.domain.Rol;
+import com.melyfaciales.infrastructure.security.IntentosAcceso;
+import com.melyfaciales.repository.AdministradoraRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class AccesoWebTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private AdministradoraRepository administradoraRepository;
+
+    @Autowired
+    private IntentosAcceso intentosAcceso;
+
+    @BeforeEach
+    void setUp() {
+        intentosAcceso.limpiar();
+        if (administradoraRepository.findByUsuario("mely").isEmpty()) {
+            administradoraRepository.save(new Administradora("mely", "Mely", Rol.ADMIN));
+        }
+    }
+
+    @Test
+    void accesoMuestraFormularioConPasswordYSinUsuarioDeTexto() throws Exception {
+        MvcResult result = mockMvc.perform(get("/acceso"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String html = result.getResponse().getContentAsString();
+        assertThat(html).contains("name=\"clave\"");
+        assertThat(html).contains("type=\"password\"");
+        assertThat(html).contains("name=\"usuario\"");
+        assertThat(html).contains("type=\"hidden\"");
+        assertThat(html).doesNotContain("name=\"usuario\" type=\"text\"");
+        assertThat(html).doesNotContain("id=\"usuario\"");
+    }
+
+    @Test
+    void loginCorrectoRedirigeAPanel() throws Exception {
+        mockMvc.perform(post("/acceso")
+                        .with(csrf())
+                        .param("usuario", "mely")
+                        .param("clave", "clave-de-prueba"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/panel"));
+    }
+
+    @Test
+    void loginIncorrectoRedirigeAAccesoConError() throws Exception {
+        mockMvc.perform(post("/acceso")
+                        .with(csrf())
+                        .param("usuario", "mely")
+                        .param("clave", "mala"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/acceso?error"));
+    }
+
+    @Test
+    void panelAnonimoRedirigeAAcceso() throws Exception {
+        mockMvc.perform(get("/panel"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/acceso"));
+    }
+
+    @Test
+    void panelConAdminAutenticadoResponde200() throws Exception {
+        mockMvc.perform(get("/panel").with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void postSinCsrfEsRechazado() throws Exception {
+        mockMvc.perform(post("/acceso")
+                        .param("usuario", "mely")
+                        .param("clave", "clave-de-prueba"))
+                .andExpect(status().isForbidden());
+    }
+}

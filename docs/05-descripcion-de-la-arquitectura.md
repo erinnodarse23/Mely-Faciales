@@ -54,7 +54,7 @@ Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a
 | Mecanismo | Elementos del proyecto | Requisito atendido |
 |---|---|---|
 | Persistencia | Spring Data JPA, `ServicioRepository`, `ResenaRepository`, `PublicacionRepository`, `MicroServicioRepository`, `SobreMiRepository` | RF-01 a RF-12, RNF-06 |
-| Autorización | Spring Security, `AuthController`, `GestionIdentidad`, rol ADMIN | RF-06, RF-07, RF-08, RNF-05 |
+| Autorización | Spring Security (`SecurityConfig`), `AuthController`, `AutenticacionMely`, `IntentosAcceso`, `GestionIdentidad`/`AuthService`, rol ADMIN | RF-06, RF-07, RF-08, RNF-05 |
 | Transacciones | `@Transactional` en `ResenaService` y `ServicioService` | Consistencia entre reseña o servicio y sus medios, tratamientos y «Sobre mí» |
 | Registro de trazas | Logging por solicitud con identificador de correlación | RNF-05, RNF-08 |
 | Almacenamiento de medios | `MediaStorage` y `DiscoMediaStorage` | RF-03, RF-08, RNF-09 |

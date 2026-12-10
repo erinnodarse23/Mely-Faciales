@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso</title>
+</head>
+<body>
+<main>
+    <h1>Acceso</h1>
+    <p th:if="${error}">Contraseña incorrecta o demasiados intentos</p>
+    <form th:action="@{/acceso}" method="post">
+        <input type="hidden" name="usuario" th:value="${usuario}">
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="clave" type="password" autocomplete="current-password" autofocus required>
+        <button type="submit">Entrar</button>
+    </form>
+</main>
+</body>
+</html>

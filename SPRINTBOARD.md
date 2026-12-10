@@ -96,14 +96,14 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 | Modelos de mejora revisados | Done |
 
 ## Sprint 1 — Implementación
-**Objetivo:** abrir la iteración con la base técnica del backend Spring Boot y el generador de enlaces de WhatsApp (CU-05), dejando el sistema ejecutable y probado antes de incorporar los casos de uso de las construcciones 4 y 5.
+**Objetivo:** abrir la iteración con la base técnica del backend Spring Boot, el generador de enlaces de WhatsApp (CU-05) y el login web real de CU-07 en `/acceso`, dejando el sistema ejecutable y probado antes de incorporar los casos de uso de las construcciones 4.2+ y 5.
 
 | Construcción | Casos de uso | Componentes que se suman | Estado |
 |---|---|---|---|
 | 1 | Ninguno (base técnica) | Entidades, enumerados, repositorios, `DiscoMediaStorage`, esquema PostgreSQL, paquetes `domain`, `repository` e `infrastructure` y 35 pruebas JUnit 5 | Done |
 | 2 | CU-05 | `GeneradorEnlacesWhatsApp` y `WhatsAppLinkGenerator` con su prueba unitaria | Done |
 | 3 | CU-07 | `AuthService`, `GestionIdentidad`, `Sesion` y regla de rol `ADMIN` | Done |
-| 4 | CU-01, CU-02, CU-04 | Controladores REST, DTO, `ServicioService`, `ResenaService`, API del catálogo y del muro, `MicroServicio`, N:M `servicio_microservicio`, carrusel, servicio desplegable y «Sobre mí» (previsto) | Por hacer |
+| 4 | CU-01, CU-02, CU-04 | Controladores REST, DTO, `ServicioService`, `ResenaService`, API del catálogo y del muro, `MicroServicio`, N:M `servicio_microservicio`, carrusel, servicio desplegable y «Sobre mí» (previsto). 4.1 (CU-07 web) completada. | En curso |
 | 5 | CU-03, CU-06, CU-08 | `ResenaService.publicar`, foto obligatoria, gestión de servicios, tratamientos, precios y «Sobre mí», borrado lógico y edición (previsto) | Por hacer |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Por hacer |
 
@@ -114,6 +114,8 @@ Construcción 2 verificada: 4 pruebas unitarias del generador de WhatsApp (26 en
 Construcción 3 verificada: 7 pruebas unitarias de autenticación (33 en total) y único JAR `mely-faciales.jar`.
 
 Endurecimiento de las construcciones 1 a 3: 53 pruebas en total (35 de la construcción 1, 8 de la 2 y 10 de la 3) y único JAR `mely-faciales.jar`.
+
+Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP y `/panel` protegido por rol ADMIN. 12 pruebas nuevas (3 + 3 + 6); 65 pruebas en total y único JAR `mely-faciales.jar`.
 
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.

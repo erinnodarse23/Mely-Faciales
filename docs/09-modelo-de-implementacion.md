@@ -65,7 +65,7 @@ En Java estas dependencias se expresan con directivas `import`. Todas son unidir
 | Estereotipo | Elementos | Tratamiento |
 |---|---|---|
 | `«executable»` | `MelyFacialesApplication.java` | Se muestra: es el punto de arranque de la aplicación. |
-| `«file»` | Archivos de `domain`, `repository` e `infrastructure`; `GeneradorEnlacesWhatsApp.java`, `WhatsAppLinkGenerator.java`, `GestionIdentidad.java`, `Sesion.java`, `CredencialesInvalidasException.java`, `AuthService.java` y `package-info.java` de `service`; `package-info.java` de `controller` y `dto`; `application.properties`; `MicroServicio.java`, `SobreMi.java`, `MicroServicioRepository.java` y `SobreMiRepository.java` (previstos) | Se agrupan por paquete; no se dibuja un fichero por cada clase del modelo de diseño. |
+| `«file»` | Archivos de `domain`, `repository` e `infrastructure`; seguridad (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`); `GeneradorEnlacesWhatsApp.java`, `WhatsAppLinkGenerator.java`, `GestionIdentidad.java`, `Sesion.java`, `CredencialesInvalidasException.java`, `AuthService.java` y `package-info.java` de `service`; `AuthController.java` y `package-info.java` de `controller`; `package-info.java` de `dto`; `application.properties`, `data.sql`, `templates/acceso.html`, `templates/panel.html`; `MicroServicio.java`, `SobreMi.java`, `MicroServicioRepository.java` y `SobreMiRepository.java` (previstos) | Se agrupan por paquete; no se dibuja un fichero por cada clase del modelo de diseño. |
 | `«table»` | `servicios`, `publicaciones`, `resenas`, `administradoras` (construcción 1); `microservicios`, `servicio_microservicio`, `sobre_mi` y `servicios.precio` (previstas para las construcciones 4 y 5) | Se muestran porque son artefactos desplegables definidos en `docs/08-diseno-de-la-base-de-datos.md`. |
 | Derivados | Ficheros `.class`, JAR de Spring Boot y `frontend/dist/` de Vite | No se muestran: se regeneran desde el código fuente y no aportan información arquitectónica. |
 
@@ -78,7 +78,7 @@ Esta vista complementa el modelo de despliegue documentado en `docs/05-descripci
 
 | Comprobación del modelo | Resultado |
 |---|---|
-| Cada clase del diseño tiene un fichero fuente correspondiente | Parcial: las construcciones 1 a 3 cubren entidades, repositorios, almacenamiento, el generador de WhatsApp y la autenticación; Controller y DTO se incorporan en las construcciones 4 y 5. |
+| Cada clase del diseño tiene un fichero fuente correspondiente | Parcial: las construcciones 1 a 3 cubren entidades, repositorios, almacenamiento, el generador de WhatsApp y la autenticación; la construcción 4.1 agrega el login web real de CU-07 (`AuthController`, `SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, plantillas y `data.sql`). El resto de Controller/DTO de catálogo/muro se incorpora en 4.2+ y 5. |
 | Dependencias de import unidireccionales | Sí, según la sección 4; las previstas se activarán al crear esas clases. |
 | Objetos derivados 1:1 excluidos del diagrama | Sí, `.class`, JAR y `frontend/dist/` no se dibujan. |
 | Componentes agrupados en directorios por capa | Sí, seis paquetes de implementación más el cliente; la clase ejecutable queda en la raíz `com.melyfaciales`. |
@@ -86,7 +86,7 @@ Esta vista complementa el modelo de despliegue documentado en `docs/05-descripci
 | Alcance nuevo | Previsto para las construcciones 4 y 5: `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y `Resena.fotoUrl` obligatoria; no implementado en las construcciones 1 a 3. |
 | Estado de la construcción 1 | 35 pruebas JUnit 5 en verde: 4 de dominio, 12 de repositorios y 19 de almacenamiento; único artefacto `mely-faciales.jar`. |
 | Estado de la construcción 2 | 8 pruebas JUnit 5 del generador de WhatsApp en verde; 43 pruebas en total y único artefacto `mely-faciales.jar`. |
-| Estado de la construcción 3 | 10 pruebas unitarias JUnit 5 con Mockito de autenticación en verde; 53 pruebas en total y único artefacto `mely-faciales.jar`. |
+| Estado de la construcción 4.1 | Login web CU-07 con Spring Security en `/acceso` (POST autenticado por `AutenticacionMely`, límite de intentos, `/panel` protegido por rol ADMIN, CSRF activo). 12 pruebas nuevas (3 IntentosAcceso + 3 AutenticacionMely + 6 AccesoWeb); 65 pruebas en total y único artefacto `mely-faciales.jar`. |
 
 ## 7. Conclusión
 La estructura de implementación mantiene la arquitectura en capas del diseño, organiza el backend en seis paquetes con la convención estándar de Java en inglés y deja preparado el orden de integración descrito en `docs/10-plan-de-integracion.md`. Las construcciones 1 a 3 están cerradas; las construcciones 4 a 6 permanecen pendientes. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria queda documentado como previsto para las construcciones 4 y 5, sin código ni tablas del alcance nuevo en las construcciones 1 a 3.
