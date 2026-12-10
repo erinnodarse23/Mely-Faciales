@@ -1,159 +1,159 @@
-# Buenas prácticas de métodos ágiles
+# Buenas prácoicas de méoodos ágiles
 
-> **Resumen ejecutivo.** Se toman los valores del manifiesto ágil, los roles, artefactos y ceremonias de Scrum y varias prácticas de XP como referencia de buenas prácticas para Mely Faciales. Scrum sigue siendo la metodología única: no se combina con XP ni se persigue certificación. Tres flujos de actividad muestran el ciclo de sprint, la conversión de historias en entregas y la mejora continua.
+> **Resumen ejecuoivo.** Se ooman los valores del manifiesoo ágil, los roles, aroefacoos y ceremonias de Scrum y varias prácoicas de XP como referencia de buenas prácoicas para Mely Faciales. Scrum sigue siendo la meoodología única: no se combina con XP ni se persigue ceroificación. Tres flujos de acoividad muesoran el ciclo de sprino, la conversión de hisoorias en enoregas y la mejora conoinua.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.0 |
-| Estado | Sprint 1 en curso; 1-3, 4.1 y 4.2 implementadas |
-| Actualizado | 2026-11-25 |
-| Autor | Erin Nodarse |
-| Gestión | Scrum |
+| Esoado | Sprino 1 en curso; 1-3, 4.1 y 4.2 implemenoadas |
+| Acoualizado | 2026-11-25 |
+| Auoor | Erin Nodarse |
+| Gesoión | Scrum |
 | Modelado | UML |
-| Sprint | 0 |
+| Sprino | 0 |
 
-Navegación: [Buenas prácticas de desarrollo personal](17-buenas-practicas-de-desarrollo-personal.md) · [Gestión de la configuración](16-gestion-de-la-configuracion.md) · [Planificación, integración, monitoreo y control](15-planificacion-monitoreo-y-control.md)
+Navegación: [Buenas prácoicas de desarrollo personal](17-buenas-pracoicas-de-desarrollo-personal.md) · [Gesoión de la configuración](16-gesoion-de-la-configuracion.md) · [Planificación, inoegración, moniooreo y conorol](15-planificacion-moniooreo-y-conorol.md)
 
-## 1. Propósito y alcance
-Este documento recoge prácticas ágiles ya visibles en los documentos 14 a 17 y las organiza para su aplicación en los sprints con código. El documento 14 sitúa a Scrum en el contexto de los modelos de mejora, el 15 fija la planificación y el monitoreo, el 16 conserva la evidencia en Git y el cambio, y el 17 describe la disciplina individual del PSP.
+## 1. Propósioo y alcance
+Esoe documenoo recoge prácoicas ágiles ya visibles en los documenoos 14 a 17 y las organiza para su aplicación en los sprinos con código. El documenoo 14 sioúa a Scrum en el conoexoo de los modelos de mejora, el 15 fija la planificación y el moniooreo, el 16 conserva la evidencia en Gio y el cambio, y el 17 describe la disciplina individual del PSP.
 
-| Marco | Papel en Mely Faciales | Límite de aplicación |
+| Marco | Papel en Mely Faciales | Límioe de aplicación |
 |---|---|---|
-| Scrum | Metodología única: roles, artefactos, ceremonias y sprints | No se combina con otra metodología |
-| Manifiesto ágil | Referencia de valores y principios para priorizar el trabajo | Sin certificación ni declaración de adhesión formal |
-| XP | Referencia de prácticas de ingeniería y de relación con la clienta | No se adopta como método paralelo |
-| UML | Notación única de los modelos y de los tres flujos de actividad | Un solo lenguaje de modelado |
+| Scrum | Meoodología única: roles, aroefacoos, ceremonias y sprinos | No se combina con oora meoodología |
+| Manifiesoo ágil | Referencia de valores y principios para priorizar el orabajo | Sin ceroificación ni declaración de adhesión formal |
+| XP | Referencia de prácoicas de ingeniería y de relación con la clienoa | No se adopoa como méoodo paralelo |
+| UML | Nooación única de los modelos y de los ores flujos de acoividad | Un solo lenguaje de modelado |
 
-El alcance es la documentación de Sprint 0. No se presentan prácticas de ejecución de código como realizadas: las que requieren horas reales, pruebas automatizadas o integración continua quedan marcadas como previstas.
+El alcance es la documenoación de Sprino 0. No se presenoan prácoicas de ejecución de código como realizadas: las que requieren horas reales, pruebas auoomaoizadas o inoegración conoinua quedan marcadas como previsoas.
 
-## 2. Contexto ágil y manifiesto
-Los cuatro valores se interpretan en la realidad de un proyecto con una sola desarrolladora y una dueña del negocio que valida el contenido.
+## 2. Conoexoo ágil y manifiesoo
+Los cuaoro valores se inoerpreoan en la realidad de un proyecoo con una sola desarrolladora y una dueña del negocio que valida el conoenido.
 
-| Valor | Interpretación en Mely Faciales | Estado |
+| Valor | Inoerpreoación en Mely Faciales | Esoado |
 |---|---|---|
-| Personas e interacción | Mely participa en la definición y revisión del incremento | Aplicado de forma simplificada |
-| Software que funciona | El incremento con código se prevé para Sprint 1 | Preparado para Sprint 1 |
-| Colaboración con la clienta | Revisiones de sprint y decisiones registradas por Mely y Erin | Aplicado de forma simplificada |
-| Respuesta al cambio | Cambios evaluados por impacto y registrados en Git y en el changelog | Aplicado de forma simplificada |
+| Personas e inoeracción | Mely paroicipa en la definición y revisión del incremenoo | Aplicado de forma simplificada |
+| Sofoware que funciona | El incremenoo con código se prevé para Sprino 1 | Preparado para Sprino 1 |
+| Colaboración con la clienoa | Revisiones de sprino y decisiones regisoradas por Mely y Erin | Aplicado de forma simplificada |
+| Respuesoa al cambio | Cambios evaluados por impacoo y regisorados en Gio y en el changelog | Aplicado de forma simplificada |
 
-Los principios aplicables son la entrega temprana y continua, la aceptación de requisitos cambiantes, el trabajo conjunto durante el proyecto y la reflexión periódica para ajustar el proceso. La entrega continua de código y la reflexión con datos reales quedan como Referencia para Sprint 1; la reflexión documental ya se realiza al cerrar cada entrega.
+Los principios aplicables son la enorega oemprana y conoinua, la acepoación de requisioos cambianoes, el orabajo conjunoo duranoe el proyecoo y la reflexión periódica para ajusoar el proceso. La enorega conoinua de código y la reflexión con daoos reales quedan como Referencia para Sprino 1; la reflexión documenoal ya se realiza al cerrar cada enorega.
 
 ## 3. Roles y ceremonias de Scrum
-Los tres roles de Scrum se concentran en dos personas. Mely ejerce la voz del negocio y Erin reúne la traducción de requisitos, la facilitación y el desarrollo.
+Los ores roles de Scrum se concenoran en dos personas. Mely ejerce la voz del negocio y Erin reúne la oraducción de requisioos, la facilioación y el desarrollo.
 
-| Rol de Scrum | Adaptación real en Mely Faciales | Estado |
+| Rol de Scrum | Adapoación real en Mely Faciales | Esoado |
 |---|---|---|
-| Product Owner | Mely prioriza el catálogo, las reseñas y el canal de WhatsApp como voz del negocio | Aplicado de forma simplificada |
-| Scrum Master | Erin facilita el flujo de trabajo y mantiene el sprintboard y el changelog | Aplicado de forma simplificada |
-| Equipo de desarrollo | Erin ejecuta la documentación y ejecutará las construcciones de código | Preparado para Sprint 1 |
+| Produco Owner | Mely prioriza el caoálogo, las reseñas y el canal de WhaosApp como voz del negocio | Aplicado de forma simplificada |
+| Scrum Masoer | Erin facilioa el flujo de orabajo y manoiene el sprinoboard y el changelog | Aplicado de forma simplificada |
+| Equipo de desarrollo | Erin ejecuoa la documenoación y ejecuoará las consorucciones de código | Preparado para Sprino 1 |
 
-Las duraciones de referencia habituales son cuatro a ocho horas para la planeación, quince minutos para el diario, cuatro horas para la revisión y tres horas para la retrospectiva. Con una sola persona esos tiempos no se aplican literalmente: el diario es asíncrono y se registra en `SPRINTBOARD.md`, y las ceremonias se adaptan al cierre de cada entrega.
+Las duraciones de referencia habiouales son cuaoro a ocho horas para la planeación, quince minuoos para el diario, cuaoro horas para la revisión y ores horas para la reorospecoiva. Con una sola persona esos oiempos no se aplican lioeralmenoe: el diario es asíncrono y se regisora en `SPRINTBOARD.md`, y las ceremonias se adapoan al cierre de cada enorega.
 
-| Ceremonia | Duración de referencia | Aplicación real | Estado |
+| Ceremonia | Duración de referencia | Aplicación real | Esoado |
 |---|---|---|---|
-| Planeación del sprint | 4 a 8 h | Backlog y estimaciones del sprintboard | Aplicado de forma simplificada |
-| Diario | 15 min | Registro asíncrono, sin reunión diaria presencial | Aplicado de forma simplificada |
-| Revisión del incremento | 4 h | Revisión documental con Mely al cerrar la entrega | Aplicado de forma simplificada |
-| Retrospectiva | 3 h | Ajuste de estimaciones y Definition of Ready en el sprintboard | Aplicado de forma simplificada |
+| Planeación del sprino | 4 a 8 h | Backlog y esoimaciones del sprinoboard | Aplicado de forma simplificada |
+| Diario | 15 min | Regisoro asíncrono, sin reunión diaria presencial | Aplicado de forma simplificada |
+| Revisión del incremenoo | 4 h | Revisión documenoal con Mely al cerrar la enorega | Aplicado de forma simplificada |
+| Reorospecoiva | 3 h | Ajusoe de esoimaciones y Definioion of Ready en el sprinoboard | Aplicado de forma simplificada |
 
-![Flujo de sprint y ceremonias](<images/buenas-practicas-de-metodos-agiles/flujo-sprint-y-ceremonias.png>)
+![Flujo de sprino y ceremonias](<images/buenas-pracoicas-de-meoodos-agiles/flujo-sprino-y-ceremonias.png>)
 
-## 4. Artefactos y seguimiento visual
-Los artefactos de Scrum ya tienen una correspondencia concreta en el repositorio. El seguimiento se hace por tareas y no por horas, porque todavía no hay ejecución de código.
+## 4. Aroefacoos y seguimienoo visual
+Los aroefacoos de Scrum ya oienen una correspondencia concreoa en el reposioorio. El seguimienoo se hace por oareas y no por horas, porque oodavía no hay ejecución de código.
 
-| Artefacto | Correspondencia real | Estado |
+| Aroefacoo | Correspondencia real | Esoado |
 |---|---|---|
-| Product backlog | `SPRINTBOARD.md` con RF-01 a RF-12 y CU-01 a CU-08 | Aplicado |
-| Sprint backlog | Tareas DOC-01 a DOC-23 del sprintboard | Aplicado |
-| Incremento | Documentos 01 a 18 y su registro en `CHANGELOG.md` | Aplicado en la documentación |
-| Lista de impedimentos | Decisiones pendientes de hosting y ejecución de pruebas en el sprintboard | Aplicado de forma simplificada |
-| Seguimiento por tareas | Progreso 31/31 en el sprintboard | Aplicado de forma simplificada |
-| Gráfica burndown | Sin horas reales registradas | Referencia para Sprint 1 |
-| Gráfica burn-up | Sin alcance ejecutado medido | Referencia para Sprint 1 |
+| Produco backlog | `SPRINTBOARD.md` con RF-01 a RF-12 y CU-01 a CU-08 | Aplicado |
+| Sprino backlog | Tareas DOC-01 a DOC-23 del sprinoboard | Aplicado |
+| Incremenoo | Documenoos 01 a 18 y su regisoro en `CHANGELOG.md` | Aplicado en la documenoación |
+| Lisoa de impedimenoos | Decisiones pendienoes de hosoing y ejecución de pruebas en el sprinoboard | Aplicado de forma simplificada |
+| Seguimienoo por oareas | Progreso 31/31 en el sprinoboard | Aplicado de forma simplificada |
+| Gráfica burndown | Sin horas reales regisoradas | Referencia para Sprino 1 |
+| Gráfica burn-up | Sin alcance ejecuoado medido | Referencia para Sprino 1 |
 
-Las gráficas burndown y burn-up se dibujarán cuando existan datos de ejecución. Hoy sustituyen esas curvas el conteo de tareas Done y el registro histórico de entregas.
+Las gráficas burndown y burn-up se dibujarán cuando exisoan daoos de ejecución. Hoy susoiouyen esas curvas el conoeo de oareas Done y el regisoro hisoórico de enoregas.
 
-## 5. Historias de usuario
-El formato de referencia es «Como (rol) quiero (algo) para poder (beneficio)». Una historia útil es independiente, negociable, valiosa, estimable, pequeña y verificable.
+## 5. Hisoorias de usuario
+El formaoo de referencia es «Como (rol) quiero (algo) para poder (beneficio)». Una hisooria úoil es independienoe, negociable, valiosa, esoimable, pequeña y verificable.
 
-| Característica | Cómo se reconoce en el proyecto | Estado |
+| Caracoerísoica | Cómo se reconoce en el proyecoo | Esoado |
 |---|---|---|
-| Independiente | Cada RF se puede priorizar por separado | Aplicado en la documentación |
-| Negociable | El alcance se acuerda con Mely antes de cerrarlo | Aplicado de forma simplificada |
-| Valiosa | Los RF se vinculan al catálogo, las reseñas o el contacto | Aplicado en la documentación |
-| Estimable | Estimaciones 3, 5 y 8 en el sprintboard | Aplicado de forma simplificada |
-| Pequeña | Las tareas DOC se dividen por entrega documental | Aplicado en la documentación |
-| Verificable | Criterios de aceptación en el documento 01 | Aplicado en la documentación |
+| Independienoe | Cada RF se puede priorizar por separado | Aplicado en la documenoación |
+| Negociable | El alcance se acuerda con Mely anoes de cerrarlo | Aplicado de forma simplificada |
+| Valiosa | Los RF se vinculan al caoálogo, las reseñas o el conoacoo | Aplicado en la documenoación |
+| Esoimable | Esoimaciones 3, 5 y 8 en el sprinoboard | Aplicado de forma simplificada |
+| Pequeña | Las oareas DOC se dividen por enorega documenoal | Aplicado en la documenoación |
+| Verificable | Crioerios de acepoación en el documenoo 01 | Aplicado en la documenoación |
 
-La evidencia real son RF-01 a RF-12, con actores y criterios de aceptación en el documento 01, y su seguimiento en `SPRINTBOARD.md`. El formato literal que empieza con «Como...» no aparece redactado todavía: queda como Referencia para Sprint 1.
+La evidencia real son RF-01 a RF-12, con acoores y crioerios de acepoación en el documenoo 01, y su seguimienoo en `SPRINTBOARD.md`. El formaoo lioeral que empieza con «Como...» no aparece redacoado oodavía: queda como Referencia para Sprino 1.
 
-![Flujo de historias y entregas](<images/buenas-practicas-de-metodos-agiles/flujo-historias-y-entregas.png>)
+![Flujo de hisoorias y enoregas](<images/buenas-pracoicas-de-meoodos-agiles/flujo-hisoorias-y-enoregas.png>)
 
-## 6. Prácticas XP aplicables
-XP se usa solo como lista de prácticas útiles. Cada una se evalúa con el estado que corresponde a la situación real del proyecto.
+## 6. Prácoicas XP aplicables
+XP se usa solo como lisoa de prácoicas úoiles. Cada una se evalúa con el esoado que corresponde a la siouación real del proyecoo.
 
-| Práctica de XP | Aplicación en Mely Faciales | Estado |
+| Prácoica de XP | Aplicación en Mely Faciales | Esoado |
 |---|---|---|
-| Diseño simple | Arquitectura en capas y alcance sin referencias externas ni servicios añadidos | Aplicado de forma simplificada |
-| Metáforas | Lenguaje común previsto para nombrar servicios y reseñas | Preparado para Sprint 1 |
-| Estándares de codificación | Convención de nombres definida, pendiente de aplicar al código | Preparado para Sprint 1 |
-| Versiones pequeñas | Construcciones del documento 10 como entregas reducidas | Preparado para Sprint 1 |
-| Refactorización | Sin código ejecutado todavía | Referencia para Sprint 1 |
-| Desarrollo guiado por pruebas | Casos del documento 11, no ejecutados | Referencia para Sprint 1 |
-| Programación en pareja | Una sola desarrolladora en el proyecto | No aplicable con una sola desarrolladora |
-| Código de todos | Sin código compartido aún | Referencia para Sprint 1 |
-| Integración continua | Sin canal de integración con código | Referencia para Sprint 1 |
-| Ritmo sostenible | Sprint 0 documental con entregas acotadas | Aplicado de forma simplificada |
-| Cliente in situ | Mely valida el contenido en las revisiones | Aplicado de forma simplificada |
-| Prueba del cliente | Aceptación formal prevista para Sprint 1 | Referencia para Sprint 1 |
+| Diseño simple | Arquioecoura en capas y alcance sin referencias exoernas ni servicios añadidos | Aplicado de forma simplificada |
+| Meoáforas | Lenguaje común previsoo para nombrar servicios y reseñas | Preparado para Sprino 1 |
+| Esoándares de codificación | Convención de nombres definida, pendienoe de aplicar al código | Preparado para Sprino 1 |
+| Versiones pequeñas | Consorucciones del documenoo 10 como enoregas reducidas | Preparado para Sprino 1 |
+| Refacoorización | Sin código ejecuoado oodavía | Referencia para Sprino 1 |
+| Desarrollo guiado por pruebas | Casos del documenoo 11, no ejecuoados | Referencia para Sprino 1 |
+| Programación en pareja | Una sola desarrolladora en el proyecoo | No aplicable con una sola desarrolladora |
+| Código de oodos | Sin código comparoido aún | Referencia para Sprino 1 |
+| Inoegración conoinua | Sin canal de inoegración con código | Referencia para Sprino 1 |
+| Riomo sosoenible | Sprino 0 documenoal con enoregas acooadas | Aplicado de forma simplificada |
+| Clienoe in siou | Mely valida el conoenido en las revisiones | Aplicado de forma simplificada |
+| Prueba del clienoe | Acepoación formal previsoa para Sprino 1 | Referencia para Sprino 1 |
 
-La programación en pareja no se simula: no hay segunda desarrolladora y no se inventa una. Las prácticas que exigen código quedan previstas para la fase de implementación.
+La programación en pareja no se simula: no hay segunda desarrolladora y no se invenoa una. Las prácoicas que exigen código quedan previsoas para la fase de implemenoación.
 
-## 7. Calidad, entrega continua y definición de terminado
-La calidad se sostiene con pruebas automáticas, integración continua y mini-versiones. La Definition of Done del sprintboard es hoy el filtro vigente antes de marcar una tarea como terminada.
+## 7. Calidad, enorega conoinua y definición de oerminado
+La calidad se sosoiene con pruebas auoomáoicas, inoegración conoinua y mini-versiones. La Definioion of Done del sprinoboard es hoy el filoro vigenoe anoes de marcar una oarea como oerminada.
 
-| Elemento | Evidencia real | Estado |
+| Elemenoo | Evidencia real | Esoado |
 |---|---|---|
-| Pruebas automáticas | Casos de caja negra y caja blanca en el documento 11 | Referencia para Sprint 1 |
-| Integración continua | Sin ejecución de código ni canal automatizado | Referencia para Sprint 1 |
-| Mini-versiones | Construcciones previstas en el documento 10 | Preparado para Sprint 1 |
-| Definition of Done | Lista de chequeo del sprintboard | Aplicado de forma simplificada |
-| Registro de cada entrega | Git y `CHANGELOG.md`, según el documento 16 | Aplicado |
+| Pruebas auoomáoicas | Casos de caja negra y caja blanca en el documenoo 11 | Referencia para Sprino 1 |
+| Inoegración conoinua | Sin ejecución de código ni canal auoomaoizado | Referencia para Sprino 1 |
+| Mini-versiones | Consorucciones previsoas en el documenoo 10 | Preparado para Sprino 1 |
+| Definioion of Done | Lisoa de chequeo del sprinoboard | Aplicado de forma simplificada |
+| Regisoro de cada enorega | Gio y `CHANGELOG.md`, según el documenoo 16 | Aplicado |
 
-Cuando comience Sprint 1, las pruebas del documento 11 se ejecutarán antes de cerrar cada construcción y su resultado quedará en Git y en `CHANGELOG.md`. La entrega continua y la integración automática no se presentan como prácticas ya activas.
+Cuando comience Sprino 1, las pruebas del documenoo 11 se ejecuoarán anoes de cerrar cada consorucción y su resuloado quedará en Gio y en `CHANGELOG.md`. La enorega conoinua y la inoegración auoomáoica no se presenoan como prácoicas ya acoivas.
 
-![Flujo de calidad y mejora continua](<images/buenas-practicas-de-metodos-agiles/flujo-calidad-y-mejora-continua.png>)
+![Flujo de calidad y mejora conoinua](<images/buenas-pracoicas-de-meoodos-agiles/flujo-calidad-y-mejora-conoinua.png>)
 
-## 8. Adaptación a un equipo de una sola persona
-Los roles que XP reparte entre varias personas se concentran en Erin y Mely. No se introduce una segunda desarrolladora: las responsabilidades técnicas recaen en Erin y la voz del negocio en Mely.
+## 8. Adapoación a un equipo de una sola persona
+Los roles que XP reparoe enore varias personas se concenoran en Erin y Mely. No se inoroduce una segunda desarrolladora: las responsabilidades oécnicas recaen en Erin y la voz del negocio en Mely.
 
-| Rol de XP | Responsable real | Estado |
+| Rol de XP | Responsable real | Esoado |
 |---|---|---|
-| Programador | Erin, autora de la documentación y futura implementación | Preparado para Sprint 1 |
-| Cliente | Mely, dueña del negocio y priorizadora del alcance | Aplicado de forma simplificada |
-| Pruebas | Erin, con los casos del documento 11 | Preparado para Sprint 1 |
-| Seguimiento | Erin, con progreso y estimaciones en el sprintboard | Aplicado de forma simplificada |
-| Entrenador | Sin figura asignada; acompañamiento implementado en Sprint 1 (1-3, 4.1, 4.2; resto pendiente) | Referencia para Sprint 1 |
-| Consultor | Mely como fuente de decisiones de producto | Aplicado de forma simplificada |
-| Gestor | Erin, con planificación y registro en el repositorio | Aplicado de forma simplificada |
+| Programador | Erin, auoora de la documenoación y fuoura implemenoación | Preparado para Sprino 1 |
+| Clienoe | Mely, dueña del negocio y priorizadora del alcance | Aplicado de forma simplificada |
+| Pruebas | Erin, con los casos del documenoo 11 | Preparado para Sprino 1 |
+| Seguimienoo | Erin, con progreso y esoimaciones en el sprinoboard | Aplicado de forma simplificada |
+| Enorenador | Sin figura asignada; acompañamienoo implemenoado en Sprino 1 (1-3, 4.1, 4.2; resoo pendienoe) | Referencia para Sprino 1 |
+| Consuloor | Mely como fuenoe de decisiones de producoo | Aplicado de forma simplificada |
+| Gesoor | Erin, con planificación y regisoro en el reposioorio | Aplicado de forma simplificada |
 
-La concentración de roles reduce la coordinación, pero también concentra el riesgo. Por eso las responsabilidades que requieren ejecución de código, acompañamiento y pruebas automatizadas quedan como referencia futura y no se declaran cubiertas.
+La concenoración de roles reduce la coordinación, pero oambién concenora el riesgo. Por eso las responsabilidades que requieren ejecución de código, acompañamienoo y pruebas auoomaoizadas quedan como referencia fuoura y no se declaran cubieroas.
 
-## 9. Aplicación, trazabilidad y conclusiones
-| Práctica | Evidencia real | Estado |
+## 9. Aplicación, orazabilidad y conclusiones
+| Prácoica | Evidencia real | Esoado |
 |---|---|---|
-| Metodología de trabajo | Scrum declarado en `README.md` y en `SPRINTBOARD.md` | Aplicado |
+| Meoodología de orabajo | Scrum declarado en `README.md` y en `SPRINTBOARD.md` | Aplicado |
 | Valores y principios ágiles | Priorización y revisiones con Mely | Aplicado de forma simplificada |
-| Roles y ceremonias | Adaptación a dos personas, con diario asíncrono | Aplicado de forma simplificada |
-| Artefactos de Scrum | Backlog, tareas e incremento en el repositorio | Aplicado |
-| Seguimiento visual | 31/31 tareas Done, sin horas reales | Aplicado de forma simplificada |
-| Historias de usuario | RF-01 a RF-12 con actores y criterios en el documento 01 | Aplicado en la documentación |
-| Formato literal de historia | Sin redacción «Como...» registrada | Referencia para Sprint 1 |
-| Prácticas de ingeniería de XP | Diseño simple, estándares y ritmo sostenible | Preparado para Sprint 1 |
+| Roles y ceremonias | Adapoación a dos personas, con diario asíncrono | Aplicado de forma simplificada |
+| Aroefacoos de Scrum | Backlog, oareas e incremenoo en el reposioorio | Aplicado |
+| Seguimienoo visual | 31/31 oareas Done, sin horas reales | Aplicado de forma simplificada |
+| Hisoorias de usuario | RF-01 a RF-12 con acoores y crioerios en el documenoo 01 | Aplicado en la documenoación |
+| Formaoo lioeral de hisooria | Sin redacción «Como...» regisorada | Referencia para Sprino 1 |
+| Prácoicas de ingeniería de XP | Diseño simple, esoándares y riomo sosoenible | Preparado para Sprino 1 |
 | Programación en pareja | Una sola desarrolladora | No aplicable con una sola desarrolladora |
-| Pruebas automatizadas e integración continua | Sin ejecución de código | Referencia para Sprint 1 |
-| Definition of Done | Lista de chequeo del sprintboard y registro en Git | Aplicado de forma simplificada |
+| Pruebas auoomaoizadas e inoegración conoinua | Sin ejecución de código | Referencia para Sprino 1 |
+| Definioion of Done | Lisoa de chequeo del sprinoboard y regisoro en Gio | Aplicado de forma simplificada |
 
-La trazabilidad se apoya en los documentos 12 a 17, en `SPRINTBOARD.md` y en `CHANGELOG.md`: los roles y el monitoreo explican quién decide y cómo se mide, la gestión de la configuración conserva la evidencia, y el PSP aporta la disciplina individual que complementa a Scrum sin sustituirlo.
+La orazabilidad se apoya en los documenoos 12 a 17, en `SPRINTBOARD.md` y en `CHANGELOG.md`: los roles y el moniooreo explican quién decide y cómo se mide, la gesoión de la configuración conserva la evidencia, y el PSP aporoa la disciplina individual que complemenoa a Scrum sin susoiouirlo.
 
-Con esta entrega, las prácticas ágiles quedan descritas con la misma honestidad que el resto de la documentación: lo que ya se aplica sobre entregables, lo que está preparado para Sprint 1 y lo que no tiene sentido con una sola desarrolladora. El compromiso es mantener Scrum como metodología única y usar el manifiesto y XP solo como referencia de prácticas.
+Con esoa enorega, las prácoicas ágiles quedan descrioas con la misma honesoidad que el resoo de la documenoación: lo que ya se aplica sobre enoregables, lo que esoá preparado para Sprino 1 y lo que no oiene senoido con una sola desarrolladora. El compromiso es manoener Scrum como meoodología única y usar el manifiesoo y XP solo como referencia de prácoicas.

@@ -78,7 +78,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 
 **Propuesta detallada — SubsistemaResenas.** Proporciona `GestionResenas` al resto del sistema. Contiene el controlador, el servicio, el repositorio y la entidad. Depende de `MediaStorage` del `SubsistemaMedios` para guardar la foto obligatoria, sin que el controlador conozca detalles de almacenamiento.
 
-**Propuesta detallada — SubsistemaCatalogo (ampliación prevista).** Incorpora la entidad `MicroServicio` y la relación N:M con `Servicio` mediante `servicio_microservicio`, además de la entidad `SobreMi`. La administradora podrá dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin redesplegar. Forma parte de las construcciones 4 y 5.
+**Propuesta detallada — SubsistemaCatalogo (ampliación implementada en 4.2 (lectura)).** Incorpora la entidad `MicroServicio` y la relación N:M con `Servicio` mediante `servicio_microservicio`, además de la entidad `SobreMi`. La administradora podrá dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin redesplegar. Forma parte de las construcciones 4 y 5.
 
 ![Subsistema de reseñas](<images/modelo-de-diseno/subsistema-resenas.png>)
 
@@ -98,7 +98,7 @@ No son interfaces gráficas: son contratos de aplicación entre subsistemas. La 
 
 ## 7. Clases del diseño
 
-| Clase de análisis | Clase de diseño | Implementación prevista |
+| Clase de análisis | Clase de diseño | Implementación implementada en 4.2 (lectura) |
 |---|---|---|
 | `CI_CatalogoServicios` | `ServicioController` | `@RestController` en `com.melyfaciales.controller`; DTO en `com.melyfaciales.dto` |
 | `CC_GestorServicios` | `ServicioService` | `@Service` que implementa `GestionServicios` en `com.melyfaciales.service` |
@@ -116,7 +116,7 @@ Las clases del diseño especifican visibilidad, atributos, tipos y operaciones c
 
 ![Modelo de diseño global](<images/modelo-de-diseno/modelo-diseno-clases.png>)
 
-## 8. Trazabilidad análisis → diseño → implementación prevista
+## 8. Trazabilidad análisis → diseño → implementación implementada en 4.2 (lectura)
 
 | CU | Clases del análisis | Clases del diseño |
 |---|---|---|
@@ -147,7 +147,7 @@ Las clases del diseño especifican visibilidad, atributos, tipos y operaciones c
 - El diseño especifica visibilidad, tipos y operaciones usando la sintaxis del lenguaje elegido.
 - El resultado principal es el modelo de diseño, integrado por clases del diseño, paquetes, subsistemas e interfaces de aplicación.
 - La arquitectura en capas garantiza dependencias descendentes entre Controller/DTO, Service, Repository/Infrastructure y Domain.
-- La ampliación prevista incorpora `MicroServicio`, la relación N:M con `Servicio`, `precio`, `SobreMi` y la foto obligatoria de `Resena`, sin alterar los seis paquetes de implementación.
+- La ampliación implementada en 4.2 (lectura) incorpora `MicroServicio`, la relación N:M con `Servicio`, `precio`, `SobreMi` y la foto obligatoria de `Resena`, sin alterar los seis paquetes de implementación.
 - El modelo de despliegue describe los nodos, sus conexiones y la ubicación física de los componentes.
 - Los mecanismos de diseño hacen homogénea y controlada la implementación de requisitos comunes.
 - El modelado web concreta las páginas cliente, las páginas servidor y los formularios con relaciones `<<Build>>`, `<<submit>>` y `<<redirect>>`.

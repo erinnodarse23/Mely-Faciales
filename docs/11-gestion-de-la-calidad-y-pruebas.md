@@ -1,11 +1,11 @@
 # Gestión de la calidad y pruebas
 
-> **Resumen ejecutivo.** Se consolida en un solo documento la gestión de la calidad y la fase de prueba de Mely Faciales. Scrum es la metodología única; PMBOK y CMMI se usan solo como marcos de referencia y UML como notación única. Se cubren los atributos de calidad mapeados a RNF-01 a RNF-10, el costo de la calidad, PPQA, la verificación y la validación, el ciclo de pruebas, los niveles y tipos, el diseño de casos desde CU-03 y la prueba del camino básico de `ResenaService.publicar`. Los quince casos CP diseñados siguen pendientes de ejecución; las construcciones 1 a 3 ya ejecutaron 53 pruebas JUnit 5 y la 4.1 agregó 13 pruebas del login web (total 66). La foto obligatoria y la gestión de servicios, tratamientos, precios y «Sobre mí» se reflejan en los CP existentes y en el alcance previsto para las construcciones 4 y 5, sin añadir ni quitar casos.
+> **Resumen ejecutivo.** El sistema usa una estrategia de pruebas por niveles y casos de prueba derivados de los casos de uso. Las construcciones 1-3, 4.1 y 4.2 tienen 95 pruebas automatizadas en verde; las construcciones 4.3+/5/6 quedan planificadas.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.4 |
-| Estado | Aprobado para Sprint 0; construcciones 1 a 3 verificadas; alcance nuevo previsto para las construcciones 4 y 5 |
+| Estado | 1-3, 4.1 y 4.2 verificadas; 4.3+/5/6 previstas |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -96,7 +96,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 | Alfa | Usuarios representativos en el sitio del desarrollador | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 | Beta | Clientes seleccionados en entornos no controlados | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 
-Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2 ya tienen 93 pruebas ejecutadas; los CP funcionales y los tipos no funcionales restantes siguen previstos.
+Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2 ya tienen 95 pruebas ejecutadas; los CP funcionales y los tipos no funcionales restantes siguen previstos.
 
 ## 6. Caja negra y diseño de casos desde el caso de uso
 ![Flujo de diseño de casos desde caso de uso](<images/gestion-de-la-calidad-y-pruebas/flujo-diseno-de-casos-desde-caso-de-uso.png>)
@@ -193,16 +193,16 @@ La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a
 | Backend · unidad (construcción 2) | JUnit 5 | Generador de enlaces de WhatsApp | Ejecutada: 8 pruebas en verde (enlace válido, normalización, número nulo o sin dígitos, número implausible, prefijo 00, acentos, número ausente y servicio inválido) |
 | Backend · unidad (construcción 3) | JUnit 5 + Mockito | Autenticación de administradoras | Ejecutada: 10 pruebas en verde (válidas, usuario con espacios, usuario recortado verificado, clave incorrecta, usuario inexistente, clave no configurada, usuario en blanco/nulo, clave en blanco/nula, clave Unicode y rol nulo) |
 | Backend · unidad | JUnit 5 + Mockito | `ResenaService.publicar` con `MediaStorage` y `ResenaRepository` aislados; caminos CP-B | Preparado para Sprint 1 |
-| Backend · web/integración (construcción 4.1) | JUnit 5 + Spring Boot Test + MockMvc | Login web CU-07 (`/acceso`, `/panel`, CSRF, límite de intentos) | Ejecutada: 14 pruebas en verde (3 IntentosAcceso, 3 AutenticacionMely, 8 AccesoWeb; incluye logout/sesión/CSRF) |
-| Backend · API lectura (construcción 4.2) | JUnit 5 + Spring Boot Test + MockMvc + Mockito | Catálogo/detalle/muro (/api/servicios, /api/servicios/{id}, /api/resenas), dominio/repositorio de lectura | Ejecutada: 19 pruebas en verde (2 dominio, 5 repositorio, 7 servicio, 5 controlador) + ajustes P0/P1 cubiertos por total 93 |
+| Backend · web/integración (construcción 4.1) | JUnit 5 + Spring Boot Test + MockMvc | Login web CU-07 (`/acceso`, `/panel`, CSRF, límite de intentos) | Ejecutada: 19 pruebas en verde (4 IntentosAcceso, 3 AutenticacionMely, 12 AccesoWeb; incluye logout/sesión/CSRF/guardas API |
+| Backend · API lectura (construcción 4.2) | JUnit 5 + Spring Boot Test + MockMvc + Mockito | Catálogo/detalle/muro (/api/servicios, /api/servicios/{id}, /api/resenas), dominio/repositorio de lectura | Ejecutada: 19 pruebas en verde (2 dominio, 5 repositorio, 7 servicio, 5 controlador) + ajustes P0/P1 cubiertos por total 95 |
 | Backend · integración | JUnit 5 sobre la API REST | `POST /api/resenas` con los 10 casos CP-03 | Preparado para Sprint 1 |
 | Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp `+5355795510` | Referencia para Sprint 1 |
 | Frontend · React | Vitest | Lógica y componentes del catálogo, galería, muro de reseñas y enlaces de WhatsApp | Preparado para Sprint 1 |
 
-Las construcciones 1 a 3, 4.1 y 4.2 ya tienen código y 93 pruebas ejecutadas; los 15 CP se ejecutan en la construcción 5 y las pruebas de API/frontend restantes siguen previstas para 4.2+ a 6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
+Las construcciones 1 a 3, 4.1 y 4.2 ya tienen código y 95 pruebas ejecutadas; los 15 CP se ejecutan en la construcción 5 y las pruebas de API/frontend restantes siguen previstas para 4.2+ a 6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
 
 ## 9. Criterios de cierre y trazabilidad
-Los quince casos están diseñados pero **NO ejecutados**. Las 93 pruebas de las construcciones 1 a 3, 4.1 y 4.2 no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
+Los quince casos están diseñados pero **NO ejecutados**. Las 95 pruebas de las construcciones 1 a 3, 4.1 y 4.2 no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
 
 | Evidencia de origen | Cubierta por | Estado |
 |---|---|---|

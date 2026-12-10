@@ -1,6 +1,6 @@
 # Planificación, integración, monitoreo y control
 
-> **Resumen ejecutivo.** Se adaptan los marcos de referencia CMMI, PMBOK e ISO 31000 a la planificación, la integración, el monitoreo y el control de Mely Faciales, con Scrum como metodología única y UML como notación única. Cuatro flujos de actividad muestran cómo se estima el trabajo, se controlan los cambios, se gestionan los riesgos y se corrigen las desviaciones. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se incorpora como implementado (lectura 4.2) / pendiente CRUD 4.3+/5 para las 4.3+/5 (lectura 4.2 ya implementada).
+> **Resumen ejecutivo.** Plan de monitoreo y control para Mely Faciales. Sprint 1 en curso con 1-3, 4.1 y 4.2 implementadas; 4.3+, 5 y 6 pendientes.
 
 | Campo | Valor |
 |---|---|
@@ -120,7 +120,7 @@ Una desviación significativa aparece cuando el avance real se aparta de la lín
 | 0-100 | 0 % hasta la finalización y 100 % al cerrarla | Referencia para sprints futuros |
 | 20-70-100 | 20 % al inicio, 70 % en un hito intermedio y 100 % al cierre | Referencia para sprints futuros |
 
-El valor ganado (EVM) usaría estas reglas para comparar valor planificado, valor ganado y costo real; se mantiene como referencia para Sprint 1 porque todavía no hay ejecución de código. Las acciones correctivas previstas son actualizar el plan, traslapar actividades (*fast tracking*) y añadir recursos (*crashing*), esta última de aplicabilidad limitada con un solo desarrollador.
+El valor ganado (EVM) usaría estas reglas para comparar valor planificado, valor ganado y costo real; se mantiene como referencia para Sprint 1 porque Sprint 1 en curso con 1-3, 4.1 y 4.2 implementadas. Las acciones correctivas previstas son actualizar el plan, traslapar actividades (*fast tracking*) y añadir recursos (*crashing*), esta última de aplicabilidad limitada con un solo desarrollador.
 
 ![Flujo de monitoreo y acciones](<images/planificacion-y-control/flujo-monitoreo-y-acciones.png>)
 

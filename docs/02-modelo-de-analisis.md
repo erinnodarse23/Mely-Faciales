@@ -64,11 +64,11 @@ Paquetes: `Paquete_Interfaz` (Boundary), `Paquete_Negocio` (Control), `Paquete_D
 | Entidad | CE_Servicio | Dominio | id, nombre, descripción, videoUrl, imagenUrl, precio, activo |
 | Entidad | CE_MicroServicio | Dominio | id, nombre, descripción breve, videoUrl, orden, activo |
 | Entidad | CE_SobreMi | Dominio | dirección, frase, fotoUrl |
-| Entidad | CE_Reseña | Dominio | id, nombreClienta, servicio, valoración, comentario, fotoUrl (obligatoria), estado, fecha (prevista para la construcción 4) |
+| Entidad | CE_Reseña | Dominio | id, nombreClienta, servicio, valoración, comentario, fotoUrl (obligatoria), estado, fecha (implementada en 4.2 (lectura); gestión/foto/UI en 4.3+/5) |
 | Entidad | CE_Publicacion | Dominio | Galería: tipo FOTO/VIDEO, url, descripción |
 | Entidad | CE_Administradora | Dominio | usuario, nombre, rol |
 
-`CE_Servicio` y `CE_MicroServicio` se relacionan en N:M mediante la tabla de unión `servicio_microservicio`: un tratamiento puede pertenecer a varios servicios grandes. `CE_SobreMi` alimenta el primer bloque de la página. Estas clases y relaciones están lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5; no existen aún en el código de la construcción 1.
+`CE_Servicio` y `CE_MicroServicio` se relacionan en N:M mediante la tabla de unión `servicio_microservicio`: un tratamiento puede pertenecer a varios servicios grandes. `CE_SobreMi` alimenta el primer bloque de la página. Estas clases y relaciones están implementadas en 4.2 (lectura); gestión/foto/UI en 4.3+/5; no existen aún en el código de la construcción 1.
 
 **Diagrama global:** ![Modelo global de clases del análisis](<images/diagramas de clases del analisis/clases/modelo-analisis-clases.png>)
 

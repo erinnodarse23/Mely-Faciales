@@ -17,7 +17,7 @@
 ## 1. Realizaciones de caso de uso — Diseño
 
 ### CU-01 Consultar catálogo de servicios (implementado en 4.2)
-`ServicioController` expone `GET /api/servicios`; `ServicioService` delega en `ServicioRepository` y convierte entidades en DTO. La portada muestra «Sobre mí» como primer bloque y el carrusel de tratamientos activos ordenados por `orden`; el servicio grande es desplegable y muestra sus tratamientos asociados. Alcance previsto para la construcción 4.
+`ServicioController` expone `GET /api/servicios`; `ServicioService` delega en `ServicioRepository` y convierte entidades en DTO. La portada muestra «Sobre mí» como primer bloque y el carrusel de tratamientos activos ordenados por `orden`; el servicio grande es desplegable y muestra sus tratamientos asociados. Implementado en 4.2 (lectura).
 
 **Subsistema:** `SubsistemaCatalogo` · **Interfaz:** `GestionServicios`
 - Clases: ![Clases CU-01](<images/realizaciones-de-caso-de-uso/CU-01-clases-diseno.png>)
@@ -25,12 +25,12 @@
 - Mensajes: 1. GET /api/servicios · 2. listarSobreMi() · 3. findFirstByOrderByIdAsc() · 4. listarActivos() · 5. findByActivoTrue() · 6. listarTratamientosActivos() · 7. findByActivoTrueOrderByOrdenAsc() · alt hay servicios y tratamientos activos: contenido, listas, DTO, 200 OK · else sin servicios activos: Próximamente.
 
 ### CU-02 Consultar detalle del servicio (implementado en 4.2)
-Incluye `Publicacion` como fuente del micro-video o la imagen de portada; si no hay video, se devuelve `imagenUrl`. El DTO incorpora `precio` y los tratamientos asociados por la relación N:M `servicio_microservicio`; el servicio se muestra desplegable. Alcance previsto para la construcción 4.
+Incluye `Publicacion` como fuente del micro-video o la imagen de portada; si no hay video, se devuelve `imagenUrl`. El DTO incorpora `precio` y los tratamientos asociados por la relación N:M `servicio_microservicio`; el servicio se muestra desplegable. Implementado en 4.2 (lectura).
 
 **Subsistema:** `SubsistemaCatalogo` · **Interfaz:** `GestionServicios`
 - Clases: ![Clases CU-02](<images/realizaciones-de-caso-de-uso/CU-02-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-02](<images/realizaciones-de-caso-de-uso/CU-02-colaboracion-diseno.png>)
-- Mensajes: 1. GET /api/servicios/{id} · 2. obtenerDetalle(id) · 3. findById(id) · 4. findByServicio(id) · 5. findTratamientosByServicio(id) · alt hay video y tratamientos: DTO con precio, videoUrl y tratamientos, 200 OK · else sin video: DTO con imagenUrl · else sin tratamientos: DTO sin lista de tratamientos.
+- Mensajes: 1. GET /api/servicios/{id} · 2. obtenerDetalle(id) · 3. findById(id) · 4. findByServicioIdOrderByIdAsc(id) · 5. getMicroservicios() · alt hay video y tratamientos: DTO con precio, videoUrl y tratamientos, 200 OK · else sin video: DTO con imagenUrl · else sin tratamientos: DTO sin lista de tratamientos.
 
 ### CU-03 — Publicar reseña
 `ResenaService` usa `MediaStorage` antes de persistir; la reseña nace con `estado=PUBLICADA`. La foto es obligatoria porque no hay registro de usuarios; una foto ausente o inválida devuelve error. Alcance previsto para la construcción 5.

@@ -35,7 +35,7 @@ Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde
 | DOC-06 | Documentar arquitectura en capas y flujos alternos | Alta | 5 | 0 |
 | DOC-07 | Documentar despliegue y mecanismos de diseño | Alta | 5 | 0 |
 | DOC-08 | Documentar modelado web con estereotipos UML | Alta | 5 | 0 |
-| DOC-09 | Separar la documentación de diseño en cuatro documentos | Media | 3 | 0 |
+| DOC-03 | Separar la documentación de diseño en cuatro documentos | Media | 3 | 0 |
 | DOC-10 | Documentar patrones de diseño aplicados | Media | 3 | 0 |
 | DOC-11 | Documentar diseño de la base de datos | Alta | 5 | 0 |
 | DOC-12 | Reorganizar imágenes por documento | Media | 2 | 0 |
@@ -45,7 +45,7 @@ Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde
 | DOC-16 | Documentar pruebas de caja blanca | Media | 5 | 0 |
 | DOC-17 | Documentar organización y roles del proyecto | Media | 3 | 0 |
 | DOC-18 | Documentar fundamentos de gestión de proyectos | Alta | 5 | 0 |
-| DOC-19 | Documentar modelos de mejora de proceso | Media | 5 | 0 |
+| DOC-13 | Documentar modelos de mejora de proceso | Media | 5 | 0 |
 | DOC-20 | Documentar planificación, integración, monitoreo y control | Media | 5 | 0 |
 | DOC-21 | Documentar la gestión de la configuración | Media | 5 | 0 |
 | DOC-22 | Documentar buenas prácticas de desarrollo personal | Media | 5 | 0 |
@@ -116,7 +116,7 @@ Construcción 3 verificada: 7 pruebas unitarias de autenticación (33 en total) 
 
 Endurecimiento de las construcciones 1 a 3: 53 pruebas en total (35 de la construcción 1, 8 de la 2 y 10 de la 3) y único JAR `mely-faciales.jar`.
 
-Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP, logout POST `/salir` -> `/acceso?salir` y `/panel` protegido por rol ADMIN. 14 pruebas nuevas (3 + 3 + 8); base incluida en 93 pruebas totales y único JAR `mely-faciales.jar`.
+Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP, logout POST `/salir` -> `/acceso?salir` y `/panel` protegido por rol ADMIN. 21 pruebas (14 AccesoWeb + 3 AutenticacionMely + 4 IntentosAcceso); base incluida en el total de 95 pruebas y único JAR `mely-faciales.jar`.
 
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.
@@ -125,8 +125,6 @@ Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security
 - **Daily:** asíncrono, registro breve de avances en este archivo.
 - **Sprint Review:** al cierre del sprint, revisar DoD y actualizar el CHANGELOG.
 - **Retrospectiva:** ajustar estimaciones y DoR para el sprint siguiente.
-
-Construcción 4.2 verificada (CU-01/CU-02/CU-04, API lectura): endpoints GET /api/servicios, /api/servicios/{id}, /api/resenas; dominio/esquema MicroServicio, SobreMi, Servicio.precio (opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL); DTOs/servicios/repositorios de lectura. 19 pruebas nuevas (2 dominio, 5 repositorio, 7 servicio, 5 controlador); 93 pruebas en total y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1 y 4.2 Done; 4.3+ pendientes.
 
 ---
 

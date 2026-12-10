@@ -1,11 +1,11 @@
 # Diseño de la base de datos
 
-> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen las restricciones de integridad. El alcance nuevo añade `precio`, `MicroServicio`, la relación N:M `servicio_microservicio`, `SobreMi` y la foto obligatoria de `Resena`; todo se marca como previsto para las construcciones 4 y 5.
+> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. La lectura está implementada en 4.2; la gestión queda para 4.3+/5.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; alcance nuevo previsto para las construcciones 4 y 5 |
+| Estado | 1-3, 4.1 y 4.2 implementadas; lectura implementada en 4.2; gestión 4.3+/5 |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -93,5 +93,5 @@ El esquema se versiona en Git junto al código que lo consume en Sprint 1: cada 
 El modelo relacional da soporte a RF-01 a RF-12: RF-03 con foto obligatoria, RF-08 con gestión de servicios, tratamientos, precios y «Sobre mí», RF-10 con `sobre_mi`, RF-11 con `microservicios` y RF-12 con la relación N:M `servicio_microservicio`. También respalda los mecanismos de persistencia y autorización documentados en `docs/05-descripcion-de-la-arquitectura.md`. Las tablas y columnas nuevas están previstas para las construcciones 4 y 5.
 
 
-Nota: la fila única de sobre_mi se resolverá en 4.3/5; mientras, indFirstByOrderByIdAsc es determinista por id. Índices futuros (no creados aún): 
+Nota: la fila única de `sobre_mi` se resolverá en 4.3/5; mientras, `findFirstByOrderByIdAsc()` es determinista por id. Índices futuros (no creados aún):
 esenas(estado, fecha DESC, id DESC), publicaciones(servicio_id).

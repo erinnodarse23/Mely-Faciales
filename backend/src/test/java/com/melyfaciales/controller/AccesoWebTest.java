@@ -141,6 +141,18 @@ class AccesoWebTest {
     }
 
     @Test
+    void apiDetallePublico() throws Exception {
+        mockMvc.perform(get("/api/servicios/00000000-0000-0000-0000-000000000099"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void apiEscrituraProtegida() throws Exception {
+        mockMvc.perform(post("/api/resenas"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void logoutInvalidaSesion() throws Exception {
         MvcResult login = mockMvc.perform(post("/acceso")
                         .with(csrf())

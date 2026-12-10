@@ -96,7 +96,7 @@ Prioridad: MoSCoW (Must / Should / Could).
 | RF-11 | CU-01 / CU-08 | 1 | 4 y 5 |
 | RF-12 | CU-02 / CU-08 | 1 | 4 y 5 |
 
-La ampliación de RF-03 y RF-08 y los requisitos RF-10, RF-11 y RF-12 están previstos para las construcciones 4 y 5; no se declaran implementados en la construcción 1.
+RF-10, RF-11 y RF-12: lectura implementada en 4.2; gestión 4.3+/5.
 
 ## 8. Requisitos excluidos explícitamente
 - Sistema de agenda o reserva de citas (fuera de alcance en esta fase).

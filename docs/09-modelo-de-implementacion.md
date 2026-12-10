@@ -1,11 +1,11 @@
 # Modelo de implementación
 
-> **Resumen ejecutivo.** Se estructura el modelo de implementación de Mely Faciales a partir del modelo de diseño: seis paquetes de implementación alineados con los paquetes de diseño, sus dependencias de import y los componentes físicos con valor arquitectónico. El plan de construcciones se documenta en `docs/10-plan-de-integracion.md`. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como previsto para las construcciones 4 y 5.
+> **Resumen ejecutivo.** Se estructura el modelo de implementación de Mely Faciales a partir del modelo de diseño: seis paquetes de implementación alineados con los paquetes de diseño, sus dependencias de import y los componentes físicos con valor arquitectónico. El plan de construcciones se documenta en `docs/10-plan-de-integracion.md`. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como previsto para las 4.3+/5.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.5 |
-| Estado | Aprobado para Sprint 0; construcciones 1 a 3 implementadas; alcance nuevo previsto para las construcciones 4 y 5 |
+| Estado | Aprobado para Sprint 0; construcciones 1 a 3 implementadas; alcance nuevo previsto para las 4.3+/5 |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -37,7 +37,7 @@ Un paquete de implementación es el análogo físico de un paquete de diseño, n
 | Infraestructura | Infrastructure (`com.melyfaciales.infrastructure`) | Almacenamiento de medios y configuración |
 | Dominio | Domain (`com.melyfaciales.domain`) | Entidades, enumerados y reglas de negocio |
 
-En las construcciones 1 a 3 están implementados `domain`, `repository`, `infrastructure` y, en `service`, el generador de enlaces de WhatsApp y la autenticación de administradoras; `controller` y `dto` contienen únicamente `package-info.java`. La clase ejecutable `MelyFacialesApplication` permanece en `com.melyfaciales`, fuera de los seis paquetes. En las construcciones 4 y 5 se prevén `MicroServicio`, `SobreMi` y `precio` en Domain; `MicroServicioRepository` y `SobreMiRepository` en Repository; y la gestión de servicios, tratamientos, precios y «Sobre mí» en Service, Controller y DTO.
+En las construcciones 1 a 3 están implementados `domain`, `repository`, `infrastructure` y, en `service`, el generador de enlaces de WhatsApp y la autenticación de administradoras; `controller` y `dto` contienen únicamente `package-info.java`. La clase ejecutable `MelyFacialesApplication` permanece en `com.melyfaciales`, fuera de los seis paquetes. En las 4.3+/5 se prevén `MicroServicio`, `SobreMi` y `precio` en Domain; `MicroServicioRepository` y `SobreMiRepository` en Repository; y la gestión de servicios, tratamientos, precios y «Sobre mí» en Service, Controller y DTO.
 
 ![Estructura del modelo de implementación](<images/modelo-de-implementacion/estructura-modelo-implementacion.png>)
 
@@ -83,13 +83,13 @@ Esta vista complementa el modelo de despliegue documentado en `docs/05-descripci
 | Objetos derivados 1:1 excluidos del diagrama | Sí, `.class`, JAR y `frontend/dist/` no se dibujan. |
 | Componentes agrupados en directorios por capa | Sí, seis paquetes de implementación más el cliente; la clase ejecutable queda en la raíz `com.melyfaciales`. |
 | Ejecutable y tablas visibles | Sí, con estereotipos `«executable»` y `«table»`. |
-| Alcance nuevo | Previsto para las construcciones 4 y 5: `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y `Resena.fotoUrl` obligatoria; no implementado en las construcciones 1 a 3. |
+| Alcance nuevo | Previsto para las 4.3+/5: `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y `Resena.fotoUrl` obligatoria; no implementado en las construcciones 1 a 3. |
 | Estado de la construcción 1 | 35 pruebas JUnit 5 en verde: 4 de dominio, 12 de repositorios y 19 de almacenamiento; único artefacto `mely-faciales.jar`. |
 | Estado de la construcción 2 | 8 pruebas JUnit 5 del generador de WhatsApp en verde; 43 pruebas en total y único artefacto `mely-faciales.jar`. |
 | Estado de la construcción 3 | 10 pruebas unitarias JUnit 5 con Mockito de autenticación en verde; 53 pruebas en total y único artefacto `mely-faciales.jar`. |
-| Estado de la construcción 4.1 | Login web CU-07 con Spring Security en `/acceso` (POST autenticado por `AutenticacionMely`, límite de intentos, `/panel` protegido por rol ADMIN, CSRF activo). 13 pruebas nuevas (3 IntentosAcceso + 3 AutenticacionMely + 8 AccesoWeb); 66 pruebas en total y único artefacto `mely-faciales.jar`. |
+| Estado de la construcción 4.1 | Login web CU-07 con Spring Security en /acceso (POST autenticado por AutenticacionMely, límite de intentos, /panel protegido por rol ADMIN, CSRF activo, logout). 21 pruebas (14 AccesoWeb + 3 AutenticacionMely + 4 IntentosAcceso); total 95 con 4.2. |
 
 ## 7. Conclusión
 La estructura de implementación mantiene la arquitectura en capas del diseño, organiza el backend en seis paquetes con la convención estándar de Java en inglés y deja preparado el orden de integración descrito en `docs/10-plan-de-integracion.md`. Las construcciones 1 a 3, 4.1 y 4.2 están cerradas (85 pruebas); 4.3+ y 5-6 permanecen pendientes. La API pública de lectura y el modelo de datos de 4.2 ya están implementados; quedan pendientes la UI cliente, admin/CRUD y la validación backend de foto obligatoria en publicación de reseña (construcción 5).
 
-Nota: la fila única de sobre_mi se resolverá en 4.3/5; mientras, indFirstByOrderByIdAsc() es determinista por id.
+Nota: la fila única de `sobre_mi` se resolverá en 4.3/5; mientras, `findFirstByOrderByIdAsc()` es determinista por id.
