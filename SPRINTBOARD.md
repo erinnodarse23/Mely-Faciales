@@ -115,7 +115,7 @@ Construcción 3 verificada: 7 pruebas unitarias de autenticación (33 en total) 
 
 Endurecimiento de las construcciones 1 a 3: 53 pruebas en total (35 de la construcción 1, 8 de la 2 y 10 de la 3) y único JAR `mely-faciales.jar`.
 
-Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP y `/panel` protegido por rol ADMIN. 12 pruebas nuevas (3 + 3 + 6); 65 pruebas en total y único JAR `mely-faciales.jar`.
+Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP y `/panel` protegido por rol ADMIN. 13 pruebas nuevas (3 + 3 + 7); 66 pruebas en total y único JAR `mely-faciales.jar`.
 
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.

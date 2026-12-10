@@ -68,7 +68,7 @@ Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio.
 `AuthController` (web) muestra `/acceso` y delega el POST a Spring Security; `AutenticacionMely` (`AuthenticationProvider`) aplica límite de intentos por IP (`IntentosAcceso`) y llama a `GestionIdentidad`/`AuthService.autenticar(usuarioFijo, clave)`. Si es válido crea `UsernamePasswordAuthenticationToken` con `ROLE_ADMIN` y redirige a `/panel`; si no, redirige a `/acceso?error` con mensaje genérico.
 
 **Subsistema:** `SubsistemaIdentidad` · **Interfaz:** `GestionIdentidad`
-**Subsistema:** `SubsistemaIdentidad` · **Interfaz:** `GestionIdentidad`
+- Clases: ![Clases CU-07](<images/realizaciones-de-caso-de-uso/CU-07-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-07](<images/realizaciones-de-caso-de-uso/CU-07-colaboracion-diseno.png>)
 - Mensajes: 1. GET /acceso · 2. formulario (usuario fijo oculto + clave) · 3. POST /acceso · 4. AutenticacionMely.authenticate · 5. IntentosAcceso.comprobar/registrarFallo · 6. AuthService.autenticar(usuario fijo, clave) · alt credenciales válidas: token ROLE_ADMIN, 302 /panel · else inválidas o bloqueadas: 302 /acceso?error (mensaje genérico).
 

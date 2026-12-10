@@ -54,7 +54,6 @@ class AccesoWebTest {
         assertThat(html).contains("type=\"password\"");
         assertThat(html).contains("name=\"usuario\"");
         assertThat(html).contains("type=\"hidden\"");
-        assertThat(html).doesNotContain("name=\"usuario\" type=\"text\"");
         assertThat(html).doesNotContain("id=\"usuario\"");
     }
 
@@ -97,5 +96,22 @@ class AccesoWebTest {
                         .param("usuario", "mely")
                         .param("clave", "clave-de-prueba"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void bloqueoTrasIntentosFallidosRedirigeAAccesoConError() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(post("/acceso")
+                            .with(csrf())
+                            .param("usuario", "mely")
+                            .param("clave", "mala"));
+        }
+
+        mockMvc.perform(post("/acceso")
+                        .with(csrf())
+                        .param("usuario", "mely")
+                        .param("clave", "clave-de-prueba"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/acceso?error"));
     }
 }

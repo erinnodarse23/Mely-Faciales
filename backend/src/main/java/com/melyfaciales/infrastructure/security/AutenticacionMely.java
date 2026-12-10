@@ -8,7 +8,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -36,24 +35,18 @@ public class AutenticacionMely implements AuthenticationProvider {
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
         String clave = authentication.getCredentials() == null ? "" : authentication.getCredentials().toString();
-        String claveIntento = ipCliente();
+        String ip = ipCliente();
+        intentosAcceso.comprobar(ip);
         try {
-            intentosAcceso.comprobar(claveIntento);
             Sesion sesion = authService.autenticar(usuarioFijo, clave);
-            intentosAcceso.registrarExito(claveIntento);
+            intentosAcceso.registrarExito(ip);
             return UsernamePasswordAuthenticationToken.authenticated(
                     sesion.usuario(),
                     null,
                     List.of(new SimpleGrantedAuthority("ROLE_" + sesion.rol().name())));
         } catch (CredencialesInvalidasException e) {
-            try {
-                intentosAcceso.registrarFallo(claveIntento);
-            } catch (LockedException bloqueo) {
-                throw bloqueo;
-            }
+            intentosAcceso.registrarFallo(ip);
             throw new BadCredentialsException("Credenciales invalidas");
-        } catch (LockedException e) {
-            throw e;
         }
     }
 
@@ -66,10 +59,6 @@ public class AutenticacionMely implements AuthenticationProvider {
         RequestAttributes attrs = RequestContextHolder.getRequestAttributes();
         if (attrs instanceof ServletRequestAttributes servletAttrs) {
             HttpServletRequest request = servletAttrs.getRequest();
-            String forwarded = request.getHeader("X-Forwarded-For");
-            if (forwarded != null && !forwarded.isBlank()) {
-                return forwarded.split(",")[0].trim();
-            }
             return request.getRemoteAddr();
         }
         return "desconocida";

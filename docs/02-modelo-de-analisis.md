@@ -116,7 +116,7 @@ Actor: Administradora. Postcondición: reseña no visible. Alternos: credenciale
 Actor: Administradora. Postcondición: sesión con rol ADMIN. Alternos: inválida, sesión ya activa.
 - Diagrama de clases: ![Diagrama de clases CU-07](<images/diagramas de clases del analisis/clases/CU-07-clases.png>)
 - Diagrama de colaboración: ![Colaboración CU-07](<images/diagramas de clases del analisis/colaboracion/CU-07-colaboracion.png>)
-- Mensajes principales: 1: Entrar a /admin · 2: Mostrar formulario · 3: Credenciales · 4: autenticar() · 5: buscarPorUsuario() · 6: resultado · 7: sesión ADMIN / 7a: Credenciales inválidas / 7b: Mensaje de error / 7c: Sesión ya activa · 8: Panel.
+- Mensajes principales: 1: Entrar a /acceso · 2: Mostrar formulario · 3: Credenciales · 4: autenticar() · 5: buscarPorUsuario() · 6: resultado · 7: sesión ADMIN / 7a: Credenciales inválidas / 7b: Mensaje de error / 7c: Sesión ya activa · 8: Panel.
 
 ### CU-08 — Gestionar servicios, tratamientos, precios y contenido «Sobre mí» sin volver a desplegar
 Actor: Administradora. Postcondición: catálogo, tratamientos, precios y «Sobre mí» actualizados sin volver a desplegar. Alternos: solo texto, nuevo video, video inválido, tratamiento duplicado, baja lógica de servicio.

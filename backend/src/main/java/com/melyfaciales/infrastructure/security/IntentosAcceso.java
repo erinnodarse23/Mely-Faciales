@@ -32,7 +32,7 @@ public class IntentosAcceso {
             return;
         }
         Instant ahora = reloj.instant();
-        if (intento.bloqueadoHasta() != null && ahora.isBefore(intento.bloqueadoHasta())) {
+        if (estaBloqueado(intento, ahora)) {
             throw new LockedException("Acceso bloqueado temporalmente");
         }
         if (intento.bloqueadoHasta() != null) {
@@ -42,17 +42,13 @@ public class IntentosAcceso {
 
     public void registrarFallo(String clave) {
         Instant ahora = reloj.instant();
-        intentos.compute(clave, (k, actual) -> {
-            Intento base = actual;
-            if (base == null || (base.bloqueadoHasta() != null && !ahora.isBefore(base.bloqueadoHasta()))) {
-                base = new Intento(0, null);
-            }
+        Intento actual = intentos.compute(clave, (k, existente) -> {
+            Intento base = (existente == null || vencido(existente, ahora)) ? new Intento(0, null) : existente;
             int fallos = base.fallos() + 1;
             Instant bloqueadoHasta = fallos >= maximo ? ahora.plus(ventana) : null;
             return new Intento(fallos, bloqueadoHasta);
         });
-        Intento actual = intentos.get(clave);
-        if (actual != null && actual.bloqueadoHasta() != null) {
+        if (actual.bloqueadoHasta() != null) {
             throw new LockedException("Acceso bloqueado temporalmente");
         }
     }
@@ -63,6 +59,14 @@ public class IntentosAcceso {
 
     public void limpiar() {
         intentos.clear();
+    }
+
+    private static boolean estaBloqueado(Intento intento, Instant ahora) {
+        return intento.bloqueadoHasta() != null && ahora.isBefore(intento.bloqueadoHasta());
+    }
+
+    private static boolean vencido(Intento intento, Instant ahora) {
+        return intento.bloqueadoHasta() != null && !ahora.isBefore(intento.bloqueadoHasta());
     }
 
     private record Intento(int fallos, Instant bloqueadoHasta) {

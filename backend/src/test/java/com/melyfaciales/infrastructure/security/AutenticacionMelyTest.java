@@ -3,6 +3,7 @@ package com.melyfaciales.infrastructure.security;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -14,7 +15,6 @@ import com.melyfaciales.service.Sesion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -57,7 +57,7 @@ class AutenticacionMelyTest {
 
     @Test
     void traduceBloqueoALockedException() {
-        doThrow(new LockedException("bloqueado")).when(intentosAcceso).comprobar(org.mockito.ArgumentMatchers.anyString());
+        doThrow(new LockedException("bloqueado")).when(intentosAcceso).comprobar(anyString());
 
         assertThrows(LockedException.class,
                 () -> provider.authenticate(new UsernamePasswordAuthenticationToken("mely", "clave-de-prueba")));

@@ -32,10 +32,10 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Generador de enlaces de WhatsApp (CU-05) con número configurable por entorno, mensaje contextual por servicio y 4 pruebas unitarias JUnit 5; la construcción 2 queda cerrada con 26 pruebas en total.
 - Autenticación de administradoras (CU-07) con `AuthService`, `GestionIdentidad`, `Sesion` y `CredencialesInvalidasException`; validación de usuario en `administradoras`, regla de rol `ADMIN` y clave de administración por entorno (`MELY_ADMIN_CLAVE`) sin exponer la clave; 3 pruebas unitarias JUnit 5 con Mockito (29 pruebas en total).
 - 12 pruebas nuevas de endurecimiento (6 de almacenamiento, 2 de repositorios, 3 de WhatsApp y 1 de autenticación); 45 pruebas en total en el backend.
-- Construcción 4.1 (CU-07 web): login real en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`), Thymeleaf, `data.sql`, CSRF activo, límite de intentos por IP y panel `/panel` protegido por rol ADMIN; 12 pruebas nuevas (65 en total).
+- Construcción 4.1 (CU-07 web): login real en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`), Thymeleaf, `data.sql`, CSRF activo, límite de intentos por IP y panel `/panel` protegido por rol ADMIN; 13 pruebas nuevas (66 en total).
 
 ### Changed
-- Documentación de CU-07 web (4.1) alineada con la implementación real (/acceso, /panel, AutenticacionMely, límite de intentos, CSRF) y conteos actualizados a 65 pruebas.
+- Documentación de CU-07 web (4.1) alineada con la implementación real (/acceso, /panel, AutenticacionMely, límite de intentos, CSRF) y conteos actualizados a 66 pruebas.
 - Alineados los conteos de pruebas y las referencias a Sesion, orden de reseñas y fecha en los documentos 02, 03, 04, 09, 10 y 11, README y SPRINTBOARD.
 - Se eliminaron las referencias académicas de la documentación para presentarla como documentación profesional del proyecto.
 - Se unificó la metodología del proyecto en Scrum; el modelado UML se usa únicamente como notación de análisis.
