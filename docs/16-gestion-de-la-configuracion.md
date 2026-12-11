@@ -1,6 +1,6 @@
 # Gestión de la configuración
 
-> **Resumen ejecutivo.** Se describe cómo Mely Faciales identifica, conserva y controla sus elementos de configuración con CMMI CM como marco de referencia, Scrum como metodología única y UML como notación única. Git, GitHub y `CHANGELOG.md` sostienen las líneas base y el registro de cambios; el comité de control de cambios formal y las ramas distintas de `main` se documentan como prácticas previstas, no como prácticas ya ejecutadas.
+> **Resumen ejecutivo.** Se describe cómo Mely Faciales identifica, conserva y controla sus elementos de configuración con CMMI CM como marco de referencia, Scrum como metodología única y UML como notación única. Git, GitHub y `CHANGELOG.md` sostienen las líneas base y el registro de cambios; el comité de control de cambios formal y las ramas distintas de `main` se documentan como prácticas previstas (aunque ya existe código en Sprint 1), no como prácticas ya ejecutadas.
 
 | Campo | Valor |
 |---|---|
@@ -60,7 +60,7 @@ La configuración del software reúne los productos de trabajo de Sprint 0 y sus
 | Seguimiento del sprint | `SPRINTBOARD.md` | Aplicado: backlog, progreso 31/31 y conteo actual |
 | Historial de cambios | `CHANGELOG.md` | Aplicado: entradas de Added y Changed |
 | Código de la aplicación | Previsto en el documento 10 con Java 25 LTS, Spring Boot 4.1, React y TypeScript | Referencia para Sprint 1 |
-| Fotos y micro-videos del catálogo | Almacenamiento externo previsto, fuera del repositorio | Se controla la referencia documental, no el binario |
+| Fotos y micro-videos del catálogo | Almacenamiento externo (previsto para operación), fuera del repositorio | Se controla la referencia documental, no el binario |
 
 Las fotos y los micro-videos no se versionan en Git: el repositorio conserva solo la referencia a su ubicación futura y la decisión de mantenerlos fuera del modelo de datos relacional.
 
@@ -115,7 +115,7 @@ Los registros permiten recuperar cualquier versión desde Git y explicar su cont
 ![Flujo de auditoría de configuración](<images/gestion-de-la-configuracion/flujo-auditoria-configuracion.png>)
 
 ## 8. Política de ramas
-`main` es la única rama vigente y concentra toda la documentación aceptada. El esquema maestro/desarrollo de la referencia se adapta a un proyecto con una sola desarrolladora: no se abre una rama de integración paralela mientras no exista código, y `main` cumple ese papel. Las demás ramas se documentan como política prevista, sin afirmar que ya se utilizan.
+`main` es la única rama vigente y concentra la documentación y el código aceptados. El esquema maestro/desarrollo de la referencia se adapta a un proyecto con una sola desarrolladora: no se abre una rama de integración paralela por ahora, y `main` cumple ese papel. Las demás ramas se documentan como política prevista, sin afirmar que ya se utilizan.
 
 | Rama | Origen | Destino | Naming | Estado |
 |---|---|---|---|---|

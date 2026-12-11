@@ -1,6 +1,6 @@
 # Plan de integración
 
-> **Resumen ejecutivo.** Plan de construcciones para integrar incrementalmente los ocho casos de uso de Mely Faciales en Sprint 1, partiendo de los seis paquetes de implementación de `docs/09-modelo-de-implementacion.md`. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se incorpora con lectura implementada en 4.2; gestión en 4.3+/5.
+> **Resumen ejecutivo.** Plan de construcciones para integrar incrementalmente los ocho casos de uso de Mely Faciales en Sprint 1, partiendo de los seis paquetes de implementación de `docs/09-modelo-de-implementacion.md`. Las construcciones 1-3, 4.1 y 4.2 (lectura) están completadas; la gestión 4.3+/5 y la demo 6 quedan pendientes.
 
 | Campo | Valor |
 |---|---|
@@ -52,7 +52,7 @@ Los seis paquetes se integran de abajo hacia arriba. La clase ejecutable `MelyFa
 | 5 | CU-03, CU-06, CU-08 | `ResenaService.publicar`, foto obligatoria, gestión de servicios, tratamientos, precios y «Sobre mí», borrado lógico y edición (previsto) | Flujo publicar → listar → eliminar, alta y edición de servicios y tratamientos, y edición de «Sobre mí» sin redespliegue | CP-03-01 a CP-03-10 con JUnit 5 sobre la API REST y CP-B-01 a CP-B-05 con JUnit 5 + Mockito; gestión y borrado lógico sin CP numerado, verificados en el flujo de esta construcción |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Smoke test del flujo crítico catálogo → reseña → WhatsApp contra la API desplegada | Humo E2E del flujo crítico; Vitest en el cliente; los 15 CP se ejecutan con JUnit 5 en la construcción 5; evidencia en Git |
 
-Las construcciones 1 a 3, 4.1 y 4.2 están completadas (95 pruebas). Las construcciones 4.3+, 5 y 6 quedan pendientes.
+Las construcciones 1 a 3, 4.1 y 4.2 están completadas (95 pruebas, lectura 4.2 implementada). Las construcciones 4.3+, 5 y 6 quedan pendientes.
 
 ## 5. Criterios de aceptación de la integración
 - El resultado de cada construcción es ejecutable y se puede demostrar al final de la iteración.
@@ -61,7 +61,7 @@ Las construcciones 1 a 3, 4.1 y 4.2 están completadas (95 pruebas). Las constru
 - La foto de la reseña es obligatoria y una foto ausente o inválida devuelve error.
 - La gestión de servicios, tratamientos, precios y «Sobre mí» se realiza sin volver a desplegar; la baja de servicios es lógica (`activo = false`) para conservar sus reseñas.
 - No se incorpora agenda ni citas online: la cita se gestiona manualmente por WhatsApp.
-- Los medios se almacenan fuera de la base de datos, en el volumen previsto en el modelo de despliegue.
+- Los medios se almacenan fuera de la base de datos, en el volumen definido en el modelo de despliegue.
 
 ## 6. Trazabilidad
-El plan cubre RF-01 a RF-12 y los casos de uso CU-01 a CU-08, y se apoya en los seis paquetes de implementación, el modelo relacional y los patrones documentados en los documentos 07, 08 y 09. RF-10, RF-11 y RF-12, junto con la ampliación de RF-03 y RF-08, quedan previstos para las construcciones 4 y 5.
+El plan cubre RF-01 a RF-12 y los casos de uso CU-01 a CU-08, y se apoya en los seis paquetes de implementación, el modelo relacional y los patrones documentados en los documentos 07, 08 y 09. La lectura de RF-10, RF-11, RF-12 y de las ampliaciones de RF-03/RF-08 está implementada en 4.2; su gestión queda para 4.3+/5.

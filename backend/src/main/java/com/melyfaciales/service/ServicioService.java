@@ -4,11 +4,11 @@ import com.melyfaciales.domain.MicroServicio;
 import com.melyfaciales.domain.Publicacion;
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.domain.TipoPublicacion;
-import com.melyfaciales.dto.MicroServicioDto;
-import com.melyfaciales.dto.PublicacionDto;
-import com.melyfaciales.dto.ServicioDetalleDto;
-import com.melyfaciales.dto.ServicioResumenDto;
-import com.melyfaciales.dto.SobreMiDto;
+import com.melyfaciales.dto.response.MicroServicioResponse;
+import com.melyfaciales.dto.response.PublicacionResponse;
+import com.melyfaciales.dto.response.ServicioDetalleResponse;
+import com.melyfaciales.dto.response.ServicioResumenResponse;
+import com.melyfaciales.dto.response.SobreMiResponse;
 import com.melyfaciales.repository.MicroServicioRepository;
 import com.melyfaciales.repository.PublicacionRepository;
 import com.melyfaciales.repository.ServicioRepository;
@@ -41,31 +41,31 @@ public class ServicioService implements GestionServicios {
 
     @Override
     @Transactional(readOnly = true)
-    public SobreMiDto listarSobreMi() {
+    public SobreMiResponse listarSobreMi() {
         return sobreMi.findFirstByOrderByIdAsc()
-                .map(s -> new SobreMiDto(s.getDireccion(), s.getFrase(), s.getFotoUrl()))
+                .map(s -> new SobreMiResponse(s.getDireccion(), s.getFrase(), s.getFotoUrl()))
                 .orElse(null);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ServicioResumenDto> listarActivos() {
+    public List<ServicioResumenResponse> listarActivos() {
         return servicios.findByActivoTrue().stream()
-                .map(s -> new ServicioResumenDto(s.getId(), s.getNombre(), s.getDescripcion(), s.getImagenUrl(), s.getPrecio()))
+                .map(s -> new ServicioResumenResponse(s.getId(), s.getNombre(), s.getDescripcion(), s.getImagenUrl(), s.getPrecio()))
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<MicroServicioDto> listarTratamientosActivos() {
+    public List<MicroServicioResponse> listarTratamientosActivos() {
         return microservicios.findByActivoTrueOrderByOrdenAsc().stream()
-                .map(this::toMicroServicioDto)
+                .map(this::toMicroServicioResponse)
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ServicioDetalleDto obtenerDetalle(UUID id) {
+    public ServicioDetalleResponse obtenerDetalle(UUID id) {
         Servicio servicio = servicios.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         List<Publicacion> pubs = publicaciones.findByServicioIdOrderByIdAsc(id);
@@ -77,15 +77,15 @@ public class ServicioService implements GestionServicios {
         if (videoUrl == null) {
             videoUrl = servicio.getImagenUrl();
         }
-        List<MicroServicioDto> tratamientos = servicio.getMicroservicios().stream()
+        List<MicroServicioResponse> tratamientos = servicio.getMicroservicios().stream()
                 .filter(MicroServicio::isActivo)
                 .sorted(Comparator.comparingInt(MicroServicio::getOrden))
-                .map(this::toMicroServicioDto)
+                .map(this::toMicroServicioResponse)
                 .toList();
-        List<PublicacionDto> publicacionesDto = pubs.stream()
-                .map(p -> new PublicacionDto(p.getId(), p.getTipo(), p.getUrl(), p.getDescripcion()))
+        List<PublicacionResponse> publicacionesDto = pubs.stream()
+                .map(p -> new PublicacionResponse(p.getId(), p.getTipo(), p.getUrl(), p.getDescripcion()))
                 .toList();
-        return new ServicioDetalleDto(
+        return new ServicioDetalleResponse(
                 servicio.getId(),
                 servicio.getNombre(),
                 servicio.getDescripcion(),
@@ -96,7 +96,7 @@ public class ServicioService implements GestionServicios {
                 publicacionesDto);
     }
 
-    private MicroServicioDto toMicroServicioDto(MicroServicio m) {
-        return new MicroServicioDto(m.getId(), m.getNombre(), m.getDescripcion(), m.getVideoUrl(), m.getOrden());
+    private MicroServicioResponse toMicroServicioResponse(MicroServicio m) {
+        return new MicroServicioResponse(m.getId(), m.getNombre(), m.getDescripcion(), m.getVideoUrl(), m.getOrden());
     }
 }

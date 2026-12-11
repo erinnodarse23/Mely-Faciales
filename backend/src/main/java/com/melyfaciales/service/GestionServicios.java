@@ -1,19 +1,19 @@
 package com.melyfaciales.service;
 
-import com.melyfaciales.dto.MicroServicioDto;
-import com.melyfaciales.dto.ServicioDetalleDto;
-import com.melyfaciales.dto.ServicioResumenDto;
-import com.melyfaciales.dto.SobreMiDto;
+import com.melyfaciales.dto.response.MicroServicioResponse;
+import com.melyfaciales.dto.response.ServicioDetalleResponse;
+import com.melyfaciales.dto.response.ServicioResumenResponse;
+import com.melyfaciales.dto.response.SobreMiResponse;
 import java.util.List;
 import java.util.UUID;
 
 public interface GestionServicios {
 
-    SobreMiDto listarSobreMi();
+    SobreMiResponse listarSobreMi();
 
-    List<ServicioResumenDto> listarActivos();
+    List<ServicioResumenResponse> listarActivos();
 
-    List<MicroServicioDto> listarTratamientosActivos();
+    List<MicroServicioResponse> listarTratamientosActivos();
 
-    ServicioDetalleDto obtenerDetalle(UUID id);
+    ServicioDetalleResponse obtenerDetalle(UUID id);
 }

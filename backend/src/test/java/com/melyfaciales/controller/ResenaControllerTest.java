@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.melyfaciales.dto.ResenaDto;
+import com.melyfaciales.dto.response.ResenaResponse;
 import com.melyfaciales.service.GestionResenas;
 import java.time.Instant;
 import java.util.List;
@@ -30,7 +30,7 @@ class ResenaControllerTest {
     @Test
     void listaResenas() throws Exception {
         when(resenas.listarPublicadas()).thenReturn(List.of(
-                new ResenaDto(UUID.randomUUID(), "Ana", 5, "Bien", "foto.jpg", Instant.parse("2026-12-01T10:00:00Z"), "Facial")));
+                new ResenaResponse(UUID.randomUUID(), "Ana", 5, "Bien", "foto.jpg", Instant.parse("2026-12-01T10:00:00Z"), "Facial")));
 
         mockMvc.perform(get("/api/resenas"))
                 .andExpect(status().isOk())

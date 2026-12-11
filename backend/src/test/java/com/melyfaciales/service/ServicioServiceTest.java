@@ -12,7 +12,7 @@ import com.melyfaciales.domain.Publicacion;
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.domain.SobreMi;
 import com.melyfaciales.domain.TipoPublicacion;
-import com.melyfaciales.dto.ServicioDetalleDto;
+import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.repository.MicroServicioRepository;
 import com.melyfaciales.repository.PublicacionRepository;
 import com.melyfaciales.repository.ServicioRepository;
@@ -73,7 +73,7 @@ class ServicioServiceTest {
         when(servicios.findById(id)).thenReturn(Optional.of(s));
         when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of(new Publicacion(s, TipoPublicacion.VIDEO, "videos/x.mp4", "v")));
 
-        ServicioDetalleDto dto = service.obtenerDetalle(id);
+        ServicioDetalleResponse dto = service.obtenerDetalle(id);
 
         assertEquals("videos/x.mp4", dto.videoUrl());
         assertEquals(1, dto.tratamientos().size());
@@ -87,7 +87,7 @@ class ServicioServiceTest {
         when(servicios.findById(id)).thenReturn(Optional.of(s));
         when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of());
 
-        ServicioDetalleDto dto = service.obtenerDetalle(id);
+        ServicioDetalleResponse dto = service.obtenerDetalle(id);
 
         assertEquals("img.jpg", dto.videoUrl());
         assertTrue(dto.tratamientos().isEmpty());
@@ -115,7 +115,7 @@ class ServicioServiceTest {
         when(servicios.findById(id)).thenReturn(Optional.of(s));
         when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of());
 
-        ServicioDetalleDto dto = service.obtenerDetalle(id);
+        ServicioDetalleResponse dto = service.obtenerDetalle(id);
 
         assertEquals(List.of("Primero", "Segundo"), dto.tratamientos().stream().map(m -> m.nombre()).toList());
     }
@@ -131,7 +131,7 @@ class ServicioServiceTest {
         when(servicios.findById(id)).thenReturn(Optional.of(s));
         when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of(primero, segundo));
 
-        ServicioDetalleDto dto = service.obtenerDetalle(id);
+        ServicioDetalleResponse dto = service.obtenerDetalle(id);
 
         assertEquals("videos/primero.mp4", dto.videoUrl());
     }

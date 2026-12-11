@@ -1,9 +1,9 @@
 package com.melyfaciales.service;
 
-import com.melyfaciales.dto.ResenaDto;
+import com.melyfaciales.dto.response.ResenaResponse;
 import java.util.List;
 
 public interface GestionResenas {
 
-    List<ResenaDto> listarPublicadas();
+    List<ResenaResponse> listarPublicadas();
 }

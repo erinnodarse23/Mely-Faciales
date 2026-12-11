@@ -1,11 +1,11 @@
 # Modelo de implementación
 
-> **Resumen ejecutivo.** Se estructura el modelo de implementación de Mely Faciales a partir del modelo de diseño: seis paquetes de implementación alineados con los paquetes de diseño, sus dependencias de import y los componentes físicos con valor arquitectónico. El plan de construcciones se documenta en `docs/10-plan-de-integracion.md`. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como previsto para las 4.3+/5.
+> **Resumen ejecutivo.** Se estructura el modelo de implementación de Mely Faciales a partir del modelo de diseño: seis paquetes de implementación alineados con los paquetes de diseño, sus dependencias de import y los componentes físicos con valor arquitectónico. El plan de construcciones se documenta en `docs/10-plan-de-integracion.md`. La lectura 4.2 está implementada (controller/dto.response/service de catálogo y muro); `dto.request` y la escritura/admin quedan para 4.3+/5.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.5 |
-| Estado | Aprobado para Sprint 0; construcciones 1 a 3 implementadas; alcance nuevo previsto para las 4.3+/5 |
+| Estado | Aprobado para Sprint 0; construcciones 1-3, 4.1 y lectura 4.2 implementadas; escritura/admin 4.3+/5 pendiente |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -47,7 +47,7 @@ En las construcciones 1 a 3 están implementados `domain`, `repository`, `infras
 | Equipos de desarrollo | Un solo desarrollador trabaja los seis paquetes de implementación; no se crea un paquete por especialista. |
 | Declaraciones de tipos | Los enumerados de estado y tipo de publicación permanecen en Domain, accesibles desde todas las capas. |
 | Sistemas legados | WhatsApp es un servicio externo alcanzado por deep link HTTPS; no requiere un paquete de implementación propio. |
-| Dependencias circulares | No existen: los imports previstos fluyen de Controller a Service y DTO, de Service a Domain, Repository e Infrastructure, y de Repository a Domain. |
+| Dependencias circulares | No existen: los imports fluyen de Controller a Service y DTO.response, de Service a Domain, Repository, Infrastructure y DTO.response, y de Repository a Domain. |
 
 ## 4. Dependencias de import
 | Origen | Destino | Motivo |
@@ -59,7 +59,7 @@ En las construcciones 1 a 3 están implementados `domain`, `repository`, `infras
 | Service | Infrastructure | Los servicios usan el almacenamiento de medios. |
 | Repository | Domain | Los repositorios persisten entidades del dominio. |
 
-En Java estas dependencias se expresan con directivas `import`. Todas son unidireccionales, por lo que no hace falta extraer elementos a una capa inferior para romper ciclos. Las dependencias que involucran Controller y DTO están previstas hasta que existan esas clases; Service ya incluye el generador de enlaces y la autenticación, y Repository e Infrastructure ya se compilan desde la construcción 1.
+En Java estas dependencias se expresan con directivas `import`. Todas son unidireccionales, por lo que no hace falta extraer elementos a una capa inferior para romper ciclos. `dto` se separa en `dto.response` (salida, implementado en lectura 4.2) y `dto.request` (entrada, reservado para 4.3/5). Service ya incluye el generador de enlaces y la autenticación; Repository e Infrastructure se compilan desde la construcción 1.
 
 ## 5. Elementos de implementación y objetos derivados
 | Estereotipo | Elementos | Tratamiento |
@@ -78,7 +78,7 @@ Esta vista complementa el modelo de despliegue documentado en `docs/05-descripci
 
 | Comprobación del modelo | Resultado |
 |---|---|
-| Cada clase del diseño tiene un fichero fuente correspondiente | Parcial: las construcciones 1 a 3 cubren entidades, repositorios, almacenamiento, el generador de WhatsApp y la autenticación; la construcción 4.1 agrega el login web real de CU-07 (`AuthController`, `SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, plantillas y `data.sql`). El resto de Controller/DTO de catálogo/muro se incorpora en 4.2+ y 5. |
+| Cada clase del diseño tiene un fichero fuente correspondiente | Parcial: las construcciones 1 a 3 cubren entidades, repositorios, almacenamiento, el generador de WhatsApp y la autenticación; la construcción 4.1 agrega el login web real de CU-07 (`AuthController`, `SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, plantillas y `data.sql`); 4.2 agrega Controller/DTO.response/Service de lectura (catálogo/detalle/muro). La escritura/admin (`dto.request`) se incorpora en 4.3+/5. |
 | Dependencias de import unidireccionales | Sí, según la sección 4; las previstas se activarán al crear esas clases. |
 | Objetos derivados 1:1 excluidos del diagrama | Sí, `.class`, JAR y `frontend/dist/` no se dibujan. |
 | Componentes agrupados en directorios por capa | Sí, seis paquetes de implementación más el cliente; la clase ejecutable queda en la raíz `com.melyfaciales`. |

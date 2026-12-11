@@ -108,7 +108,7 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 | 5 | CU-03, CU-06, CU-08 | `ResenaService.publicar`, foto obligatoria, gestión de servicios, tratamientos, precios y «Sobre mí», borrado lógico y edición (previsto) | Por hacer |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Por hacer |
 
-Al cerrar la construcción 1: 22 pruebas JUnit 5 en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) y único JAR `mely-faciales.jar`. Los paquetes `domain`, `repository` e `infrastructure` quedaron implementados; `controller`, `service` y `dto` solo contenían `package-info.java` al cerrar esa construcción. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria queda documentado como previsto para las construcciones 4 y 5; no se crean entidades, tablas ni código del alcance nuevo todavía.
+Nota histórica (cierre construcción 1): 22 pruebas JUnit 5 en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) y único JAR `mely-faciales.jar`. Los paquetes `domain`, `repository` e `infrastructure` quedaron implementados; `controller`, `service` y `dto` solo contenían `package-info.java` al cerrar esa construcción. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria quedó entonces previsto para 4 y 5; las entidades/tablas de lectura se crearon después en 4.2 (ver nota de 4.2).
 
 Construcción 2 verificada: 4 pruebas unitarias del generador de WhatsApp (26 en total) y único JAR `mely-faciales.jar`.
 

@@ -29,7 +29,7 @@ Documentación de definición completada en Sprint 0 (requisitos, análisis y di
 
 ## Estructura del repositorio
 - `backend/` — proyecto Maven del servidor (Java 25 LTS + Spring Boot 4.1).
-- `backend/src/main/java/com/melyfaciales/` — seis paquetes de implementación: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, la seguridad web (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`) y, en `service`/`controller`, la autenticación y el login web de CU-07; `dto` ya incluye los records de lectura de 4.2; DTOs de escritura/admin quedan para construcciones siguientes. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
+- `backend/src/main/java/com/melyfaciales/` — seis paquetes de implementación: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, la seguridad web (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`) y, en `service`/`controller`, la autenticación y el login web de CU-07; `dto.response` ya incluye los records de lectura de 4.2 y `dto.request` queda reservado para escritura/admin de construcciones siguientes. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 - `frontend/` — cliente React previsto para la construcción 6.
 - `docs/01-requisitos-funcionales-y-no-funcionales.md` — extracción de requisitos.
 - `docs/02-modelo-de-analisis.md` — modelo de análisis UML y referencia a diagramas.

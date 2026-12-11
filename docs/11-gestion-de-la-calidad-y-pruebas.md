@@ -47,7 +47,7 @@ El costo de la calidad reúne las actividades realizadas para lograrla y los cos
 | Categoría | Actividad en el proyecto | Estado |
 |---|---|---|
 | Prevención | Planear la calidad, definir estándares, listas de chequeo y diseño de casos antes de codificar | Aplicado en la documentación |
-| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución prevista de las pruebas | Preparado para Sprint 1 |
+| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución de pruebas (95 en verde en 1-3/4.1/4.2) | En curso (Sprint 1) |
 | Falla interna | Defectos detectados antes del despliegue, corregidos dentro del sprint | Referencia para Sprint 1 |
 | Falla externa | Defectos detectados después del despliegue, con impacto en la imagen del producto | Referencia para Sprint 1 |
 
@@ -58,7 +58,7 @@ El costo de la calidad reúne las actividades realizadas para lograrla y los cos
 |---|---|---|
 | Planificar la calidad | Identifica requisitos y estándares y documenta cómo se demostrará el cumplimiento | Este documento y los RNF del documento 01 |
 | Gestionar la calidad | Convierte el plan en actividades ejecutables: revisiones, listas de chequeo y diseño de pruebas | Documentos 10 y 11 y `SPRINTBOARD.md` |
-| Controlar la calidad | Monitorea y registra resultados para evaluar el desempeño y la completitud de las salidas | Git, `CHANGELOG.md` y resultados previstos de Sprint 1 |
+| Controlar la calidad | Monitorea y registra resultados para evaluar el desempeño y la completitud de las salidas | Git, `CHANGELOG.md` y resultados Maven (95 pruebas) |
 
 La prevención va antes que la inspección: la calidad se planifica, se diseña y se integra. La mejora continua sigue el ciclo planificar-hacer-revisar-actuar y se alimenta de cada cierre de entrega.
 
@@ -74,12 +74,12 @@ PPQA aporta una visión objetiva de los procesos y de los productos de trabajo. 
 
 La estrategia integra los métodos de diseño de casos en pasos planificados y describe cómo se planean, cuándo se ejecutan y qué esfuerzo consumen. El ciclo básico es **planificar → diseñar → implementar → ejecutar → evaluar**.
 
-| Técnica | Cómo detecta defectos | Aplicación prevista |
+| Técnica | Cómo detecta defectos | Aplicación |
 |---|---|---|
 | Estática | Revisión de artefactos sin ejecutar el software | Revisiones de documentos, diseño y código con listas de chequeo |
 | Dinámica | Ejecución del software con entradas válidas e inválidas | Casos CP-03 y CP-B en Sprint 1 |
 
-Los principios de la prueba exigen definir resultados esperados, incluir entradas inválidas e inesperadas, no planear suponiendo que no hay defectos y aceptar que la prueba es una tarea creativa. El programador debe evitar probar su propio desarrollo; con una sola desarrolladora, ese principio se atiende con revisiones documentales y con la separación entre diseño y ejecución prevista.
+Los principios de la prueba exigen definir resultados esperados, incluir entradas inválidas e inesperadas, no planear suponiendo que no hay defectos y aceptar que la prueba es una tarea creativa. El programador debe evitar probar su propio desarrollo; con una sola desarrolladora, ese principio se atiende con revisiones documentales y con la separación entre diseño y ejecución de pruebas.
 
 Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundante, es la mejor de su clase para descubrir una familia de defectos y no resulta demasiado simple ni demasiado compleja. Una prueba exitosa es la que detecta defectos; las pruebas muestran la presencia de errores, nunca su ausencia.
 
@@ -96,7 +96,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 | Alfa | Usuarios representativos en el sitio del desarrollador | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 | Beta | Clientes seleccionados en entornos no controlados | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 
-Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2 ya tienen 95 pruebas ejecutadas (35+8+10+21+21); los CP funcionales y los tipos no funcionales restantes siguen previstos.
+Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2 ya tienen 95 pruebas ejecutadas (35+8+10+21+21); los CP funcionales de UI y los tipos no funcionales restantes quedan para 4.3+/5/6.
 
 ## 6. Caja negra y diseño de casos desde el caso de uso
 ![Flujo de diseño de casos desde caso de uso](<images/gestion-de-la-calidad-y-pruebas/flujo-diseno-de-casos-desde-caso-de-uso.png>)
@@ -169,7 +169,7 @@ El grafo tiene 12 nodos y 15 aristas, con cuatro nodos predicado en las líneas 
 | CP-B-04 | C4 | Datos válidos y foto JPG | Se invoca `guardarFoto` y luego `save` |
 | CP-B-05 | C5 | Datos válidos sin foto o con foto inválida | `ValidacionException` antes de tocar almacenamiento |
 
-## 8. Casos de prueba y ejecución prevista
+## 8. Casos de prueba y ejecución
 Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. Todos están diseñados; ninguno tiene resultado real registrado.
 
 | Id | Entrada | Pasos | Resultado esperado | Trazabilidad |
@@ -185,7 +185,7 @@ Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. 
 | CP-03-09 | Comentario con acentos y caracteres especiales | Enviar `POST /api/resenas` y consultar el muro | `201 Created`; el texto se muestra sin alterar | RNF-10, RF-04, CU-03 |
 | CP-03-10 | Campo señuelo rellenado; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RNF-05, CU-03 |
 
-La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a RF-12) se verificará en las construcciones 4 y 5 con pruebas de API previstas; no se añaden ni se quitan CP numerados. La foto obligatoria se cubre con CP-03-04, CP-03-05 y CP-B-05.
+La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a RF-12) se verificará en las construcciones 4.3+/5 con pruebas de API; no se añaden ni se quitan CP numerados. La foto obligatoria se cubre con CP-03-04, CP-03-05 y CP-B-05.
 
 | Capa | Herramienta | Qué cubre | Estado |
 |---|---|---|---|
@@ -199,7 +199,7 @@ La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a
 | Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp `+5355795510` | Referencia para Sprint 1 |
 | Frontend · React | Vitest | Lógica y componentes del catálogo, galería, muro de reseñas y enlaces de WhatsApp | Preparado para Sprint 1 |
 
-Las construcciones 1 a 3, 4.1 y 4.2 ya tienen código y 95 pruebas ejecutadas (35+8+10+21+21); los 15 CP se ejecutan en la construcción 5 y las pruebas de API/frontend restantes siguen previstas para 4.2+ a 6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
+Las construcciones 1 a 3, 4.1 y 4.2 ya tienen código y 95 pruebas ejecutadas (35+8+10+21+21). Los 15 CP y las pruebas de API/frontend de gestión/UI quedan para 4.3+/5/6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
 
 ## 9. Criterios de cierre y trazabilidad
 Los quince casos están diseñados pero **NO ejecutados**. Las 95 pruebas de las construcciones 1 a 3, 4.1 y 4.2 no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.

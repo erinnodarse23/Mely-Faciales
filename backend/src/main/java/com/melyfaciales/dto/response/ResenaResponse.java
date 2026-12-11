@@ -1,9 +1,9 @@
-package com.melyfaciales.dto;
+package com.melyfaciales.dto.response;
 
 import java.time.Instant;
 import java.util.UUID;
 
-public record ResenaDto(
+public record ResenaResponse(
         UUID id,
         String nombreClienta,
         int valoracion,

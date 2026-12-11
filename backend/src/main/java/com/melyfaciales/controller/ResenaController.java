@@ -1,6 +1,6 @@
 package com.melyfaciales.controller;
 
-import com.melyfaciales.dto.ResenaDto;
+import com.melyfaciales.dto.response.ResenaResponse;
 import com.melyfaciales.service.GestionResenas;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,7 +18,7 @@ public class ResenaController {
     }
 
     @GetMapping
-    public List<ResenaDto> listarPublicadas() {
+    public List<ResenaResponse> listarPublicadas() {
         return resenas.listarPublicadas();
     }
 }

@@ -93,5 +93,4 @@ El esquema se versiona en Git junto al código que lo consume en Sprint 1: cada 
 El modelo relacional da soporte a RF-01 a RF-12: RF-03 con foto obligatoria, RF-08 con gestión de servicios, tratamientos, precios y «Sobre mí», RF-10 con `sobre_mi`, RF-11 con `microservicios` y RF-12 con la relación N:M `servicio_microservicio`. También respalda los mecanismos de persistencia y autorización documentados en `docs/05-descripcion-de-la-arquitectura.md`. La lectura está implementada en 4.2; gestión 4.3+/5.
 
 
-Nota: la fila única de `sobre_mi` se resolverá en 4.3/5; mientras, `findFirstByOrderByIdAsc()` es determinista por id. Índices futuros (no creados aún):
 Nota: la fila única de `sobre_mi` se resolverá en 4.3/5; mientras, `findFirstByOrderByIdAsc()` es determinista por id. Índices futuros (no creados aún): `resenas(estado, fecha DESC, id DESC)` y `publicaciones(servicio_id)`.

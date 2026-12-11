@@ -5,11 +5,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.melyfaciales.dto.MicroServicioDto;
-import com.melyfaciales.dto.PublicacionDto;
-import com.melyfaciales.dto.ServicioDetalleDto;
-import com.melyfaciales.dto.ServicioResumenDto;
-import com.melyfaciales.dto.SobreMiDto;
+import com.melyfaciales.dto.response.MicroServicioResponse;
+import com.melyfaciales.dto.response.PublicacionResponse;
+import com.melyfaciales.dto.response.ServicioDetalleResponse;
+import com.melyfaciales.dto.response.ServicioResumenResponse;
+import com.melyfaciales.dto.response.SobreMiResponse;
 import com.melyfaciales.domain.TipoPublicacion;
 import com.melyfaciales.service.GestionServicios;
 import java.math.BigDecimal;
@@ -36,9 +36,9 @@ class ServicioControllerTest {
 
     @Test
     void listaCatalogo() throws Exception {
-        when(servicios.listarSobreMi()).thenReturn(new SobreMiDto("Dir", "Frase", "foto.jpg"));
-        when(servicios.listarActivos()).thenReturn(List.of(new ServicioResumenDto(UUID.randomUUID(), "Facial", "d", "img.jpg", new BigDecimal("10.00"))));
-        when(servicios.listarTratamientosActivos()).thenReturn(List.of(new MicroServicioDto(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1)));
+        when(servicios.listarSobreMi()).thenReturn(new SobreMiResponse("Dir", "Frase", "foto.jpg"));
+        when(servicios.listarActivos()).thenReturn(List.of(new ServicioResumenResponse(UUID.randomUUID(), "Facial", "d", "img.jpg", new BigDecimal("10.00"))));
+        when(servicios.listarTratamientosActivos()).thenReturn(List.of(new MicroServicioResponse(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1)));
 
         mockMvc.perform(get("/api/servicios"))
                 .andExpect(status().isOk())
@@ -59,10 +59,10 @@ class ServicioControllerTest {
     @Test
     void detalleConDatos() throws Exception {
         UUID id = UUID.randomUUID();
-        when(servicios.obtenerDetalle(id)).thenReturn(new ServicioDetalleDto(
+        when(servicios.obtenerDetalle(id)).thenReturn(new ServicioDetalleResponse(
                 id, "Facial", "d", "img.jpg", "video.mp4", new BigDecimal("10.00"),
-                List.of(new MicroServicioDto(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1)),
-                List.of(new PublicacionDto(UUID.randomUUID(), TipoPublicacion.VIDEO, "video.mp4", "v"))));
+                List.of(new MicroServicioResponse(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1)),
+                List.of(new PublicacionResponse(UUID.randomUUID(), TipoPublicacion.VIDEO, "video.mp4", "v"))));
 
         mockMvc.perform(get("/api/servicios/" + id))
                 .andExpect(status().isOk())

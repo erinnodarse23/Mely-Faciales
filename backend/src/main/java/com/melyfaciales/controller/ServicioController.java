@@ -1,7 +1,7 @@
 package com.melyfaciales.controller;
 
-import com.melyfaciales.dto.CatalogoDto;
-import com.melyfaciales.dto.ServicioDetalleDto;
+import com.melyfaciales.dto.response.CatalogoResponse;
+import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.service.GestionServicios;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,12 +20,12 @@ public class ServicioController {
     }
 
     @GetMapping
-    public CatalogoDto listarCatalogo() {
-        return new CatalogoDto(servicios.listarSobreMi(), servicios.listarActivos(), servicios.listarTratamientosActivos());
+    public CatalogoResponse listarCatalogo() {
+        return new CatalogoResponse(servicios.listarSobreMi(), servicios.listarActivos(), servicios.listarTratamientosActivos());
     }
 
     @GetMapping("/{id}")
-    public ServicioDetalleDto obtenerDetalle(@PathVariable UUID id) {
+    public ServicioDetalleResponse obtenerDetalle(@PathVariable UUID id) {
         return servicios.obtenerDetalle(id);
     }
 }

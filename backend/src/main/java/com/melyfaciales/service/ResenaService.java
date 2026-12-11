@@ -1,7 +1,7 @@
 package com.melyfaciales.service;
 
 import com.melyfaciales.domain.EstadoResena;
-import com.melyfaciales.dto.ResenaDto;
+import com.melyfaciales.dto.response.ResenaResponse;
 import com.melyfaciales.repository.ResenaRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -18,9 +18,9 @@ public class ResenaService implements GestionResenas {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ResenaDto> listarPublicadas() {
+    public List<ResenaResponse> listarPublicadas() {
         return resenas.findByEstadoOrderByFechaDescIdDesc(EstadoResena.PUBLICADA).stream()
-                .map(r -> new ResenaDto(
+                .map(r -> new ResenaResponse(
                         r.getId(),
                         r.getNombreClienta(),
                         r.getValoracion(),

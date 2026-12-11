@@ -34,7 +34,7 @@ La EDT se deriva de la arquitectura en capas de `docs/03-modelo-de-diseno.md` y 
 |---|---|---|
 | Documentación | Requisitos, análisis, diseño, arquitectura, implementación, pruebas y gestión | `docs/01` a `docs/18`, con 68 diagramas UML referenciados (18 de análisis y 50 de diseño) |
 | Domain, Repository e Infrastructure | Entidades, repositorios, `DiscoMediaStorage` y esquema de PostgreSQL | Construcción 1 del documento 10 |
-| Service | `WhatsAppLinkGenerator` en la construcción 2; `ServicioService`, `ResenaService` y gestión de servicios, tratamientos, precios y «Sobre mí» (prevista) en las 4.3+/5 (lectura 4.2 ya implementada) | Construcciones 2, 4 y 5 del documento 10 |
+| Service | `WhatsAppLinkGenerator` (construcción 2); `ServicioService` y `ResenaService` de lectura implementados en 4.2; gestión de servicios, tratamientos, precios y «Sobre mí» pendiente en 4.3+/5 | Construcciones 2, 4 y 5 del documento 10 |
 | Controller, DTO y cliente | Controladores REST, DTO, cliente React, carrusel de tratamientos, servicio desplegable y bloque «Sobre mí» (implementado (lectura 4.2) / pendiente CRUD 4.3+/5s) | Construcciones 4 y 6 del documento 10 |
 | Datos y medios | PostgreSQL, volumen externo de fotos y micro-videos, `microservicios`, `servicio_microservicio`, `sobre_mi` y `precio` (implementado (lectura 4.2) / pendiente CRUD 4.3+/5s) | Documentos 05 y 08 |
 | Cierre y operación | Despliegue y decisión de hosting pendiente | ADR implementado (lectura 4.2) / pendiente CRUD 4.3+/5 para Sprint 2 |
@@ -64,7 +64,7 @@ La integración coordina documentación, backend, frontend y despliegue. El cont
 |---|---|---|
 | Acta de constitución | Visión y autorización en `README.md` y en la visión de `SPRINTBOARD.md`, con Mely como patrocinadora | Aplicado de forma simplificada |
 | Plan para la dirección | Sprintboard, plan de construcciones y documentos 01 a 18 | Aplicado |
-| Dirigir y gestionar el trabajo | Erin ejecuta la documentación en el orden implementado (lectura 4.2) / pendiente CRUD 4.3+/5; las construcciones de código están previstas para Sprint 1 | Aplicado en la documentación |
+| Dirigir y gestionar el trabajo | Erin ejecuta la documentación y el código según el plan; construcciones 1-3, 4.1 y 4.2 completadas, 4.3+/5/6 pendientes | Aplicado |
 | Gestionar el conocimiento | Cambios y decisiones registrados en `CHANGELOG.md` | Aplicado |
 | Monitorear el trabajo | Progreso de tareas en `SPRINTBOARD.md` | Aplicado |
 | Control integrado de cambios | Cada cambio se documenta con mensaje de commit y entrada de changelog | Aplicado |
