@@ -55,10 +55,10 @@ Prioridad: MoSCoW (Must / Should / Could).
 |---|---|---|---|---|
 | RF-01 | Mostrar el catálogo de servicios de faciales | Cliente | Must | Se listan los servicios activos; los inactivos no se muestran |
 | RF-02 | Mostrar detalle de servicio con micro-video de 5-10 s y descripción completa | Cliente | Must | Video en bucle y silenciado; si no hay video, se muestra imagen de portada |
-| RF-03 | Permitir publicar reseña con nombre, servicio, valoración 1-5, comentario y foto obligatoria | Cliente | Must | La reseña se publica de inmediato con estado PUBLICADA; foto ausente o inválida y datos inválidos muestran error. La foto es obligatoria porque no hay registro de usuarios que permita verificar la identidad de la clienta |
+| RF-03 | Permitir publicar reseña con nombre, servicio, valoración 1-5, comentario y foto obligatoria | Cliente | Must | La reseña se publica de inmediato con estado PUBLICADA; foto ausente o inválida y datos inválidos muestran error. API 5A implementada (UI cliente pendiente). La foto es obligatoria porque no hay registro de usuarios que permita verificar la identidad de la clienta |
 | RF-04 | Mostrar el muro de reseñas | Cliente | Must | Se ven foto, valoración, comentario y servicio; si está vacío, mensaje "Sé la primera en opinar" |
 | RF-05 | Generar enlace de WhatsApp con mensaje contextual según servicio | Cliente | Must | https://wa.me/5355795510?text=... con el nombre del servicio |
-| RF-06 | Permitir a la administradora eliminar reseñas | Administradora | Must | Requiere sesión; la reseña desaparece del muro tras borrarla |
+| RF-06 | Permitir a la administradora eliminar reseñas | Administradora | Must | Requiere sesión; la reseña desaparece del muro tras borrarla. API 5A implementada (UI admin pendiente) |
 | RF-07 | Autenticar a las administradoras | Administradora | Must | Usuario y clave válidos → rol ADMIN; inválidos → mensaje de error |
 | RF-08 | Permitir a la administradora gestionar servicios, tratamientos, precios y contenido «Sobre mí» sin volver a desplegar | Administradora | Should | Alta, edición y baja lógica de servicios y tratamientos; cambio de precio y de «Sobre mí» se reflejan sin redesplegar. La baja de un servicio conserva sus reseñas con `activo = false` |
 | RF-09 | Mostrar galería de publicaciones (fotos y videos cortos con descripción) | Cliente | Should | Grid/mosaico de publicaciones |

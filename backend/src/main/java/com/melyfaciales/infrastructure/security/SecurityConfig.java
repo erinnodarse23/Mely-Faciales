@@ -1,22 +1,39 @@
 package com.melyfaciales.infrastructure.security;
 
 import java.time.Clock;
-import org.springframework.http.HttpMethod;
+import java.util.Arrays;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, CorsConfigurationSource corsConfigurationSource) throws Exception {
+        CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
+        csrfHandler.setCsrfRequestAttributeName(null);
+
         http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRequestHandler(csrfHandler))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/panel").hasRole("ADMIN")
                         .requestMatchers("/", "/acceso", "/error", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/servicios/*", "/api/resenas").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/servicios/*", "/api/resenas", "/api/csrf").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/resenas").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/resenas/*").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/acceso")
@@ -28,8 +45,23 @@ public class SecurityConfig {
                 .logout(logout -> logout
                         .logoutUrl("/salir")
                         .logoutSuccessUrl("/acceso?salir"));
-        // Nota: POST /api/resenas y CRUD admin requerirán regla explícita + decisión de CSRF/CORS.
         return http.build();
+    }
+
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(@Value("${mely.cors.origenes:}") String origenes) {
+        CorsConfiguration config = new CorsConfiguration();
+        List<String> permitidos = Arrays.stream(origenes.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
+        config.setAllowedOrigins(permitidos);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN", "X-Requested-With"));
+        config.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", config);
+        return source;
     }
 
     @Bean

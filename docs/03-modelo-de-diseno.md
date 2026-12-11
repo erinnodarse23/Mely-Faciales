@@ -92,7 +92,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 | `GestionIdentidad` | `autenticar` |
 | `GeneradorEnlacesWhatsApp` | `construir(servicio)` |
 
-No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar` rechaza foto ausente o inválida; las operaciones de `GestionServicios` tienen lectura implementada en 4.2; la gestión queda para 4.3+/5.
+No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar/eliminar` están implementadas en 5A (foto obligatoria y borrado admin); las operaciones de `GestionServicios` tienen lectura implementada en 4.2 y su gestión queda para 5B.
 
 ![Interfaces de aplicación](<images/modelo-de-diseno/interfaces-aplicacion.png>)
 

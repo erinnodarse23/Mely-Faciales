@@ -8,7 +8,7 @@
 Web publicitaria para **Mely Faciales**: catálogo de tratamientos faciales con micro-videos, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP) y 4.2 (API pública de lectura: catálogo, detalle y muro) completadas, con 95 pruebas JUnit 5 en verde. La UI cliente, CRUD/admin y la validación backend de foto obligatoria quedan para 4.3+/5.
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP), 4.2 (API pública de lectura: catálogo, detalle y muro) y 5A (publicar/eliminar reseña con foto) completadas, con 111 pruebas JUnit 5 en verde. La UI cliente, CRUD/admin de catálogo y 5B/6 quedan pendientes.
 
 ## Alcance de las construcciones 4 y 5 (lectura 4.2 implementada)
 - `MicroServicio`: nombre, descripción breve, micro-video, orden y activo; relación N:M con `Servicio` mediante `servicio_microservicio`.
@@ -29,7 +29,7 @@ Documentación de definición completada en Sprint 0 (requisitos, análisis y di
 
 ## Estructura del repositorio
 - `backend/` — proyecto Maven del servidor (Java 25 LTS + Spring Boot 4.1).
-- `backend/src/main/java/com/melyfaciales/` — seis paquetes de implementación: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, la seguridad web (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`) y, en `service`/`controller`, la autenticación y el login web de CU-07; `dto.response` ya incluye los records de lectura de 4.2 y `dto.request` queda reservado para escritura/admin de construcciones siguientes. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
+- `backend/src/main/java/com/melyfaciales/` — seis paquetes de implementación: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, la seguridad web (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`) y, en `service`/`controller`, la autenticación y el login web de CU-07; `dto.response` incluye los records de lectura de 4.2 y `dto.request` incluye `CrearResenaRequest` (5A); el resto de escritura/admin queda para construcciones siguientes. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 - `frontend/` — cliente React previsto para la construcción 6.
 - `docs/01-requisitos-funcionales-y-no-funcionales.md` — extracción de requisitos.
 - `docs/02-modelo-de-analisis.md` — modelo de análisis UML y referencia a diagramas.
@@ -83,7 +83,7 @@ cd backend
 mvn test
 mvn -DskipTests package
 `
-`mvn test` ejecuta 95 pruebas JUnit 5 (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación, 21 del login web 4.1 y 21 de la API/lectura 4.2) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
+`mvn test` ejecuta 111 pruebas JUnit 5 (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación, 21 del login web 4.1, 21 de la API/lectura 4.2 y 16 de reseñas escritura 5A) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
 
 ## Enlaces
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git

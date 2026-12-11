@@ -1,6 +1,6 @@
 # Gestión de la calidad y pruebas
 
-> **Resumen ejecutivo.** El sistema usa una estrategia de pruebas por niveles y casos de prueba derivados de los casos de uso. Las construcciones 1-3, 4.1 y 4.2 tienen 95 pruebas automatizadas en verde (35+8+10+21 de 4.1+21 de 4.2); las construcciones 4.3+/5/6 quedan planificadas.
+> **Resumen ejecutivo.** El sistema usa una estrategia de pruebas por niveles y casos de prueba derivados de los casos de uso. Las construcciones 1-3, 4.1, 4.2 y 5A tienen 111 pruebas automatizadas en verde (35+8+10+21+21+16); las construcciones 5B/6 quedan planificadas.
 
 | Campo | Valor |
 |---|---|
@@ -15,7 +15,7 @@
 Navegación: [Modelo de implementación](09-modelo-de-implementacion.md) · [Plan de integración](10-plan-de-integracion.md) · [Organización y roles](12-organizacion-y-roles-del-proyecto.md)
 
 ## 1. Propósito, alcance y marcos
-Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron las construcciones 1 a 3, 4.1 y 4.2 para un total de 95 pruebas (35 de la construcción 1, 8 de la 2, 10 de la 3, 21 de la 4.1 y 21 de la 4.2). Ningún CP numerado se presenta como ejecutado ni ningún defecto como cerrado.
+Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron las construcciones 1 a 3, 4.1, 4.2 y 5A para un total de 111 pruebas (35 de la 1, 8 de la 2, 10 de la 3, 21 de la 4.1, 21 de la 4.2 y 16 de la 5A). Ningún CP numerado se presenta como ejecutado ni ningún defecto como cerrado.
 
 | Marco | Papel en Mely Faciales | Límite de aplicación |
 |---|---|---|
@@ -24,7 +24,7 @@ Este documento reúne la disciplina de calidad y la estrategia de pruebas del pr
 | CMMI | Referencia de PPQA, verificación y validación | Solo como prácticas aplicables al proyecto |
 | UML | Notación única de los modelos, de los tres flujos de actividad y del grafo de flujo | Un solo lenguaje de modelado |
 
-El alcance cubre los requisitos funcionales RF-03 y RF-04, la gestión de RF-08 y los requisitos RF-10 a RF-12, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en las construcciones 1 a 3, 4.1 y 4.2 se declara **Ejecutado** (95 pruebas), lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. Los CP-03 y CP-B siguen sin ejecutar.
+El alcance cubre los requisitos funcionales RF-03 y RF-04, la gestión de RF-08 y los requisitos RF-10 a RF-12, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en las construcciones 1 a 3, 4.1, 4.2 y 5A se declara **Ejecutado** (111 pruebas), lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. Los CP-03 y CP-B siguen sin ejecutar.
 
 ## 2. Calidad de software
 La calidad de software es el grado en que un producto, componente o proceso cumple las necesidades y expectativas de las interesadas. Se mide sobre los requisitos explícitos y sobre las características implícitas esperadas en un producto profesional: menos defectos, mejor situación económica y clientas satisfechas.
@@ -47,7 +47,7 @@ El costo de la calidad reúne las actividades realizadas para lograrla y los cos
 | Categoría | Actividad en el proyecto | Estado |
 |---|---|---|
 | Prevención | Planear la calidad, definir estándares, listas de chequeo y diseño de casos antes de codificar | Aplicado en la documentación |
-| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución de pruebas (95 en verde en 1-3/4.1/4.2) | En curso (Sprint 1) |
+| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución de pruebas (111 en verde en 1-3/4.1/4.2/5A) | En curso (Sprint 1) |
 | Falla interna | Defectos detectados antes del despliegue, corregidos dentro del sprint | Referencia para Sprint 1 |
 | Falla externa | Defectos detectados después del despliegue, con impacto en la imagen del producto | Referencia para Sprint 1 |
 
@@ -58,7 +58,7 @@ El costo de la calidad reúne las actividades realizadas para lograrla y los cos
 |---|---|---|
 | Planificar la calidad | Identifica requisitos y estándares y documenta cómo se demostrará el cumplimiento | Este documento y los RNF del documento 01 |
 | Gestionar la calidad | Convierte el plan en actividades ejecutables: revisiones, listas de chequeo y diseño de pruebas | Documentos 10 y 11 y `SPRINTBOARD.md` |
-| Controlar la calidad | Monitorea y registra resultados para evaluar el desempeño y la completitud de las salidas | Git, `CHANGELOG.md` y resultados Maven (95 pruebas) |
+| Controlar la calidad | Monitorea y registra resultados para evaluar el desempeño y la completitud de las salidas | Git, `CHANGELOG.md` y resultados Maven (111 pruebas) |
 
 La prevención va antes que la inspección: la calidad se planifica, se diseña y se integra. La mejora continua sigue el ciclo planificar-hacer-revisar-actuar y se alimenta de cada cierre de entrega.
 
@@ -86,7 +86,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 ## 5. Niveles y tipos
 | Nivel | Objetivo | Momento | Estado |
 |---|---|---|---|
-| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas en las construcciones 1 a 3, 4.1 y 4.2: 95 pruebas JUnit 5 en verde (35 + 8 + 10 + 21 + 21) |
+| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas en las construcciones 1 a 3, 4.1, 4.2 y 5A: 111 pruebas JUnit 5 en verde (35 + 8 + 10 + 21 + 21 + 16) |
 | Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Ejecutada en 4.1 (14 pruebas web) y 4.2 (19 pruebas API lectura); preparada para 4.3+ y 5 |
 | Regresión | Repetir un subconjunto de pruebas ante cada cambio | Sprint 1 | Preparado para Sprint 1 |
 | Humo | Revisar rápido el flujo crítico de extremo a extremo | Sprint 1 | Referencia para Sprint 1 |
@@ -96,7 +96,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 | Alfa | Usuarios representativos en el sitio del desarrollador | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 | Beta | Clientes seleccionados en entornos no controlados | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 
-Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2 ya tienen 95 pruebas ejecutadas (35+8+10+21+21); los CP funcionales de UI y los tipos no funcionales restantes quedan para 4.3+/5/6.
+Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2/5A ya tienen 111 pruebas ejecutadas (35+8+10+21+21+16); los CP funcionales de UI y los tipos no funcionales restantes quedan para 5B/6.
 
 ## 6. Caja negra y diseño de casos desde el caso de uso
 ![Flujo de diseño de casos desde caso de uso](<images/gestion-de-la-calidad-y-pruebas/flujo-diseno-de-casos-desde-caso-de-uso.png>)
@@ -194,15 +194,15 @@ La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a
 | Backend · unidad (construcción 3) | JUnit 5 + Mockito | Autenticación de administradoras | Ejecutada: 10 pruebas en verde (válidas, usuario con espacios, usuario recortado verificado, clave incorrecta, usuario inexistente, clave no configurada, usuario en blanco/nulo, clave en blanco/nula, clave Unicode y rol nulo) |
 | Backend · unidad | JUnit 5 + Mockito | `ResenaService.publicar` con `MediaStorage` y `ResenaRepository` aislados; caminos CP-B | Preparado para Sprint 1 |
 | Backend · web/integración (construcción 4.1) | JUnit 5 + Spring Boot Test + MockMvc | Login web CU-07 (`/acceso`, `/panel`, CSRF, límite de intentos) | Ejecutada: 19 pruebas en verde (4 IntentosAcceso, 3 AutenticacionMely, 12 AccesoWeb; incluye logout/sesión/CSRF/guardas API |
-| Backend · API lectura (construcción 4.2) | JUnit 5 + Spring Boot Test + MockMvc + Mockito | Catálogo/detalle/muro (/api/servicios, /api/servicios/{id}, /api/resenas), dominio/repositorio de lectura | Ejecutada: 19 pruebas en verde (2 dominio, 5 repositorio, 7 servicio, 5 controlador) + ajustes P0/P1 cubiertos por total 95 |
+| Backend · API lectura (construcción 4.2) | JUnit 5 + Spring Boot Test + MockMvc + Mockito | Catálogo/detalle/muro (/api/servicios, /api/servicios/{id}, /api/resenas), dominio/repositorio de lectura | Ejecutada: 19 pruebas en verde (2 dominio, 5 repositorio, 7 servicio, 5 controlador) + ajustes P0/P1 cubiertos por total acumulado |
 | Backend · integración | JUnit 5 sobre la API REST | `POST /api/resenas` con los 10 casos CP-03 | Preparado para Sprint 1 |
 | Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp `+5355795510` | Referencia para Sprint 1 |
 | Frontend · React | Vitest | Lógica y componentes del catálogo, galería, muro de reseñas y enlaces de WhatsApp | Preparado para Sprint 1 |
 
-Las construcciones 1 a 3, 4.1 y 4.2 ya tienen código y 95 pruebas ejecutadas (35+8+10+21+21). Los 15 CP y las pruebas de API/frontend de gestión/UI quedan para 4.3+/5/6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
+Las construcciones 1 a 3, 4.1, 4.2 y 5A ya tienen código y 111 pruebas ejecutadas (35+8+10+21+21+16). Los 15 CP y las pruebas de API/frontend de gestión/UI quedan para 5B/6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
 
 ## 9. Criterios de cierre y trazabilidad
-Los quince casos están diseñados pero **NO ejecutados**. Las 95 pruebas de las construcciones 1 a 3, 4.1 y 4.2 no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
+Los quince casos están diseñados pero **NO ejecutados**. Las 111 pruebas de las construcciones 1 a 3, 4.1, 4.2 y 5A no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
 
 | Evidencia de origen | Cubierta por | Estado |
 |---|---|---|

@@ -1,4 +1,4 @@
 /**
- * Contratos de entrada (request) de la API. Reservado para 4.3/5 (escritura/admin).
+ * Contratos de entrada (request) de la API (publicación de reseñas y operaciones admin futuras).
  */
 package com.melyfaciales.dto.request;

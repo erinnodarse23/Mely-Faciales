@@ -23,7 +23,7 @@ Navegación: [Modelo de diseño](03-modelo-de-diseno.md) · [Arquitectura](05-de
 | Integrar cada paquete | Componentes implementados | Paquete integrado y probado | Integrador |
 | Integrar el sistema | Paquetes integrados | Sistema ejecutable | Integrador |
 
-La disciplina se planificó en Sprint 0. En Sprint 1 se implementaron las construcciones 1 a 3, 4.1 y 4.2: entidades de dominio, repositorios JPA, almacenamiento de medios en disco, esquema PostgreSQL, generador de enlaces de WhatsApp, autenticación de administradoras, login web con Spring Security y 95 pruebas en verde (35 de la 1, 8 de la 2, 10 de la 3, 21 de la 4.1 y 21 de la 4.2). La construcción 4.2 cierra la API pública de lectura (catálogo/detalle/muro) y el modelo de datos de lectura (`MicroServicio`, N:M, `Servicio.precio`, `SobreMi`, `Resena.fecha`); 4.3+ y 5-6 siguen pendientes según `SPRINTBOARD.md` y el documento 10.
+La disciplina se planificó en Sprint 0. En Sprint 1 se implementaron las construcciones 1 a 3, 4.1 y 4.2: entidades de dominio, repositorios JPA, almacenamiento de medios en disco, esquema PostgreSQL, generador de enlaces de WhatsApp, autenticación de administradoras, login web con Spring Security y 111 pruebas en verde (35 de la 1, 8 de la 2, 10 de la 3, 21 de la 4.1, 21 de la 4.2 y 16 de la 5A). La construcción 4.2 cierra la API pública de lectura (catálogo/detalle/muro) y el modelo de datos de lectura; 5A implementa publicar/eliminar reseña con foto (API + CSRF cookie); 5B y 6 siguen pendientes según `SPRINTBOARD.md` y el documento 10.
 
 ## 2. Estructura del modelo de implementación
 Un paquete de implementación es el análogo físico de un paquete de diseño, no de un subsistema de diseño: agrupa componentes para poder integrarlos y probarlos por separado. Por eso los cinco subsistemas de diseño (`SubsistemaCatalogo`, `SubsistemaResenas`, `SubsistemaMedios`, `SubsistemaIdentidad` y `SubsistemaIntegraciones`) permanecen como agrupaciones lógicas multcapa y no se replican como paquetes de implementación. La implementación se organiza en seis paquetes: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`.
@@ -78,18 +78,18 @@ Esta vista complementa el modelo de despliegue documentado en `docs/05-descripci
 
 | Comprobación del modelo | Resultado |
 |---|---|
-| Cada clase del diseño tiene un fichero fuente correspondiente | Parcial: las construcciones 1 a 3 cubren entidades, repositorios, almacenamiento, el generador de WhatsApp y la autenticación; la construcción 4.1 agrega el login web real de CU-07 (`AuthController`, `SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, plantillas y `data.sql`); 4.2 agrega Controller/DTO.response/Service de lectura (catálogo/detalle/muro). La escritura/admin (`dto.request`) se incorpora en 4.3+/5. |
+| Cada clase del diseño tiene un fichero fuente correspondiente | Parcial: 1-3 cubren dominio/repos/storage/WhatsApp/auth; 4.1 agrega login web CU-07; 4.2 agrega lectura (catálogo/detalle/muro); 5A agrega publicar/eliminar reseña con foto (`dto.request`, CSRF cookie). CRUD/admin de catálogo/contenido (5B) y UI 6 quedan pendientes. |
 | Dependencias de import unidireccionales | Sí, según la sección 4; las previstas se activarán al crear esas clases. |
 | Objetos derivados 1:1 excluidos del diagrama | Sí, `.class`, JAR y `frontend/dist/` no se dibujan. |
 | Componentes agrupados en directorios por capa | Sí, seis paquetes de implementación más el cliente; la clase ejecutable queda en la raíz `com.melyfaciales`. |
 | Ejecutable y tablas visibles | Sí, con estereotipos `«executable»` y `«table»`. |
-| Alcance nuevo | Previsto para las 4.3+/5: `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y `Resena.fotoUrl` obligatoria; no implementado en las construcciones 1 a 3. |
+| Alcance nuevo | Lectura 4.2 implementada (`MicroServicio`, N:M, `Servicio.precio`, `SobreMi`). Publicar/eliminar reseña con foto implementado en 5A; gestión de catálogo/contenido (5B) pendiente. |
 | Estado de la construcción 1 | 35 pruebas JUnit 5 en verde: 4 de dominio, 12 de repositorios y 19 de almacenamiento; único artefacto `mely-faciales.jar`. |
 | Estado de la construcción 2 | 8 pruebas JUnit 5 del generador de WhatsApp en verde; 43 pruebas en total y único artefacto `mely-faciales.jar`. |
 | Estado de la construcción 3 | 10 pruebas unitarias JUnit 5 con Mockito de autenticación en verde; 53 pruebas en total y único artefacto `mely-faciales.jar`. |
-| Estado de la construcción 4.1 | Login web CU-07 con Spring Security en /acceso (POST autenticado por AutenticacionMely, límite de intentos, /panel protegido por rol ADMIN, CSRF activo, logout). 21 pruebas (14 AccesoWeb + 3 AutenticacionMely + 4 IntentosAcceso); total 95 con 4.2. |
+| Estado de la construcción 4.1 | Login web CU-07 con Spring Security en /acceso (POST autenticado por AutenticacionMely, límite de intentos, /panel protegido por rol ADMIN, CSRF activo, logout). 21 pruebas (14 AccesoWeb + 3 AutenticacionMely + 4 IntentosAcceso). |
 
 ## 7. Conclusión
-La estructura de implementación mantiene la arquitectura en capas del diseño, organiza el backend en seis paquetes con la convención estándar de Java en inglés y deja preparado el orden de integración descrito en `docs/10-plan-de-integracion.md`. Las construcciones 1 a 3, 4.1 y 4.2 están cerradas (95 pruebas); 4.3+ y 5-6 permanecen pendientes. La API pública de lectura y el modelo de datos de 4.2 ya están implementados; quedan pendientes la UI cliente, admin/CRUD y la validación backend de foto obligatoria en publicación de reseña (construcción 5).
+La estructura de implementación mantiene la arquitectura en capas del diseño, organiza el backend en seis paquetes con la convención estándar de Java en inglés y deja preparado el orden de integración descrito en `docs/10-plan-de-integracion.md`. Las construcciones 1 a 3, 4.1, 4.2 y 5A están cerradas (111 pruebas); 5B y 6 permanecen pendientes. La API de lectura (4.2) y la API de publicación/eliminación de reseñas con foto (5A) ya están implementadas; quedan pendientes la UI cliente y el CRUD/admin de catálogo/contenido (5B/6).
 
 Nota: la fila única de `sobre_mi` se resolverá en 4.3/5; mientras, `findFirstByOrderByIdAsc()` es determinista por id.

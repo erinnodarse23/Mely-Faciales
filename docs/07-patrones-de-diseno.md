@@ -1,11 +1,11 @@
 # Patrones de diseño aplicados
 
-> **Resumen ejecutivo.** Se documentan los patrones de diseño GoF aplicados en Mely Faciales y su relación con las clases del modelo de diseño. La lectura está implementada en 4.2; CRUD/foto/UI quedan para 4.3+/5.
+> **Resumen ejecutivo.** Se documentan los patrones de diseño GoF aplicados en Mely Faciales y su relación con las clases del modelo de diseño. La lectura 4.2 y la publicación/eliminación de reseñas 5A están implementadas; CRUD catálogo/UI quedan para 5B/6.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5 |
+| Estado | Aprobado para Sprint 0; lectura 4.2 y reseñas 5A implementadas; CRUD catálogo/UI en 5B/6 |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |

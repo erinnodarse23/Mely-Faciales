@@ -1,6 +1,6 @@
 # Modelo de Análisis del Sistema
 
-> **Resumen ejecutivo.** 8 casos de uso, 19 clases del análisis y 18 diagramas (1 global, 1 de paquetes, 8 de clases y 8 de colaboración). Los diagramas se referencian desde `images/diagramas de clases del analisis/`, salvo el modelo global, que se incrusta en la sección 3. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se documenta como lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5.
+> **Resumen ejecutivo.** 8 casos de uso, 19 clases del análisis y 18 diagramas (1 global, 1 de paquetes, 8 de clases y 8 de colaboración). Los diagramas se referencian desde `images/diagramas de clases del analisis/`, salvo el modelo global, que se incrusta en la sección 3. Lectura 4.2 y reseñas 5A implementadas; CRUD catálogo/UI en 5B/6.
 
 | Campo | Valor |
 |---|---|
@@ -28,10 +28,10 @@ Actores: Cliente (primario), Administradora = Mely (secundario), WhatsApp (siste
 |---|---|---|---|
 | CU-01 | Consultar catálogo de servicios y tratamientos | Cliente | Alta |
 | CU-02 | Ver detalle de servicio (micro-video, descripción y tratamientos) | Cliente | Alta |
-| CU-03 | Publicar reseña (foto obligatoria, valoración, servicio, comentario) | Cliente | Alta |
+| CU-03 | Publicar reseña (foto obligatoria, valoración, servicio, comentario) | Cliente | Alta (implementado 5A) |
 | CU-04 | Consultar muro de reseñas | Cliente | Alta |
 | CU-05 | Contactar por WhatsApp según servicio | Cliente | Alta |
-| CU-06 | Eliminar reseña | Administradora | Alta |
+| CU-06 | Eliminar reseña | Administradora | Alta (implementado 5A) |
 | CU-07 | Iniciar sesión | Administradora | Alta |
 | CU-08 | Gestionar servicios, tratamientos, precios y contenido «Sobre mí» sin volver a desplegar | Administradora | Media |
 

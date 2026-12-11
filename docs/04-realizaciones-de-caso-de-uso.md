@@ -1,11 +1,11 @@
 # Realizaciones de caso de uso — Diseño
 
-> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales. 4.1 (CU-07) y 4.2 (CU-01/CU-02/CU-04 lectura) implementadas; CRUD/foto/UI quedan para 4.3+/5.
+> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales. 4.1 (CU-07), 4.2 (CU-01/CU-02/CU-04 lectura) y 5A (CU-03/CU-06 publicar/eliminar reseña con foto) implementadas; CRUD catálogo/UI quedan para 5B/6.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | 4.1 y 4.2 implementadas; CRUD/foto/UI 4.3+/5 |
+| Estado | 4.1, 4.2 y 5A implementadas; CRUD catálogo/UI 5B/6 |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -32,13 +32,13 @@ Incluye `Publicacion` como fuente del micro-video o la imagen de portada; si no 
 - Colaboración: ![Colaboración CU-02](<images/realizaciones-de-caso-de-uso/CU-02-colaboracion-diseno.png>)
 - Mensajes: 1. GET /api/servicios/{id} · 2. obtenerDetalle(id) · 3. findById(id) · 4. findByServicioIdOrderByIdAsc(id) · 5. getMicroservicios() · alt hay video y tratamientos: DTO con precio, videoUrl y tratamientos, 200 OK · else sin video: DTO con imagenUrl · else sin tratamientos: DTO sin lista de tratamientos.
 
-### CU-03 — Publicar reseña
-`ResenaService` usa `MediaStorage` antes de persistir; la reseña nace con `estado=PUBLICADA`. La foto es obligatoria porque no hay registro de usuarios; una foto ausente o inválida devuelve error. Alcance previsto para la construcción 5.
+### CU-03 - Publicar reseña (implementado en 5A)
+`ResenaService` usa `MediaStorage` antes de persistir; la reseña nace con `estado=PUBLICADA`. La foto es obligatoria porque no hay registro de usuarios; una foto ausente o inválida devuelve error. Implementado en 5A (API escritura, 201/400/404).
 
 **Subsistema:** `SubsistemaResenas` + `SubsistemaMedios` · **Interfaz:** `GestionResenas` + `MediaStorage`
 - Clases: ![Clases CU-03](<images/realizaciones-de-caso-de-uso/CU-03-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-03](<images/realizaciones-de-caso-de-uso/CU-03-colaboracion-diseno.png>)
-- Mensajes: 1. POST /api/resenas · 2. publicar(datos) · alt datos válidos: validar; alt foto presente y válida: guardarFoto(foto) y fotoUrl; guardar(Resena), DTO, 201 Created · else foto ausente o inválida: 400 Bad Request · else datos inválidos: 400 Bad Request.
+- Mensajes: 1. POST /api/resenas (multipart datos+foto, CSRF cookie) · 2. publicar(datos,foto) · alt datos/foto válidos y servicio activo: guardarFoto(foto) y fotoUrl; guardar(Resena), DTO, 201 Created · else foto ausente o inválida: 400 Bad Request · else datos inválidos: 400 Bad Request · else servicio inexistente/inactivo: 404.
 
 ### CU-04 Consultar muro de reseñas (implementado en 4.2)
 Filtra por `EstadoResena.PUBLICADA`.
@@ -56,13 +56,13 @@ Filtra por `EstadoResena.PUBLICADA`.
 - Colaboración: ![Colaboración CU-05](<images/realizaciones-de-caso-de-uso/CU-05-colaboracion-diseno.png>)
 - Mensajes: 1. Pulsar CTA · 2. construir(servicio) · alt WhatsApp disponible: URL y abrir conversación · else sin WhatsApp: copiar +5355795510.
 
-### CU-06 — Eliminar reseña
-Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio.
+### CU-06 - Eliminar reseña (implementado en 5A)
+Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio. Implementado en 5A (DELETE admin, 204/401/404).
 
 **Subsistema:** `SubsistemaIdentidad` + `SubsistemaResenas` · **Interfaz:** `GestionIdentidad` + `GestionResenas`
 - Clases: ![Clases CU-06](<images/realizaciones-de-caso-de-uso/CU-06-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-06](<images/realizaciones-de-caso-de-uso/CU-06-colaboracion-diseno.png>)
-- Mensajes: 1. credenciales · alt credenciales válidas: Sesion ADMIN, seleccionar reseña, alt confirmación aceptada: confirmar, DELETE, eliminar, deleteById, 204 No Content y muro actualizado; else cancelación: operación cancelada · else credenciales inválidas: 401 Unauthorized.
+- Mensajes: 1. credenciales · alt credenciales válidas: Sesion ADMIN, seleccionar reseña, alt confirmación aceptada: confirmar, DELETE /api/resenas/{id} (CSRF), eliminar, deleteById, 204 No Content y muro actualizado; else cancelación: operación cancelada · else credenciales inválidas/no autenticado: 401/403 · else reseña inexistente: 404.
 
 ### CU-07 — Iniciar sesión
 `AuthController` (web) muestra `/acceso` y delega el POST a Spring Security; `AutenticacionMely` (`AuthenticationProvider`) aplica límite de intentos por IP (`IntentosAcceso`) y llama a `GestionIdentidad`/`AuthService.autenticar(usuarioFijo, clave)`. Si es válido crea `UsernamePasswordAuthenticationToken` con `ROLE_ADMIN` y redirige a `/panel`; si no, redirige a `/acceso?error` con mensaje genérico.
@@ -73,7 +73,7 @@ Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio.
 - Mensajes: 1. GET /acceso → 2. formulario (usuario fijo oculto + clave) → 3. POST /acceso → 4. AutenticacionMely.authenticate → 5. IntentosAcceso.comprobar/registrarFallo → 6. AuthService.autenticar(usuario fijo, clave) → alt credenciales válidas: token ROLE_ADMIN, 302 /panel → else inválidas o bloqueadas: 302 /acceso?error (mensaje genérico). Logout: POST /salir (CSRF) → 302 /acceso?salir.
 
 ### CU-08 — Gestionar servicios, tratamientos, precios y contenido «Sobre mí»
-Permite dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin volver a desplegar; el video se sube vía `MediaStorage`. La baja de un servicio es lógica (`activo = false`) para no perder reseñas por la FK RESTRICT. Alcance previsto para la construcción 5.
+Permite dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin volver a desplegar; el video se sube vía `MediaStorage`. La baja de un servicio es lógica (`activo = false`) para no perder reseñas por la FK RESTRICT. Implementado en 5A (API escritura, 201/400/404).
 
 **Subsistema:** `SubsistemaCatalogo` + `SubsistemaMedios` · **Interfaz:** `GestionServicios` + `MediaStorage`
 - Clases: ![Clases CU-08](<images/realizaciones-de-caso-de-uso/CU-08-clases-diseno.png>)
