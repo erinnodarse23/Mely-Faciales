@@ -62,7 +62,7 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 
 La implementación usa la convención estándar de Java en inglés. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, en `service` el generador de enlaces de WhatsApp y la autenticación de administradoras, y en `controller` `AuthController` (login web 4.1); `dto` incorpora records de lectura (`CatalogoDto`, `ServicioDetalleDto`, `ResenaDto`, etc.) en 4.2; la escritura/admin se implementará en construcciones siguientes. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 
-El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto`, la gestión de servicios, tratamientos, precios y «Sobre mí». Todo ello está lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5 y no forma parte de las construcciones 1 a 3.
+El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto`, la gestión de servicios, tratamientos, precios y «Sobre mí». Todo ello tiene lectura implementada en 4.2; la gestión, la foto y la UI quedan para 4.3+/5 y no forman parte de las construcciones 1 a 3.
 
 ![Paquetes del diseño](<images/modelo-de-diseno/paquetes-diseno.png>)
 
@@ -78,7 +78,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 
 **Propuesta detallada — SubsistemaResenas.** Proporciona `GestionResenas` al resto del sistema. Contiene el controlador, el servicio, el repositorio y la entidad. Depende de `MediaStorage` del `SubsistemaMedios` para guardar la foto obligatoria, sin que el controlador conozca detalles de almacenamiento.
 
-**Propuesta detallada — SubsistemaCatalogo (ampliación implementada en 4.2 (lectura)).** Incorpora la entidad `MicroServicio` y la relación N:M con `Servicio` mediante `servicio_microservicio`, además de la entidad `SobreMi`. La administradora podrá dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin redesplegar. Forma parte de las construcciones 4 y 5.
+**Propuesta detallada - SubsistemaCatalogo (ampliación implementada en 4.2, lectura).** Incorpora la entidad `MicroServicio` y la relación N:M con `Servicio` mediante `servicio_microservicio`, además de la entidad `SobreMi`. La lectura está implementada en 4.2; la alta/edición/baja de servicios y tratamientos, el cambio de precios y la edición de «Sobre mí» quedan para 4.3+/5. Forma parte de las construcciones 4 y 5.
 
 ![Subsistema de reseñas](<images/modelo-de-diseno/subsistema-resenas.png>)
 
@@ -92,7 +92,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 | `GestionIdentidad` | `autenticar` |
 | `GeneradorEnlacesWhatsApp` | `construir(servicio)` |
 
-No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar` rechaza foto ausente o inválida; las operaciones de gestión de `GestionServicios` están lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5.
+No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar` rechaza foto ausente o inválida; las operaciones de `GestionServicios` tienen lectura implementada en 4.2; la gestión queda para 4.3+/5.
 
 ![Interfaces de aplicación](<images/modelo-de-diseno/interfaces-aplicacion.png>)
 
@@ -112,7 +112,7 @@ No son interfaces gráficas: son contratos de aplicación entre subsistemas. La 
 | `CI_WhatsApp` | `WhatsAppLinkGenerator` | Implementación de `GeneradorEnlacesWhatsApp` en `com.melyfaciales.service` |
 | `CE_Administradora` | `Administradora` | `@Entity` JPA en `com.melyfaciales.domain` |
 
-Las clases del diseño especifican visibilidad, atributos, tipos y operaciones con sintaxis del lenguaje elegido. `MicroServicio`, `SobreMi`, `Servicio.precio` y la foto obligatoria de `Resena` son previstos para las construcciones 4 y 5; no están implementados en la construcción 1.
+Las clases del diseño especifican visibilidad, atributos, tipos y operaciones con sintaxis del lenguaje elegido. `MicroServicio`, `SobreMi`, `Servicio.precio` y la foto obligatoria de `Resena` tienen lectura implementada en 4.2; la gestión queda para 4.3+/5.
 
 ![Modelo de diseño global](<images/modelo-de-diseno/modelo-diseno-clases.png>)
 

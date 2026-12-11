@@ -37,7 +37,7 @@ La tabla siguiente resume los tres objetivos específicos y las siete prácticas
 | SG3 Establecer la integridad | SP3.2 Auditorías de configuración | Lista de chequeo con 68 referencias de imagen vigentes y 0 rutas rotas | Aplicado |
 
 ## 2. Motivación y conceptos
-La configuración del software reúne los productos de trabajo de Sprint 0 y sus descripciones, de modo que cada entrega pueda reconstruirse y explicarse. El proyecto todavía no tiene código en ejecución: hoy se controla la documentación y queda prevista la incorporación del código de Sprint 1.
+La configuración del software reúne los productos de trabajo de Sprint 0 y sus descripciones, de modo que cada entrega pueda reconstruirse y explicarse. El Sprint 1 está en curso con 1-3, 4.1 y 4.2 implementadas; la incorporación del código queda controlada bajo la misma convención.
 
 | Concepto | Definición aplicada al proyecto |
 |---|---|

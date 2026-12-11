@@ -21,7 +21,7 @@ Navegación: [Modelo de diseño](03-modelo-de-diseno.md) · [Patrones](07-patron
 |---|---|
 | `Servicio`, `MicroServicio`, `SobreMi`, `Publicacion`, `Resena`, `Administradora` | `Sesion`, `ServicioDTO`, `MicroServicioDTO`, `SobreMiDTO`, `ResenaDTO`, `WhatsAppLinkGenerator`, controladores y servicios |
 
-Una clase compuesta por otras persistentes también lo es; por eso `Publicacion` se persiste como parte de `Servicio`. `MicroServicio` es persistente y se relaciona N:M con `Servicio` mediante la tabla de unión `servicio_microservicio`; un tratamiento puede pertenecer a varios servicios grandes. `SobreMi` almacena el primer bloque editable de la página. Las instancias calculadas y los DTO no se almacenan. `MicroServicio`, `SobreMi`, `Servicio.precio` y `Resena.fotoUrl` obligatoria están previstos para las construcciones 4 y 5.
+Una clase compuesta por otras persistentes también lo es; por eso `Publicacion` se persiste como parte de `Servicio`. `MicroServicio` es persistente y se relaciona N:M con `Servicio` mediante la tabla de unión `servicio_microservicio`; un tratamiento puede pertenecer a varios servicios grandes. `SobreMi` almacena el primer bloque editable de la página. Las instancias calculadas y los DTO no se almacenan. La lectura está implementada en 4.2; gestión 4.3+/5.
 
 ## 2. Mapeo objeto-relacional
 | Clase | Tabla | Primary key | Columnas y conversiones |
@@ -74,7 +74,7 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 
 El esquema se versiona en Git junto al código que lo consume en Sprint 1: cada cambio de columna o restricción queda en el mismo commit y se comprueba contra la base de prueba antes de integrarse. No se introduce una herramienta de migración adicional; la evidencia es el propio historial y el modelo relacional referenciado.
 
-`precio`, `microservicios`, `servicio_microservicio`, `sobre_mi` y `resenas.foto_url NOT NULL` están previstos para las construcciones 4 y 5. El `schema.sql` de la construcción 1 conserva solo las cuatro tablas actuales (`servicios`, `publicaciones`, `resenas`, `administradoras`) y no crea estas estructuras.
+`schema.sql` ya crea `microservicios`, `servicio_microservicio`, `sobre_mi`, `servicios.precio` y `resenas.fecha`; las cuatro tablas originales se mantienen.
 
 ## 3. Modelo relacional
 ![Modelo relacional](<images/base-de-datos/modelo-relacional.png>)
@@ -90,8 +90,8 @@ El esquema se versiona en Git junto al código que lo consume en Sprint 1: cada 
 - Se usa PostgreSQL relacional en lugar de una BD orientada a objetos: cubre el dominio sin dependencias propietarias ni riesgo de vendor lock-in.
 
 ## 5. Trazabilidad
-El modelo relacional da soporte a RF-01 a RF-12: RF-03 con foto obligatoria, RF-08 con gestión de servicios, tratamientos, precios y «Sobre mí», RF-10 con `sobre_mi`, RF-11 con `microservicios` y RF-12 con la relación N:M `servicio_microservicio`. También respalda los mecanismos de persistencia y autorización documentados en `docs/05-descripcion-de-la-arquitectura.md`. Las tablas y columnas nuevas están previstas para las construcciones 4 y 5.
+El modelo relacional da soporte a RF-01 a RF-12: RF-03 con foto obligatoria, RF-08 con gestión de servicios, tratamientos, precios y «Sobre mí», RF-10 con `sobre_mi`, RF-11 con `microservicios` y RF-12 con la relación N:M `servicio_microservicio`. También respalda los mecanismos de persistencia y autorización documentados en `docs/05-descripcion-de-la-arquitectura.md`. La lectura está implementada en 4.2; gestión 4.3+/5.
 
 
 Nota: la fila única de `sobre_mi` se resolverá en 4.3/5; mientras, `findFirstByOrderByIdAsc()` es determinista por id. Índices futuros (no creados aún):
-esenas(estado, fecha DESC, id DESC), publicaciones(servicio_id).
+Nota: la fila única de `sobre_mi` se resolverá en 4.3/5; mientras, `findFirstByOrderByIdAsc()` es determinista por id. Índices futuros (no creados aún): `resenas(estado, fecha DESC, id DESC)` y `publicaciones(servicio_id)`.

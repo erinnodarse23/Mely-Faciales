@@ -1,6 +1,6 @@
 # Plan de integración
 
-> **Resumen ejecutivo.** Plan de construcciones para integrar incrementalmente los ocho casos de uso de Mely Faciales en Sprint 1, partiendo de los seis paquetes de implementación de `docs/09-modelo-de-implementacion.md`. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se incorpora como previsto en las construcciones 4 y 5.
+> **Resumen ejecutivo.** Plan de construcciones para integrar incrementalmente los ocho casos de uso de Mely Faciales en Sprint 1, partiendo de los seis paquetes de implementación de `docs/09-modelo-de-implementacion.md`. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se incorpora con lectura implementada en 4.2; gestión en 4.3+/5.
 
 | Campo | Valor |
 |---|---|
@@ -52,7 +52,7 @@ Los seis paquetes se integran de abajo hacia arriba. La clase ejecutable `MelyFa
 | 5 | CU-03, CU-06, CU-08 | `ResenaService.publicar`, foto obligatoria, gestión de servicios, tratamientos, precios y «Sobre mí», borrado lógico y edición (previsto) | Flujo publicar → listar → eliminar, alta y edición de servicios y tratamientos, y edición de «Sobre mí» sin redespliegue | CP-03-01 a CP-03-10 con JUnit 5 sobre la API REST y CP-B-01 a CP-B-05 con JUnit 5 + Mockito; gestión y borrado lógico sin CP numerado, verificados en el flujo de esta construcción |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Smoke test del flujo crítico catálogo → reseña → WhatsApp contra la API desplegada | Humo E2E del flujo crítico; Vitest en el cliente; los 15 CP se ejecutan con JUnit 5 en la construcción 5; evidencia en Git |
 
-Cada construcción adiciona sus componentes a la anterior; ninguna incorpora un componente sin su prueba unitaria correspondiente. Las construcciones 1 a 3 están completadas; las construcciones 4 a 6 permanecen pendientes. Las entidades `MicroServicio` y `SobreMi`, la relación N:M, `Servicio.precio` y la foto obligatoria de `Resena` están previstas para las construcciones 4 y 5; no se implementan en esta tanda.
+Las construcciones 1 a 3, 4.1 y 4.2 están completadas (95 pruebas). Las construcciones 4.3+, 5 y 6 quedan pendientes.
 
 ## 5. Criterios de aceptación de la integración
 - El resultado de cada construcción es ejecutable y se puede demostrar al final de la iteración.
