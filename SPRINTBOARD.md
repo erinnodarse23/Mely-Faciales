@@ -118,6 +118,8 @@ Endurecimiento de las construcciones 1 a 3: 53 pruebas en total (35 de la constr
 
 Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP, logout POST `/salir` -> `/acceso?salir` y `/panel` protegido por rol ADMIN. 21 pruebas (14 AccesoWeb + 3 AutenticacionMely + 4 IntentosAcceso); base incluida en el total de 95 pruebas y único JAR `mely-faciales.jar`.
 
+Construcción 4.2 verificada (CU-01/CU-02/CU-04, API lectura): endpoints GET /api/servicios, /api/servicios/{id}, /api/resenas; dominio/esquema MicroServicio, SobreMi, Servicio.precio (opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL); DTOs/servicios/repositorios de lectura. 21 pruebas de 4.2 en el total (2 ResenaController + 3 ServicioController + 2 CatalogoDominio + 5 CatalogoRepositorio + 2 ResenaService + 7 ServicioService); 95 pruebas en total y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1 y 4.2 Done; 4.3+ pendientes.
+
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.
 
