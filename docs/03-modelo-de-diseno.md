@@ -1,11 +1,11 @@
 # Modelo de Diseño del Sistema
 
-> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5.
+> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como lectura implementada en 4.2; escritura de reseñas en 5A; CRUD de catálogo en 5B y UI en 6.
 
 | Campo | Valor |
 |---|---|
 | Versión | 2.4 |
-| Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1; alcance nuevo lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5 |
+| Estado | Aprobado para Sprint 0; paquetes alineados en Sprint 1; lectura 4.2 y reseñas 5A implementadas; CRUD catálogo 5B y UI 6 pendientes |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -60,9 +60,9 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 | Infraestructura | `com.melyfaciales.infrastructure` | Almacenamiento de medios y configuración | Aislar detalles técnicos |
 | Dominio | `com.melyfaciales.domain` | Entidades, enums y reglas | Representar Mely Faciales |
 
-La implementación usa la convención estándar de Java en inglés. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, en `service` el generador de enlaces de WhatsApp y la autenticación de administradoras, y en `controller` `AuthController` (login web 4.1); `dto.response` incorpora los records de salida de lectura (`CatalogoResponse`, `ServicioDetalleResponse`, `ResenaResponse`, etc.) en 4.2 y `dto.request` queda reservado para entrada/escritura de 4.3/5. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
+La implementación usa la convención estándar de Java en inglés. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, en `service` el generador de enlaces de WhatsApp y la autenticación de administradoras, y en `controller` `AuthController` (login web 4.1); `dto.response` incorpora los records de salida de lectura (`CatalogoResponse`, `ServicioDetalleResponse`, `ResenaResponse`, etc.) en 4.2 y `dto.request` incorpora `CrearResenaRequest` (escritura de reseñas, 5A). La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 
-El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto.response`, la lectura de servicios, tratamientos, precios y «Sobre mí». Todo ello tiene lectura implementada en 4.2; la gestión, la foto y la UI (con `dto.request`) quedan para 4.3+/5 y no forman parte de las construcciones 1 a 3.
+El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto.response`, la lectura de servicios, tratamientos, precios y «Sobre mí». La lectura está implementada en 4.2 y la escritura de reseñas (foto obligatoria) en 5A; la gestión de catálogo y la UI quedan para 5B/6.
 
 ![Paquetes del diseño](<images/modelo-de-diseno/paquetes-diseno.png>)
 
@@ -78,7 +78,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 
 **Propuesta detallada — SubsistemaResenas.** Proporciona `GestionResenas` al resto del sistema. Contiene el controlador, el servicio, el repositorio y la entidad. Depende de `MediaStorage` del `SubsistemaMedios` para guardar la foto obligatoria, sin que el controlador conozca detalles de almacenamiento.
 
-**Propuesta detallada - SubsistemaCatalogo (ampliación implementada en 4.2, lectura).** Incorpora la entidad `MicroServicio` y la relación N:M con `Servicio` mediante `servicio_microservicio`, además de la entidad `SobreMi`. La lectura está implementada en 4.2; la alta/edición/baja de servicios y tratamientos, el cambio de precios y la edición de «Sobre mí» quedan para 4.3+/5. Forma parte de las construcciones 4 y 5.
+**Propuesta detallada - SubsistemaCatalogo (ampliación implementada en 4.2, lectura).** Incorpora la entidad `MicroServicio` y la relación N:M con `Servicio` mediante `servicio_microservicio`, además de la entidad `SobreMi`. La lectura está implementada en 4.2; la alta/edición/baja de servicios y tratamientos, el cambio de precios y la edición de «Sobre mí» quedan para 5B. Forma parte de las construcciones 4 y 5.
 
 ![Subsistema de reseñas](<images/modelo-de-diseno/subsistema-resenas.png>)
 
@@ -112,7 +112,7 @@ No son interfaces gráficas: son contratos de aplicación entre subsistemas. La 
 | `CI_WhatsApp` | `WhatsAppLinkGenerator` | Implementación de `GeneradorEnlacesWhatsApp` en `com.melyfaciales.service` |
 | `CE_Administradora` | `Administradora` | `@Entity` JPA en `com.melyfaciales.domain` |
 
-Las clases del diseño especifican visibilidad, atributos, tipos y operaciones con sintaxis del lenguaje elegido. `MicroServicio`, `SobreMi`, `Servicio.precio` y la foto obligatoria de `Resena` tienen lectura implementada en 4.2; la gestión queda para 4.3+/5.
+Las clases del diseño especifican visibilidad, atributos, tipos y operaciones con sintaxis del lenguaje elegido. `MicroServicio`, `SobreMi`, `Servicio.precio` y la foto obligatoria de `Resena` tienen lectura implementada en 4.2; la escritura de reseñas con foto está implementada en 5A; la gestión de catálogo queda para 5B.
 
 ![Modelo de diseño global](<images/modelo-de-diseno/modelo-diseno-clases.png>)
 

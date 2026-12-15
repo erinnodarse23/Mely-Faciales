@@ -1,11 +1,11 @@
 # Extracción de requisitos funcionales y no funcionales
 
-> **Resumen ejecutivo.** Se identifican 12 requisitos funcionales y 10 no funcionales para la web publicitaria de Mely Faciales. Son la entrada al modelado UML del proyecto y se planifican en `SPRINTBOARD.md` bajo Scrum. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria queda marcado como lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5.
+> **Resumen ejecutivo.** Se identifican 12 requisitos funcionales y 10 no funcionales para la web publicitaria de Mely Faciales. Son la entrada al modelado UML del proyecto y se planifican en `SPRINTBOARD.md` bajo Scrum. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria queda marcado como lectura implementada en 4.2; CRUD/foto/UI en 5B/6.
 
 | Campo | Valor |
 |---|---|
 | Versi�n | 1.3 |
-| Estado | Aprobado para Sprint 0; 4.2 cerrada (API lectura); 4.3+ y 5-6 pendientes |
+| Estado | Aprobado para Sprint 0; 4.2 cerrada (API lectura); 5A implementada; 5B y 6 pendientes |
 | Actualizado | 2026-12-10 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -96,7 +96,7 @@ Prioridad: MoSCoW (Must / Should / Could).
 | RF-11 | CU-01 / CU-08 | 1 | 4 y 5 |
 | RF-12 | CU-02 / CU-08 | 1 | 4 y 5 |
 
-RF-10, RF-11 y RF-12: lectura implementada en 4.2; gestión 4.3+/5.
+RF-10, RF-11 y RF-12: lectura implementada en 4.2; gestión de catálogo pendiente en 5B y UI en 6.
 
 ## 8. Requisitos excluidos explícitamente
 - Sistema de agenda o reserva de citas (fuera de alcance en esta fase).

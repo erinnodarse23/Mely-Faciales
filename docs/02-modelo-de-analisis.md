@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Versión | 1.2 |
-| Estado | Aprobado para Sprint 0; alcance nuevo lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5 |
+| Estado | Aprobado para Sprint 0; lectura 4.2 y reseñas 5A implementadas; CRUD catálogo 5B y UI 6 pendientes |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -64,11 +64,11 @@ Paquetes: `Paquete_Interfaz` (Boundary), `Paquete_Negocio` (Control), `Paquete_D
 | Entidad | CE_Servicio | Dominio | id, nombre, descripción, videoUrl, imagenUrl, precio, activo |
 | Entidad | CE_MicroServicio | Dominio | id, nombre, descripción breve, videoUrl, orden, activo |
 | Entidad | CE_SobreMi | Dominio | dirección, frase, fotoUrl |
-| Entidad | CE_Reseña | Dominio | id, nombreClienta, servicio, valoración, comentario, fotoUrl (obligatoria), estado, fecha (implementada en 4.2 (lectura); gestión/foto/UI en 4.3+/5) |
+| Entidad | CE_Reseña | Dominio | id, nombreClienta, servicio, valoración, comentario, fotoUrl (obligatoria), estado, fecha (lectura 4.2; publicación/eliminación 5A; UI 6) |
 | Entidad | CE_Publicacion | Dominio | Galería: tipo FOTO/VIDEO, url, descripción |
 | Entidad | CE_Administradora | Dominio | usuario, nombre, rol |
 
-`CE_Servicio` y `CE_MicroServicio` se relacionan en N:M mediante la tabla de unión `servicio_microservicio`: un tratamiento puede pertenecer a varios servicios grandes. `CE_SobreMi` alimenta el primer bloque de la página. Estas clases y relaciones están implementadas en 4.2 (lectura); gestión/foto/UI en 4.3+/5; no existen aún en el código de la construcción 1.
+`CE_Servicio` y `CE_MicroServicio` se relacionan en N:M mediante la tabla de unión `servicio_microservicio`: un tratamiento puede pertenecer a varios servicios grandes. `CE_SobreMi` alimenta el primer bloque de la página. Estas clases y relaciones están implementadas en 4.2 (lectura); gestión de catálogo en 5B y UI en 6.
 
 **Diagrama global:** ![Modelo global de clases del análisis](<images/diagramas de clases del analisis/clases/modelo-analisis-clases.png>)
 
@@ -146,7 +146,7 @@ Actor: Administradora. Postcondición: catálogo, tratamientos, precios y «Sobr
 - [x] CU-07: válida / inválida / ya activa
 - [x] CU-08: servicios / tratamientos / precios / «Sobre mí» / video inválido / baja lógica / error
 
-El alcance de CU-01, CU-02 y CU-04 (lectura API) está implementado en 4.2; CU-03 (publicación con foto) y CU-08 siguen previstos para construcciones siguientes. Los diagramas de análisis ya incluyen `CE_MicroServicio` y `CE_SobreMi`.
+El alcance de CU-01, CU-02 y CU-04 (lectura API) está implementado en 4.2; CU-03 (publicación con foto) está implementado en 5A; CU-08 (gestión de catálogo) queda previsto para 5B. Los diagramas de análisis ya incluyen `CE_MicroServicio` y `CE_SobreMi`.
 
 ## 7. Conclusiones
 - El Modelo de Análisis es un modelo de objetos conceptual que analiza los requisitos mediante su refinamiento y estructuración.

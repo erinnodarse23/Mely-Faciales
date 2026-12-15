@@ -96,7 +96,7 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 | Modelos de mejora revisados | Done |
 
 ## Sprint 1 — Implementación
-**Objetivo:** abrir la iteración con la base técnica del backend Spring Boot, el generador de enlaces de WhatsApp (CU-05), el login web real de CU-07 en `/acceso` y la API pública de lectura (4.2), dejando el sistema ejecutable y probado antes de incorporar UI cliente/admin y CRUD (4.3+, 5-6).
+**Objetivo:** abrir la iteración con la base técnica del backend Spring Boot, el generador de enlaces de WhatsApp (CU-05), el login web real de CU-07 en `/acceso` y la API pública de lectura (4.2), dejando el sistema ejecutable y probado antes de incorporar UI cliente/admin y CRUD (5B y 6).
 
 | Construcción | Casos de uso | Componentes que se suman | Estado |
 |---|---|---|---|
@@ -104,11 +104,11 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 | 2 | CU-05 | `GeneradorEnlacesWhatsApp` y `WhatsAppLinkGenerator` con su prueba unitaria | Done |
 | 3 | CU-07 | `AuthService`, `GestionIdentidad`, `Sesion` y regla de rol `ADMIN` | Done |
 | 4.1 | CU-07 | Login web/admin, seguridad, CSRF, intentos | Done |
-| 4.2 | CU-01, CU-02, CU-04 | API pública de lectura (catálogo/detalle/muro) | Done (lectura); 4.3+/5 pendientes |
+| 4.2 | CU-01, CU-02, CU-04 | API pública de lectura (catálogo/detalle/muro) | Done (lectura); 5B y 6 pendientes |
 | 5 | CU-03, CU-06, CU-08 | `ResenaService.publicar`, foto obligatoria (5A), eliminación admin (5A), gestión de servicios, tratamientos, precios y «Sobre mí» (5B previsto) | Parcial (5A Done; 5B pendiente) |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Por hacer |
 
-Nota histórica (cierre construcción 1): 22 pruebas JUnit 5 en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) y único JAR `mely-faciales.jar`. Los paquetes `domain`, `repository` e `infrastructure` quedaron implementados; `controller`, `service` y `dto` solo contenían `package-info.java` al cerrar esa construcción. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria quedó entonces previsto para 4 y 5; las entidades/tablas de lectura se crearon después en 4.2 (ver nota de 4.2).
+Nota histórica (cierre construcción 1): 22 pruebas JUnit 5 en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) y único JAR `mely-faciales.jar`. Los paquetes `domain`, `repository` e `infrastructure` quedaron implementados; `controller`, `service` y `dto` solo contenían `package-info.java` al cerrar esa construcción. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria quedó entonces diferido a 4 y 5; las entidades/tablas de lectura se crearon después en 4.2 (ver nota de 4.2).
 
 Construcción 2 verificada: 4 pruebas unitarias del generador de WhatsApp (26 en total) y único JAR `mely-faciales.jar`.
 
@@ -118,7 +118,7 @@ Endurecimiento de las construcciones 1 a 3: 53 pruebas en total (35 de la constr
 
 Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP, logout POST `/salir` -> `/acceso?salir` y `/panel` protegido por rol ADMIN. 21 pruebas (14 AccesoWeb + 3 AutenticacionMely + 4 IntentosAcceso); base incluida en el total de 111 pruebas y único JAR `mely-faciales.jar`.
 
-Construcción 4.2 verificada (CU-01/CU-02/CU-04, API lectura): endpoints GET /api/servicios, /api/servicios/{id}, /api/resenas; dominio/esquema MicroServicio, SobreMi, Servicio.precio (opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL); DTOs/servicios/repositorios de lectura. 21 pruebas de 4.2 en el total (2 ResenaController + 3 ServicioController + 2 CatalogoDominio + 5 CatalogoRepositorio + 2 ResenaService + 7 ServicioService); 111 pruebas en total y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1 y 4.2 Done; 4.3+ pendientes.
+Construcción 4.2 verificada (CU-01/CU-02/CU-04, API lectura): endpoints GET /api/servicios, /api/servicios/{id}, /api/resenas; dominio/esquema MicroServicio, SobreMi, Servicio.precio (opcional, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL); DTOs/servicios/repositorios de lectura. 21 pruebas de 4.2 en el total (2 ResenaController + 3 ServicioController + 2 CatalogoDominio + 5 CatalogoRepositorio + 2 ResenaService + 7 ServicioService); 111 pruebas en total y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1, 4.2 y 5A Done; 5B y 6 pendientes.
 
 Construcción 5A verificada (CU-03/CU-06, API reseñas escritura): POST /api/resenas (multipart datos+foto, validación, honeypot, CSRF cookie) -> 201/400/404; DELETE /api/resenas/{id} (ADMIN + CSRF) -> 204/404; GET /api/csrf expone token. Seguridad: CSRF por CookieCsrfTokenRepository (XSRF-TOKEN), POST público /api/resenas, DELETE solo ADMIN, CORS property-gated (mely.cors.origenes). 16 pruebas nuevas (13 ResenaEscrituraTest + 3 ResenaServiceTest); 111 pruebas en total y único JAR `mely-faciales.jar`. 5B (CU-08) pendiente.
 

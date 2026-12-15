@@ -57,7 +57,7 @@ Filtra por `EstadoResena.PUBLICADA`.
 - Mensajes: 1. Pulsar CTA · 2. construir(servicio) · alt WhatsApp disponible: URL y abrir conversación · else sin WhatsApp: copiar +5355795510.
 
 ### CU-06 - Eliminar reseña (implementado en 5A)
-Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio. Implementado en 5A (DELETE admin, 204/401/404).
+Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio. Implementado en 5A (DELETE admin): 204 al eliminar, 404 si no existe; sin sesión el form login redirige 302 a `/acceso`, y una sesión no ADMIN recibe 403.
 
 **Subsistema:** `SubsistemaIdentidad` + `SubsistemaResenas` · **Interfaz:** `GestionIdentidad` + `GestionResenas`
 - Clases: ![Clases CU-06](<images/realizaciones-de-caso-de-uso/CU-06-clases-diseno.png>)

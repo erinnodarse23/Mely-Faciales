@@ -36,7 +36,7 @@ Un patrón es una solución probada y reutilizable a un problema frecuente. Su u
 
 **Repository.** Si la lógica de negocio consultara JPA directamente, cambiar la fuente de datos obligaría a modificar los servicios; los repositorios encapsulan esa consulta. Se descarta escribir los accesos dentro de los servicios porque mezclaría reglas de negocio con detalles de persistencia; aterriza en `ServicioRepository`, `ResenaRepository`, `PublicacionRepository`, `MicroServicioRepository` y `SobreMiRepository` del documento 03.
 
-Estos cinco patrones se usan porque explican decisiones ya tomadas, no por obligación: si una abstracción no resolviera un problema concreto, se dejaría fuera. `MicroServicio` y `SobreMi` se incorporan con lectura en 4.2; gestión en 4.3+/5.
+Estos cinco patrones se usan porque explican decisiones ya tomadas, no por obligación: si una abstracción no resolviera un problema concreto, se dejaría fuera. `MicroServicio` y `SobreMi` se incorporan con lectura en 4.2; gestión de catálogo en 5B.
 
 ## 3. Diagrama de clases con los patrones aplicados
 ![Patrones aplicados](<images/patrones-de-diseno/patrones-aplicados.png>)

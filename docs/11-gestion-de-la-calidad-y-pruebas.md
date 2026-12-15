@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Versión | 1.4 |
-| Estado | 1-3, 4.1 y 4.2 verificadas; 4.3+/5/6 previstas |
+| Estado | 1-3, 4.1, 4.2 y 5A verificadas; 5B y 6 previstas |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -87,7 +87,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 | Nivel | Objetivo | Momento | Estado |
 |---|---|---|---|
 | Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas en las construcciones 1 a 3, 4.1, 4.2 y 5A: 111 pruebas JUnit 5 en verde (35 + 8 + 10 + 21 + 21 + 16) |
-| Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Ejecutada en 4.1 (14 pruebas web) y 4.2 (19 pruebas API lectura); preparada para 4.3+ y 5 |
+| Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Ejecutada en 4.1 (14 pruebas web), 4.2 (19 pruebas API lectura) y 5A (13 integración / 3 unitarias de reseñas); preparada para 5B |
 | Regresión | Repetir un subconjunto de pruebas ante cada cambio | Sprint 1 | Preparado para Sprint 1 |
 | Humo | Revisar rápido el flujo crítico de extremo a extremo | Sprint 1 | Referencia para Sprint 1 |
 | Sistema | Ejercitar el sistema ensamblado por completo | Sprint 2 | Referencia para Sprint 2 |
@@ -185,7 +185,7 @@ Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. 
 | CP-03-09 | Comentario con acentos y caracteres especiales | Enviar `POST /api/resenas` y consultar el muro | `201 Created`; el texto se muestra sin alterar | RNF-10, RF-04, CU-03 |
 | CP-03-10 | Campo señuelo rellenado; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RNF-05, CU-03 |
 
-La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a RF-12) se verificará en las construcciones 4.3+/5 con pruebas de API; no se añaden ni se quitan CP numerados. La foto obligatoria se cubre con CP-03-04, CP-03-05 y CP-B-05.
+La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a RF-12) se verificará en la construcción 5B con pruebas de API; no se añaden ni se quitan CP numerados. La foto obligatoria se cubre con CP-03-04, CP-03-05 y CP-B-05 y quedó verificada en 5A.
 
 | Capa | Herramienta | Qué cubre | Estado |
 |---|---|---|---|

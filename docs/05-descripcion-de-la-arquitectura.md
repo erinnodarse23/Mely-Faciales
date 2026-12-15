@@ -1,11 +1,11 @@
 # Descripción de la arquitectura
 
-> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5.
+> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como lectura implementada en 4.2; escritura de reseñas en 5A; CRUD de catálogo en 5B y UI en 6.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; alcance nuevo lectura implementada en 4.2; CRUD/foto/UI en 4.3+/5 |
+| Estado | Aprobado para Sprint 0; lectura 4.2 y reseñas 5A implementadas; CRUD catálogo 5B y UI 6 pendientes |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -48,7 +48,7 @@ Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a
 | Cliente | Componentes React y DTO de interfaz | Build del frontend en el navegador |
 | Servidor Web | Interfaz de usuario estática | HTML, CSS y JavaScript generados por Vite |
 | Servidor de Aplicaciones | `ServicioController`, `ResenaController`, `AuthController`, servicios, repositorios, `MediaStorage`; gestión de tratamientos, precios y «Sobre mí» (lectura 4.2; CRUD pendiente) | `mely-faciales.jar` más volumen de medios |
-| Servidor de Datos | Entidades `Servicio`, `MicroServicio`, `SobreMi`, `Publicacion`, `Resena`, `Administradora`; tabla de unión `servicio_microservicio` (lectura 4.2 implementada; gestión 4.3+/5) | Esquema `mely_faciales` en PostgreSQL |
+| Servidor de Datos | Entidades `Servicio`, `MicroServicio`, `SobreMi`, `Publicacion`, `Resena`, `Administradora`; tabla de unión `servicio_microservicio` (lectura 4.2 implementada; gestión de catálogo 5B) | Esquema `mely_faciales` en PostgreSQL |
 
 ### 1.4 Mecanismos de diseño
 | Mecanismo | Elementos del proyecto | Requisito atendido |
@@ -60,5 +60,5 @@ Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a
 | Almacenamiento de medios | `MediaStorage` y `DiscoMediaStorage` | RF-03, RF-08, RNF-09 |
 | Generación de enlaces | `GeneradorEnlacesWhatsApp`, `WhatsAppLinkGenerator` | RF-05 |
 
-Estos mecanismos refinan los mecanismos de análisis y se aplican de forma homogénea en todos los casos de uso. Las entidades y tablas de tratamientos, precios y «Sobre mí» están implementadas en 4.2 (lectura); gestión/foto/UI en 4.3+/5; el despliegue de la construcción 1 solo contiene las cuatro tablas actuales.
+Estos mecanismos refinan los mecanismos de análisis y se aplican de forma homogénea en todos los casos de uso. Las entidades y tablas de tratamientos, precios y «Sobre mí» están implementadas en 4.2 (lectura); la escritura de reseñas con foto en 5A; la gestión de catálogo y UI quedan para 5B/6. El despliegue de la construcción 1 solo contenía las cuatro tablas iniciales.
 

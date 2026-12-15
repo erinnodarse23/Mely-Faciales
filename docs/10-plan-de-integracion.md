@@ -1,11 +1,11 @@
 # Plan de integración
 
-> **Resumen ejecutivo.** Plan de construcciones para integrar incrementalmente los ocho casos de uso de Mely Faciales en Sprint 1, partiendo de los seis paquetes de implementación de `docs/09-modelo-de-implementacion.md`. Las construcciones 1-3, 4.1 y 4.2 (lectura) están completadas; la gestión 4.3+/5 y la demo 6 quedan pendientes.
+> **Resumen ejecutivo.** Plan de construcciones para integrar incrementalmente los ocho casos de uso de Mely Faciales en Sprint 1, partiendo de los seis paquetes de implementación de `docs/09-modelo-de-implementacion.md`. Las construcciones 1-3, 4.1, 4.2 y 5A están completadas; la gestión 5B y la demo 6 quedan pendientes.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.4 |
-| Estado | 1-3, 4.1 y 4.2 completadas; 4.3+, 5 y 6 pendientes |
+| Estado | 1-3, 4.1, 4.2 y 5A completadas; 5B y 6 pendientes |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -64,4 +64,4 @@ Las construcciones 1 a 3, 4.1, 4.2 y 5A están completadas (111 pruebas). Las co
 - Los medios se almacenan fuera de la base de datos, en el volumen definido en el modelo de despliegue.
 
 ## 6. Trazabilidad
-El plan cubre RF-01 a RF-12 y los casos de uso CU-01 a CU-08, y se apoya en los seis paquetes de implementación, el modelo relacional y los patrones documentados en los documentos 07, 08 y 09. La lectura de RF-10, RF-11, RF-12 y de las ampliaciones de RF-03/RF-08 está implementada en 4.2; su gestión queda para 4.3+/5.
+El plan cubre RF-01 a RF-12 y los casos de uso CU-01 a CU-08, y se apoya en los seis paquetes de implementación, el modelo relacional y los patrones documentados en los documentos 07, 08 y 09. La lectura de RF-10, RF-11, RF-12 y de las ampliaciones de RF-03/RF-08 está implementada en 4.2; la publicación/eliminación de reseñas en 5A; su gestión de catálogo (CU-08) queda para 5B y la UI para 6.

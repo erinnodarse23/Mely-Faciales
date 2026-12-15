@@ -1,11 +1,11 @@
 # Diseño de la base de datos
 
-> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. La lectura está implementada en 4.2; la gestión queda para 4.3+/5.
+> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. La lectura está implementada en 4.2; la escritura de reseñas en 5A; la gestión de catálogo queda para 5B.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | 1-3, 4.1 y 4.2 implementadas; lectura implementada en 4.2; gestión 4.3+/5 |
+| Estado | 1-3, 4.1, 4.2 y 5A implementadas; gestión de catálogo 5B pendiente |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -21,7 +21,7 @@ Navegación: [Modelo de diseño](03-modelo-de-diseno.md) · [Patrones](07-patron
 |---|---|
 | `Servicio`, `MicroServicio`, `SobreMi`, `Publicacion`, `Resena`, `Administradora` | `Sesion`, `ServicioDTO`, `MicroServicioDTO`, `SobreMiDTO`, `ResenaDTO`, `WhatsAppLinkGenerator`, controladores y servicios |
 
-Una clase compuesta por otras persistentes también lo es; por eso `Publicacion` se persiste como parte de `Servicio`. `MicroServicio` es persistente y se relaciona N:M con `Servicio` mediante la tabla de unión `servicio_microservicio`; un tratamiento puede pertenecer a varios servicios grandes. `SobreMi` almacena el primer bloque editable de la página. Las instancias calculadas y los DTO no se almacenan. La lectura está implementada en 4.2; gestión 4.3+/5.
+Una clase compuesta por otras persistentes también lo es; por eso `Publicacion` se persiste como parte de `Servicio`. `MicroServicio` es persistente y se relaciona N:M con `Servicio` mediante la tabla de unión `servicio_microservicio`; un tratamiento puede pertenecer a varios servicios grandes. `SobreMi` almacena el primer bloque editable de la página. Las instancias calculadas y los DTO no se almacenan. La lectura está implementada en 4.2; la escritura de reseñas en 5A; gestión de catálogo en 5B.
 
 ## 2. Mapeo objeto-relacional
 | Clase | Tabla | Primary key | Columnas y conversiones |
@@ -90,7 +90,7 @@ El esquema se versiona en Git junto al código que lo consume en Sprint 1: cada 
 - Se usa PostgreSQL relacional en lugar de una BD orientada a objetos: cubre el dominio sin dependencias propietarias ni riesgo de vendor lock-in.
 
 ## 5. Trazabilidad
-El modelo relacional da soporte a RF-01 a RF-12: RF-03 con foto obligatoria, RF-08 con gestión de servicios, tratamientos, precios y «Sobre mí», RF-10 con `sobre_mi`, RF-11 con `microservicios` y RF-12 con la relación N:M `servicio_microservicio`. También respalda los mecanismos de persistencia y autorización documentados en `docs/05-descripcion-de-la-arquitectura.md`. La lectura está implementada en 4.2; gestión 4.3+/5.
+El modelo relacional da soporte a RF-01 a RF-12: RF-03 con foto obligatoria, RF-08 con gestión de servicios, tratamientos, precios y «Sobre mí», RF-10 con `sobre_mi`, RF-11 con `microservicios` y RF-12 con la relación N:M `servicio_microservicio`. También respalda los mecanismos de persistencia y autorización documentados en `docs/05-descripcion-de-la-arquitectura.md`. La lectura está implementada en 4.2; la escritura de reseñas en 5A; la gestión de catálogo en 5B.
 
 
-Nota: la fila única de `sobre_mi` se resolverá en 4.3/5; mientras, `findFirstByOrderByIdAsc()` es determinista por id. Índices futuros (no creados aún): `resenas(estado, fecha DESC, id DESC)` y `publicaciones(servicio_id)`.
+Nota: la fila única de `sobre_mi` se resolverá en 5B; mientras, `findFirstByOrderByIdAsc()` es determinista por id. Índices futuros (no creados aún): `resenas(estado, fecha DESC, id DESC)` y `publicaciones(servicio_id)`.
