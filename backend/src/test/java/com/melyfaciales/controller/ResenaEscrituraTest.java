@@ -6,6 +6,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
@@ -141,11 +143,24 @@ class ResenaEscrituraTest {
     }
 
     @Test
-    void deleteSinAutenticacionEsRechazado() throws Exception {
+    void deleteSinAutenticacionDevuelve401Json() throws Exception {
         UUID id = crearResena();
-        int status = mockMvc.perform(delete("/api/resenas/{id}", id).with(csrf()))
-                .andReturn().getResponse().getStatus();
-        assertThat(status).isIn(302, 401, 403);
+        mockMvc.perform(delete("/api/resenas/{id}", id).with(csrf()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.error").value("No autenticado"));
+        assertThat(resenaRepository.existsById(id)).isTrue();
+    }
+
+    @Test
+    void deleteConUsuarioNoAdminDevuelve403Json() throws Exception {
+        UUID id = crearResena();
+        mockMvc.perform(delete("/api/resenas/{id}", id)
+                        .with(csrf())
+                        .with(user("ana").roles("USER")))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.error").value("Acceso denegado"));
         assertThat(resenaRepository.existsById(id)).isTrue();
     }
 
