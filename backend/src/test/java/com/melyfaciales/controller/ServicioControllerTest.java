@@ -37,8 +37,8 @@ class ServicioControllerTest {
     @Test
     void listaCatalogo() throws Exception {
         when(servicios.listarSobreMi()).thenReturn(new SobreMiResponse("Dir", "Frase", "foto.jpg"));
-        when(servicios.listarActivos()).thenReturn(List.of(new ServicioResumenResponse(UUID.randomUUID(), "Facial", "d", "img.jpg", new BigDecimal("10.00"))));
-        when(servicios.listarTratamientosActivos()).thenReturn(List.of(new MicroServicioResponse(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1)));
+        when(servicios.listarActivos()).thenReturn(List.of(new ServicioResumenResponse(UUID.randomUUID(), "Facial", "d", "img.jpg", new BigDecimal("10.00"), true)));
+        when(servicios.listarTratamientosActivos()).thenReturn(List.of(new MicroServicioResponse(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1, true)));
 
         mockMvc.perform(get("/api/servicios"))
                 .andExpect(status().isOk())
@@ -61,7 +61,7 @@ class ServicioControllerTest {
         UUID id = UUID.randomUUID();
         when(servicios.obtenerDetalle(id)).thenReturn(new ServicioDetalleResponse(
                 id, "Facial", "d", "img.jpg", "video.mp4", new BigDecimal("10.00"),
-                List.of(new MicroServicioResponse(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1)),
+                List.of(new MicroServicioResponse(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1, true)),
                 List.of(new PublicacionResponse(UUID.randomUUID(), TipoPublicacion.VIDEO, "video.mp4", "v"))));
 
         mockMvc.perform(get("/api/servicios/" + id))

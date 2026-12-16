@@ -42,6 +42,18 @@ public class MicroServicio {
         this.activo = activo;
     }
 
+    public void actualizar(String nombre, String descripcion, String videoUrl, int orden, boolean activo) {
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.videoUrl = videoUrl;
+        this.orden = orden;
+        this.activo = activo;
+    }
+
+    public void desactivar() {
+        this.activo = false;
+    }
+
     public UUID getId() {
         return id;
     }

@@ -1,12 +1,12 @@
 # Plan de integración
 
-> **Resumen ejecutivo.** Plan de construcciones para integrar incrementalmente los ocho casos de uso de Mely Faciales en Sprint 1, partiendo de los seis paquetes de implementación de `docs/09-modelo-de-implementacion.md`. Las construcciones 1-3, 4.1, 4.2 y 5A están completadas; la gestión 5B y la demo 6 quedan pendientes.
+> **Resumen ejecutivo.** Plan de construcciones para integrar incrementalmente los ocho casos de uso de Mely Faciales en Sprint 1, partiendo de los seis paquetes de implementación de `docs/09-modelo-de-implementacion.md`. Las construcciones 1-3, 4.1, 4.2, 5A y 5B están completadas; la demo/UI 6 queda pendiente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.4 |
-| Estado | 1-3, 4.1, 4.2 y 5A completadas; 5B y 6 pendientes |
-| Actualizado | 2026-12-05 |
+| Estado | 1-3, 4.1, 4.2, 5A y 5B completadas; 6 pendiente |
+| Actualizado | 2026-12-16 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -49,10 +49,10 @@ Los seis paquetes se integran de abajo hacia arriba. La clase ejecutable `MelyFa
 | 3 | CU-07 | `GestionIdentidad`, `AuthService`, `Sesion`, `Administradora` y regla de rol `ADMIN` | Inicio de sesión válido e inválido con respuesta esperada | Sin CP numerado; 10 pruebas unitarias de inicio de sesión válido, usuario con espacios, usuario recortado verificado, clave incorrecta, usuario inexistente, clave no configurada, usuario en blanco/nulo, clave en blanco/nula, clave Unicode y rol nulo con JUnit 5 |
 | 4.1 | CU-07 (web) | `AuthController` (web), `SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, Thymeleaf (`acceso.html`, `panel.html`), `data.sql` | Login web en `/acceso`, redirección a `/panel`, rechazo de credenciales/bloqueo y protección por rol/CSRF | 21 pruebas JUnit 5/MockMvc (4 IntentosAcceso, 3 AutenticacionMely, 14 AccesoWeb, incluye logout/sesión/CSRF y guardas API); sin CP numerado |
 | 4.2 | CU-01, CU-02, CU-04 | Controladores REST, DTO, `ServicioService`, `ResenaService`, API del catálogo y del muro, `MicroServicio`, relación N:M `servicio_microservicio`, carrusel, servicio desplegable y bloque «Sobre mí» | La API responde catálogo, detalle con tratamientos, muro de reseñas y contenido «Sobre mí» | Done (API lectura): 21 pruebas JUnit 5 de 4.2 en el total acumulado (dominio/repositorio/servicio/controlador). UI cliente sigue en 6. |
-| 5A (Done) / 5B (pendiente) | CU-03, CU-06, CU-08 | 5A: `ResenaService.publicar/eliminar`, foto obligatoria, CSRF cookie, `POST/DELETE /api/resenas`, manejo JSON 401/403 en `/api/**`. 5B: gestión de servicios, tratamientos, precios y «Sobre mí», borrado lógico y edición (previsto) | 5A: publicar (201/400/404) y eliminar admin (204/404); 401/403 JSON en `/api/**`; 302 solo en páginas HTML. 5B: alta/edición/baja lógica de catálogo | 5A: 16 pruebas JUnit 5 (13 ResenaEscrituraTest + 3 ResenaServiceTest). 5B: CP-03/CP-B y pruebas de gestión pendientes. |
+| 5A (Done) / 5B (Done) | CU-03, CU-06, CU-08 | 5A: `ResenaService.publicar/eliminar`, foto obligatoria, CSRF cookie, `POST/DELETE /api/resenas`, manejo JSON 401/403 en `/api/**`. 5B: CRUD admin de servicios/microservicios/Sobre mí (multipart `datos` + imagen/video/foto opcional), baja lógica (`activo=false`), upsert Sobre mí, `MediaStorage`. | 5A: publicar (201/400/404) y eliminar admin (204/404); 401/403 JSON en `/api/**`; 302 solo en páginas HTML. 5B: admin crea/actualiza/desactiva (201/200/204), 400 validación/media/parte faltante, 401/403 JSON, 404 inexistente; catálogo público solo activos. | 5A: 16 pruebas JUnit 5 (13 ResenaEscrituraTest + 3 ResenaServiceTest). 5B: 12 pruebas MockMvc (CatalogoAdminTest) + ajustes de contrato (`activo` en DTOs) y ServicioServiceTest; total 124. |
 | 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Smoke test del flujo crítico catálogo → reseña → WhatsApp contra la API desplegada | Humo E2E del flujo crítico; Vitest en el cliente; los 15 CP se ejecutan con JUnit 5 en la construcción 5; evidencia en Git |
 
-Las construcciones 1 a 3, 4.1, 4.2 y 5A están completadas (111 pruebas). Las construcciones 5B y 6 quedan pendientes.
+Las construcciones 1 a 3, 4.1, 4.2, 5A y 5B están completadas (124 pruebas). La construcción 6 queda pendiente.
 
 ## 5. Criterios de aceptación de la integración
 - El resultado de cada construcción es ejecutable y se puede demostrar al final de la iteración.
@@ -64,4 +64,4 @@ Las construcciones 1 a 3, 4.1, 4.2 y 5A están completadas (111 pruebas). Las co
 - Los medios se almacenan fuera de la base de datos, en el volumen definido en el modelo de despliegue.
 
 ## 6. Trazabilidad
-El plan cubre RF-01 a RF-12 y los casos de uso CU-01 a CU-08, y se apoya en los seis paquetes de implementación, el modelo relacional y los patrones documentados en los documentos 07, 08 y 09. La lectura de RF-10, RF-11, RF-12 y de las ampliaciones de RF-03/RF-08 está implementada en 4.2; la publicación/eliminación de reseñas en 5A; su gestión de catálogo (CU-08) queda para 5B y la UI para 6.
+El plan cubre RF-01 a RF-12 y los casos de uso CU-01 a CU-08, y se apoya en los seis paquetes de implementación, el modelo relacional y los patrones documentados en los documentos 07, 08 y 09. La lectura de RF-10, RF-11, RF-12 y de las ampliaciones de RF-03/RF-08 está implementada en 4.2; la publicación/eliminación de reseñas en 5A; la gestión de catálogo y Sobre mí (CU-08) en 5B; la UI queda para 6.

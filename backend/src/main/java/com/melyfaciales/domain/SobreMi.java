@@ -34,6 +34,12 @@ public class SobreMi {
         this.fotoUrl = fotoUrl;
     }
 
+    public void actualizar(String direccion, String frase, String fotoUrl) {
+        this.direccion = direccion;
+        this.frase = frase;
+        this.fotoUrl = fotoUrl;
+    }
+
     public UUID getId() {
         return id;
     }

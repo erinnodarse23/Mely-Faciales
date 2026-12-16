@@ -36,7 +36,7 @@ La EDT se deriva de la arquitectura en capas de `docs/03-modelo-de-diseno.md` y 
 | Domain, Repository e Infrastructure | Entidades, repositorios, `DiscoMediaStorage` y esquema de PostgreSQL | Construcción 1 del documento 10 |
 | Service | `WhatsAppLinkGenerator` (construcción 2); `ServicioService` y `ResenaService` de lectura implementados en 4.2; publicación/eliminación de reseñas en 5A; gestión de servicios, tratamientos, precios y «Sobre mí» pendiente en 5B | Construcciones 2, 4 y 5 del documento 10 |
 | Controller, DTO y cliente | Controladores REST, DTO, cliente React, carrusel de tratamientos, servicio desplegable y bloque «Sobre mí» (lectura 4.2 y escritura de reseñas 5A implementadas; gestión catálogo 5B y UI 6 pendientes) | Construcciones 4 y 6 del documento 10 |
-| Datos y medios | PostgreSQL, volumen externo de fotos y micro-videos, `microservicios`, `servicio_microservicio`, `sobre_mi` y `precio` (lectura 4.2 y foto obligatoria de reseñas 5A implementadas; gestión catálogo 5B pendiente) | Documentos 05 y 08 |
+| Datos y medios | PostgreSQL, volumen externo de fotos y micro-videos, `microservicios`, `servicio_microservicio`, `sobre_mi` y `precio` (lectura 4.2, reseñas 5A y gestión admin catálogo/Sobre mí 5B implementadas) | Documentos 05 y 08 |
 | Cierre y operación | Despliegue y decisión de hosting pendiente | ADR pendiente para Sprint 2 |
 
 La estimación se alimenta de entradas ya presentes en el proyecto. CMMI PP organiza esas entradas en SG1, SG2 y SG3.

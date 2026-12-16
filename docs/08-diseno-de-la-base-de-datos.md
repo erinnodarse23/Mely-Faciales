@@ -1,11 +1,11 @@
 # Diseño de la base de datos
 
-> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. La lectura está implementada en 4.2; la escritura de reseñas en 5A; la gestión de catálogo queda para 5B.
+> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. La lectura está implementada en 4.2; la escritura de reseñas en 5A; la gestión admin de catálogo/Sobre mí en 5B.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | 1-3, 4.1, 4.2 y 5A implementadas; gestión de catálogo 5B pendiente |
+| Estado | 1-3, 4.1, 4.2, 5A y 5B implementadas; UI 6 pendiente |
 | Actualizado | 2026-12-03 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |

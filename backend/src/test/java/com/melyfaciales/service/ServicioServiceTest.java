@@ -13,6 +13,7 @@ import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.domain.SobreMi;
 import com.melyfaciales.domain.TipoPublicacion;
 import com.melyfaciales.dto.response.ServicioDetalleResponse;
+import com.melyfaciales.infrastructure.MediaStorage;
 import com.melyfaciales.repository.MicroServicioRepository;
 import com.melyfaciales.repository.PublicacionRepository;
 import com.melyfaciales.repository.ServicioRepository;
@@ -39,7 +40,7 @@ class ServicioServiceTest {
         microservicios = mock(MicroServicioRepository.class);
         sobreMi = mock(SobreMiRepository.class);
         publicaciones = mock(PublicacionRepository.class);
-        service = new ServicioService(servicios, microservicios, sobreMi, publicaciones);
+        service = new ServicioService(servicios, microservicios, sobreMi, publicaciones, mock(MediaStorage.class));
     }
 
     @Test

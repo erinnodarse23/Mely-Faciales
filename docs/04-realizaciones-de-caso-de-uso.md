@@ -1,12 +1,12 @@
 # Realizaciones de caso de uso — Diseño
 
-> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales. 4.1 (CU-07), 4.2 (CU-01/CU-02/CU-04 lectura) y 5A (CU-03/CU-06 publicar/eliminar reseña con foto) implementadas; CRUD catálogo/UI quedan para 5B/6.
+> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales. 4.1 (CU-07), 4.2 (CU-01/CU-02/CU-04 lectura), 5A (CU-03/CU-06 publicar/eliminar reseña con foto) y 5B (CU-08 gestión de catálogo/Sobre mí) implementadas; la UI queda para 6.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | 4.1, 4.2 y 5A implementadas; CRUD catálogo/UI 5B/6 |
-| Actualizado | 2026-12-03 |
+| Estado | 4.1, 4.2, 5A y 5B implementadas; UI pendiente (6) |
+| Actualizado | 2026-12-16 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -72,11 +72,11 @@ Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio. I
 - Colaboración: ![Colaboración CU-07](<images/realizaciones-de-caso-de-uso/CU-07-colaboracion-diseno.png>)
 - Mensajes: 1. GET /acceso → 2. formulario (usuario fijo oculto + clave) → 3. POST /acceso → 4. AutenticacionMely.authenticate → 5. IntentosAcceso.comprobar/registrarFallo → 6. AuthService.autenticar(usuario fijo, clave) → alt credenciales válidas: token ROLE_ADMIN, 302 /panel → else inválidas o bloqueadas: 302 /acceso?error (mensaje genérico). Logout: POST /salir (CSRF) → 302 /acceso?salir.
 
-### CU-08 — Gestionar servicios, tratamientos, precios y contenido «Sobre mí»
-Permite dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin volver a desplegar; el video se sube vía `MediaStorage`. La baja de un servicio es lógica (`activo = false`) para no perder reseñas por la FK RESTRICT. Implementado en 5A (API escritura, 201/400/404).
+### CU-08 — Gestionar servicios, tratamientos, precios y contenido «Sobre mí» (implementado en 5B)
+Permite dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin volver a desplegar; el video se sube vía `MediaStorage`. La baja es lógica (`activo = false`) para no perder reseñas por la FK RESTRICT. Implementado en 5B: CRUD admin con multipart (`datos` + imagen/video/foto opcional según caso), validación, 401/403 JSON en `/api/**` y 404 si no existe.
 
 **Subsistema:** `SubsistemaCatalogo` + `SubsistemaMedios` · **Interfaz:** `GestionServicios` + `MediaStorage`
 - Clases: ![Clases CU-08](<images/realizaciones-de-caso-de-uso/CU-08-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-08](<images/realizaciones-de-caso-de-uso/CU-08-colaboracion-diseno.png>)
-- Mensajes: 1. Gestionar contenido · 2. POST/PUT /api/servicios · 3. POST/PUT /api/microservicios · 4. PUT /api/sobre-mi · 5. actualizar · alt contenido válido: alt con video: guardarVideo(opcional) y videoUrl, else solo texto: mantener video anterior; guardar(servicio o microservicio), DTO, 200 OK y contenido actualizado · else error al guardar: 500. La baja de servicio usa DELETE lógico con `activo = false`.
+- Mensajes: 1. Gestionar contenido · 2. POST/PUT/DELETE /api/servicios (ADMIN+CSRF) · 3. POST/PUT/DELETE /api/microservicios (ADMIN+CSRF) · 4. PUT/GET admin /api/sobre-mi · 5. actualizar · alt contenido válido: imagen/video opcional reemplaza la anterior (eliminación best-effort tras commit), si no se envía se conserva; guardar, DTO, 200/201 (o 204 en baja lógica) y contenido actualizado · else validación/media/parte faltante: 400 · else no autenticado/no ADMIN: 401/403 JSON · else no existe: 404. La baja usa `activo = false`; el catálogo público solo lista activos.
 

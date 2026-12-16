@@ -55,4 +55,4 @@ Esta vista web complementa, sin sustituir, la realización tecnológica de CU-07
 - `cl_Inicio` enlaza por hipervínculo con `cl_Login`; `sp_Login` construye la página cliente con `<<Build>>`; `Form_Login` envía sus campos a `sp_Auth` con `<<submit>>`; `sp_Auth` delega en `AuthService` y redirige a `sp_PanelAdmin` con `<<redirect>>`, que construye `cl_PanelAdmin`.
 - Flujos alternos: credenciales inválidas devuelven 401 y sesión ya activa muestra el mensaje correspondiente.
 
-> Nota (2026-12-10): 4.2 implementó la API pública de lectura (catálogo/detalle/muro); 5A implementó la escritura de reseñas; CRUD admin de catálogo queda para 5B y UI cliente para 6.
+> Nota (2026-12-16): 4.2 implementó la API pública de lectura (catálogo/detalle/muro); 5A implementó la escritura de reseñas; 5B implementó la gestión admin de catálogo/Sobre mí por API. La UI cliente queda para 6.

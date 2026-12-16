@@ -92,7 +92,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 | `GestionIdentidad` | `autenticar` |
 | `GeneradorEnlacesWhatsApp` | `construir(servicio)` |
 
-No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar/eliminar` están implementadas en 5A (foto obligatoria y borrado admin); las operaciones de `GestionServicios` tienen lectura implementada en 4.2 y su gestión queda para 5B.
+No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar/eliminar` están implementadas en 5A (foto obligatoria y borrado admin); `GestionServicios` tiene lectura implementada en 4.2 y gestión admin implementada en 5B (CRUD/baja lógica/Sobre mí).
 
 ![Interfaces de aplicación](<images/modelo-de-diseno/interfaces-aplicacion.png>)
 
@@ -112,7 +112,7 @@ No son interfaces gráficas: son contratos de aplicación entre subsistemas. La 
 | `CI_WhatsApp` | `WhatsAppLinkGenerator` | Implementación de `GeneradorEnlacesWhatsApp` en `com.melyfaciales.service` |
 | `CE_Administradora` | `Administradora` | `@Entity` JPA en `com.melyfaciales.domain` |
 
-Las clases del diseño especifican visibilidad, atributos, tipos y operaciones con sintaxis del lenguaje elegido. `MicroServicio`, `SobreMi`, `Servicio.precio` y la foto obligatoria de `Resena` tienen lectura implementada en 4.2; la escritura de reseñas con foto está implementada en 5A; la gestión de catálogo queda para 5B.
+Las clases del diseño especifican visibilidad, atributos, tipos y operaciones con sintaxis del lenguaje elegido. `MicroServicio`, `SobreMi`, `Servicio.precio` y la foto obligatoria de `Resena` tienen lectura implementada en 4.2; la escritura de reseñas con foto está implementada en 5A; la gestión de catálogo está implementada en 5B.
 
 ![Modelo de diseño global](<images/modelo-de-diseno/modelo-diseno-clases.png>)
 

@@ -1,6 +1,6 @@
 # Modelo de implementación
 
-> **Resumen ejecutivo.** Se estructura el modelo de implementación de Mely Faciales a partir del modelo de diseño: seis paquetes de implementación alineados con los paquetes de diseño, sus dependencias de import y los componentes físicos con valor arquitectónico. El plan de construcciones se documenta en `docs/10-plan-de-integracion.md`. La lectura 4.2 está implementada (controller/dto.response/service de catálogo y muro); `dto.request` y la escritura de reseñas existen desde 5A (`CrearResenaRequest`), y el CRUD admin de catálogo (CU-08) queda para 5B.
+> **Resumen ejecutivo.** Se estructura el modelo de implementación de Mely Faciales a partir del modelo de diseño: seis paquetes de implementación alineados con los paquetes de diseño, sus dependencias de import y los componentes físicos con valor arquitectónico. El plan de construcciones se documenta en `docs/10-plan-de-integracion.md`. La lectura 4.2 está implementada (controller/dto.response/service de catálogo y muro); `dto.request` y la escritura de reseñas existen desde 5A; la gestión admin de catálogo/Sobre mí (CU-08) está implementada en 5B.
 
 | Campo | Valor |
 |---|---|

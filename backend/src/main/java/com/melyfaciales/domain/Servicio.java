@@ -62,6 +62,25 @@ public class Servicio {
         this.activo = activo;
     }
 
+    public void actualizar(String nombre, String descripcion, String imagenUrl, BigDecimal precio, boolean activo) {
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.imagenUrl = imagenUrl;
+        this.precio = precio;
+        this.activo = activo;
+    }
+
+    public void reemplazarMicroservicios(Set<MicroServicio> nuevos) {
+        this.microservicios.clear();
+        if (nuevos != null) {
+            this.microservicios.addAll(nuevos);
+        }
+    }
+
+    public void desactivar() {
+        this.activo = false;
+    }
+
     public UUID getId() {
         return id;
     }

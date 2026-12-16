@@ -45,8 +45,11 @@ public class SecurityConfig {
                         .requestMatchers("/panel").hasRole("ADMIN")
                         .requestMatchers("/", "/acceso", "/error", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/servicios/*", "/api/resenas", "/api/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/resenas").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/api/resenas/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/servicios", "/api/microservicios").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/servicios/*", "/api/microservicios/*", "/api/sobre-mi").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/resenas/*", "/api/servicios/*", "/api/microservicios/*").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/acceso")
