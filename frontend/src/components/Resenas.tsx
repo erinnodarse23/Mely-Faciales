@@ -30,6 +30,7 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
   const [preview, setPreview] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState('');
   const [estado, setEstado] = useState<Estado>(estadoInicial);
+  const [formularioAbierto, setFormularioAbierto] = useState(false);
 
   const errores = useMemo(() => {
     const e: Record<string, string> = {};
@@ -48,6 +49,26 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
     setPreview(archivo ? URL.createObjectURL(archivo) : null);
   };
 
+  const limpiarCampos = () => {
+    setNombre('');
+    setServicioId('');
+    setValoracion(5);
+    setComentario('');
+    seleccionarFoto(null);
+    setHoneypot('');
+  };
+
+  const abrirFormulario = () => {
+    setEstado(estadoInicial);
+    setFormularioAbierto(true);
+  };
+
+  const cerrarFormulario = () => {
+    setEstado(estadoInicial);
+    limpiarCampos();
+    setFormularioAbierto(false);
+  };
+
   const enviar = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setEstado({ ...estadoInicial, error: valido ? null : 'Revisa los campos marcados.' });
@@ -56,7 +77,8 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
     try {
       await crearResena({ nombreClienta: nombre.trim(), servicioId, valoracion, comentario: comentario.trim(), honeypot, foto });
       setEstado({ ...estadoInicial, exito: '¡Gracias! Tu reseña quedó pendiente de publicación.' });
-      setNombre(''); setServicioId(''); setValoracion(5); setComentario(''); seleccionarFoto(null); setHoneypot('');
+      limpiarCampos();
+      setFormularioAbierto(false);
       onPublicada();
     } catch (error) {
       const apiError = error as { message?: string; campos?: Record<string, string> };
@@ -93,57 +115,69 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
         </div>
       )}
 
-      <div className="formulario-resena">
-        <h3>Déjame tu reseña</h3>
-        <p>Tu foto y tu opinión alegran mi día. La publicaré después de revisarla.</p>
-        <form onSubmit={enviar} noValidate>
-          <div className="campo">
-            <label htmlFor="nombre-clienta">Nombre</label>
-            <input id="nombre-clienta" value={nombre} onChange={(e) => setNombre(e.target.value)} aria-invalid={Boolean(errores.nombre || estado.campos.nombre)} aria-describedby="error-nombre" />
-            {(errores.nombre || estado.campos.nombre) && <p className="campo-error" id="error-nombre" role="alert">{errores.nombre || estado.campos.nombre}</p>}
-          </div>
-          <div className="campo">
-            <label htmlFor="servicio-resena">Servicio</label>
-            <select id="servicio-resena" value={servicioId} onChange={(e) => setServicioId(e.target.value)} aria-invalid={Boolean(errores.servicioId || estado.campos.servicioId)} aria-describedby="error-servicio">
-              <option value="">Selecciona un servicio</option>
-              {servicios.map((servicio) => <option value={servicio.id} key={servicio.id}>{servicio.nombre}</option>)}
-            </select>
-            {(errores.servicioId || estado.campos.servicioId) && <p className="campo-error" id="error-servicio" role="alert">{errores.servicioId || estado.campos.servicioId}</p>}
-          </div>
-          <fieldset className="campo">
-            <legend>Valoración</legend>
-            <div className="valoracion-opciones">
-              {[1, 2, 3, 4, 5].map((numero) => (
-                <label key={numero} className="valoracion-opcion">
-                  <input type="radio" name="valoracion" value={numero} checked={valoracion === numero} onChange={() => setValoracion(numero)} />
-                  <span>{numero} ★</span>
-                </label>
-              ))}
+      {!formularioAbierto && (
+        <div className="accion-resena">
+          <button type="button" className="btn btn-primary" onClick={abrirFormulario}>Agregar reseña</button>
+        </div>
+      )}
+
+      {estado.exito && <p className="success-box" role="status">{estado.exito}</p>}
+
+      {formularioAbierto && (
+        <div className="formulario-resena">
+          <h3>Déjame tu reseña</h3>
+          <p>Tu foto y tu opinión alegran mi día. La publicaré después de revisarla.</p>
+          <form onSubmit={enviar} noValidate>
+            <div className="campo">
+              <label htmlFor="nombre-clienta">Nombre</label>
+              <input id="nombre-clienta" value={nombre} onChange={(e) => setNombre(e.target.value)} aria-invalid={Boolean(errores.nombre || estado.campos.nombre)} aria-describedby="error-nombre" />
+              {(errores.nombre || estado.campos.nombre) && <p className="campo-error" id="error-nombre" role="alert">{errores.nombre || estado.campos.nombre}</p>}
             </div>
-          </fieldset>
-          <div className="campo">
-            <label htmlFor="comentario">Comentario</label>
-            <textarea id="comentario" rows={4} maxLength={LIMITE} value={comentario} onChange={(e) => setComentario(e.target.value)} aria-invalid={Boolean(errores.comentario || estado.campos.comentario)} aria-describedby="contador-comentario error-comentario" />
-            <p className="contador" id="contador-comentario">{comentario.length}/{LIMITE}</p>
-            {(errores.comentario || estado.campos.comentario) && <p className="campo-error" id="error-comentario" role="alert">{errores.comentario || estado.campos.comentario}</p>}
-          </div>
-          <div className="campo">
-            <label htmlFor="foto">Foto</label>
-            <input id="foto" type="file" accept="image/*" onChange={(e) => seleccionarFoto(e.target.files?.[0] ?? null)} aria-invalid={Boolean(errores.foto || estado.campos.foto)} aria-describedby="error-foto" />
-            {preview && <img src={preview} alt="Vista previa de tu foto" className="foto-preview" />}
-            {(errores.foto || estado.campos.foto) && <p className="campo-error" id="error-foto" role="alert">{errores.foto || estado.campos.foto}</p>}
-          </div>
-          <div className="honeypot" aria-hidden="true">
-            <label htmlFor="honeypot">No llenar</label>
-            <input id="honeypot" type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
-          </div>
-          {estado.error && <p className="error-box" role="alert">{estado.error}</p>}
-          {estado.exito && <p className="success-box" role="status">{estado.exito}</p>}
-          <button type="submit" className="btn btn-primary" disabled={estado.cargando}>
-            {estado.cargando ? 'Publicando…' : 'Publicar reseña'}
-          </button>
-        </form>
-      </div>
+            <div className="campo">
+              <label htmlFor="servicio-resena">Servicio</label>
+              <select id="servicio-resena" value={servicioId} onChange={(e) => setServicioId(e.target.value)} aria-invalid={Boolean(errores.servicioId || estado.campos.servicioId)} aria-describedby="error-servicio">
+                <option value="">Selecciona un servicio</option>
+                {servicios.map((servicio) => <option value={servicio.id} key={servicio.id}>{servicio.nombre}</option>)}
+              </select>
+              {(errores.servicioId || estado.campos.servicioId) && <p className="campo-error" id="error-servicio" role="alert">{errores.servicioId || estado.campos.servicioId}</p>}
+            </div>
+            <fieldset className="campo">
+              <legend>Valoración</legend>
+              <div className="valoracion-opciones">
+                {[1, 2, 3, 4, 5].map((numero) => (
+                  <label key={numero} className="valoracion-opcion">
+                    <input type="radio" name="valoracion" value={numero} checked={valoracion === numero} onChange={() => setValoracion(numero)} />
+                    <span>{numero} ★</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="campo">
+              <label htmlFor="comentario">Comentario</label>
+              <textarea id="comentario" rows={4} maxLength={LIMITE} value={comentario} onChange={(e) => setComentario(e.target.value)} aria-invalid={Boolean(errores.comentario || estado.campos.comentario)} aria-describedby="contador-comentario error-comentario" />
+              <p className="contador" id="contador-comentario">{comentario.length}/{LIMITE}</p>
+              {(errores.comentario || estado.campos.comentario) && <p className="campo-error" id="error-comentario" role="alert">{errores.comentario || estado.campos.comentario}</p>}
+            </div>
+            <div className="campo">
+              <label htmlFor="foto">Foto</label>
+              <input id="foto" type="file" accept="image/*" onChange={(e) => seleccionarFoto(e.target.files?.[0] ?? null)} aria-invalid={Boolean(errores.foto || estado.campos.foto)} aria-describedby="error-foto" />
+              {preview && <img src={preview} alt="Vista previa de tu foto" className="foto-preview" />}
+              {(errores.foto || estado.campos.foto) && <p className="campo-error" id="error-foto" role="alert">{errores.foto || estado.campos.foto}</p>}
+            </div>
+            <div className="honeypot" aria-hidden="true">
+              <label htmlFor="honeypot">No llenar</label>
+              <input id="honeypot" type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+            </div>
+            {estado.error && <p className="error-box" role="alert">{estado.error}</p>}
+            <div className="acciones-formulario">
+              <button type="submit" className="btn btn-primary" disabled={estado.cargando}>
+                {estado.cargando ? 'Publicando…' : 'Publicar reseña'}
+              </button>
+              <button type="button" className="btn btn-outline" onClick={cerrarFormulario}>Cancelar</button>
+            </div>
+          </form>
+        </div>
+      )}
     </section>
   );
 }

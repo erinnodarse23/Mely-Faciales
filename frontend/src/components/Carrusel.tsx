@@ -20,7 +20,7 @@ export function Carrusel({ items, activoId, onSeleccionar, contenedorRef }: Prop
   }, [activoId]);
 
   if (items.length === 0) {
-    return <p className="empty-state">Todavía no hay tratamientos publicados. ¡Vuelve pronto!</p>;
+    return <p className="empty-state">Todavía no hay procedimientos publicados. ¡Vuelve pronto!</p>;
   }
 
   const mover = (paso: number) => {
@@ -29,17 +29,17 @@ export function Carrusel({ items, activoId, onSeleccionar, contenedorRef }: Prop
   };
 
   return (
-    <div className="carrusel" ref={contenedorRef} id="tratamientos" aria-roledescription="carrusel" aria-label="Tratamientos">
+    <div className="carrusel" ref={contenedorRef} id="tratamientos" aria-roledescription="carrusel" aria-label="Procedimientos">
       <div className="carrusel-toolbar">
-        <button type="button" className="btn btn-round" onClick={() => mover(-1)} aria-label="Tratamiento anterior">‹</button>
+        <button type="button" className="btn btn-round" onClick={() => mover(-1)} aria-label="Procedimiento anterior">‹</button>
         <p className="carrusel-contador" aria-live="polite">{indice + 1} / {items.length}</p>
-        <button type="button" className="btn btn-round" onClick={() => mover(1)} aria-label="Tratamiento siguiente">›</button>
+        <button type="button" className="btn btn-round" onClick={() => mover(1)} aria-label="Procedimiento siguiente">›</button>
       </div>
       <div
         className="carrusel-lista"
         ref={listaRef}
         tabIndex={0}
-        aria-label="Lista de tratamientos. Usa las flechas del teclado para navegar."
+        aria-label="Lista de procedimientos. Usa las flechas del teclado para navegar."
         onKeyDown={(event) => {
           if (event.key === 'ArrowLeft') { event.preventDefault(); mover(-1); }
           if (event.key === 'ArrowRight') { event.preventDefault(); mover(1); }
@@ -69,20 +69,20 @@ export function Carrusel({ items, activoId, onSeleccionar, contenedorRef }: Prop
               <h3>{item.nombre}</h3>
               {item.descripcion && <p>{item.descripcion}</p>}
               <button type="button" className="btn btn-outline btn-small" onClick={() => onSeleccionar(item.id)}>
-                Ver este tratamiento
+                Ver este procedimiento
               </button>
             </div>
           </article>
         ))}
       </div>
-      <div className="carrusel-puntos" role="tablist" aria-label="Seleccionar tratamiento">
+      <div className="carrusel-puntos" role="tablist" aria-label="Seleccionar procedimiento">
         {items.map((item, index) => (
           <button
             key={item.id}
             type="button"
             role="tab"
             aria-selected={item.id === activoId}
-            aria-label={`Ir al tratamiento ${index + 1}: ${item.nombre}`}
+            aria-label={`Ir al procedimiento ${index + 1}: ${item.nombre}`}
             className={`punto ${item.id === activoId ? 'activo' : ''}`}
             onClick={() => onSeleccionar(item.id)}
           />

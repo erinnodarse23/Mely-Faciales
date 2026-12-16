@@ -70,30 +70,32 @@ export function ServiciosPage() {
 
   return (
     <>
-      <section className="section" aria-labelledby="carrusel-titulo">
-        <div className="section-heading">
-          <p className="eyebrow">Un recorrido por el cuidado facial</p>
-          <h2 id="carrusel-titulo">Tratamientos</h2>
-          <p>Desliza o usa las flechas para conocer cada paso.</p>
+      {cargando && (
+        <div className="section">
+          <p role="status">Cargando servicios y procedimientos…</p>
+          <div className="skeleton" aria-hidden="true" />
         </div>
-        {cargando && (
-          <>
-            <p role="status">Cargando tratamientos…</p>
-            <div className="skeleton" aria-hidden="true" />
-          </>
-        )}
-        {error && <ErrorBloque mensaje={error} onReintentar={cargarCatalogo} />}
-        {catalogo && !cargando && (
-          <Carrusel
-            items={catalogo.tratamientos}
-            activoId={activoId}
-            onSeleccionar={seleccionarTratamiento}
-            contenedorRef={carruselRef}
-          />
-        )}
-      </section>
+      )}
+      {error && <div className="section"><ErrorBloque mensaje={error} onReintentar={cargarCatalogo} /></div>}
 
-      {catalogo && !cargando && <Servicios items={catalogo.servicios} onAbrir={abrirServicio} />}
+      {catalogo && !cargando && (
+        <>
+          <Servicios items={catalogo.servicios} onAbrir={abrirServicio} />
+          <section className="section" aria-labelledby="carrusel-titulo">
+            <div className="section-heading">
+              <p className="eyebrow">Los pasos que conforman cada servicio</p>
+              <h2 id="carrusel-titulo">Procedimientos</h2>
+              <p>Desliza o usa las flechas para conocer cada procedimiento.</p>
+            </div>
+            <Carrusel
+              items={catalogo.tratamientos}
+              activoId={activoId}
+              onSeleccionar={seleccionarTratamiento}
+              contenedorRef={carruselRef}
+            />
+          </section>
+        </>
+      )}
 
       <DetalleServicio
         servicio={detalle}

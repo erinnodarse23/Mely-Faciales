@@ -12,7 +12,7 @@ export function Servicios({ items, onAbrir }: Props) {
       <div className="section-heading">
         <p className="eyebrow">Lo que puedo hacer por ti</p>
         <h2 id="servicios-titulo">Servicios</h2>
-        <p>Elige un servicio para ver sus tratamientos incluidos.</p>
+        <p>Elige un servicio para ver sus procedimientos incluidos.</p>
       </div>
       {items.length === 0 ? (
         <p className="empty-state">Los servicios aparecerán aquí en cuanto estén disponibles.</p>

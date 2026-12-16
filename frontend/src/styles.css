@@ -30,6 +30,7 @@ a { color: var(--rosa-oscuro); }
 .btn-primary:hover { background: #863f47; }
 .btn-outline { background: transparent; color: var(--rosa-oscuro); border: 1.5px solid var(--rosa-oscuro); }
 .btn-small { padding: .5rem 1rem; font-size: .9rem; }
+.btn-contacto svg { width: 1.05rem; height: 1.05rem; fill: currentColor; flex: none; }
 .btn-round { width: 2.6rem; height: 2.6rem; padding: 0; background: #fff; color: var(--rosa-oscuro); border: 1px solid var(--borde); font-size: 1.5rem; }
 
 .site-header { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .8rem clamp(1rem, 5vw, 4rem); background: rgba(255, 250, 248, .93); backdrop-filter: blur(10px); border-bottom: 1px solid var(--borde); }
@@ -97,6 +98,8 @@ a { color: var(--rosa-oscuro); }
 .resena-meta { font-size: .82rem; color: var(--texto-suave); margin: 0; }
 
 .formulario-resena { max-width: 38rem; margin: 2.5rem auto 0; padding: 1.5rem; background: #fff; border: 1px solid var(--borde); border-radius: 1.25rem; }
+.accion-resena { margin: 2rem 0 1rem; }
+.acciones-formulario { display: flex; flex-wrap: wrap; gap: .75rem; }
 .campo { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; border: 0; padding: 0; }
 .campo label, .campo legend { font-weight: 700; }
 .campo input, .campo select, .campo textarea { font: inherit; color: inherit; padding: .65rem .8rem; border: 1px solid var(--borde); border-radius: .7rem; background: #fffaf8; }

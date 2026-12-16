@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Vite sirve en `http://localhost:5173` y redirige `/api`, `/acceso`, `/salir` y `/media` al backend (sin CORS). Las rutas son `/` (inicio con Sobre mí), `/servicios` (carrusel, catálogo y detalle) y `/resenas` (muro y formulario).
+Vite sirve en `http://localhost:5173` y redirige `/api`, `/acceso`, `/salir` y `/media` al backend (sin CORS). Las rutas son `/` (inicio con Sobre mí), `/servicios` (servicios, procedimientos y detalle) y `/resenas` (muro y formulario tras el botón «Agregar reseña»).
 
 ## Comandos
 

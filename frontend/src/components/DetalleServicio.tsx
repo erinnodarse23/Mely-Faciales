@@ -42,16 +42,16 @@ export function DetalleServicio({ servicio, cargando, error, onCerrar, onReinten
             <h2 id="detalle-titulo">{servicio.nombre}</h2>
             <p className="precio">{formatoPrecio(servicio.precio)}</p>
             {servicio.descripcion && <p>{servicio.descripcion}</p>}
-            <h3>Tratamientos incluidos</h3>
+            <h3>Procedimientos incluidos</h3>
             {servicio.tratamientos.length === 0 ? (
-              <p className="empty-state">Este servicio aún no lista tratamientos.</p>
+              <p className="empty-state">Este servicio aún no lista procedimientos.</p>
             ) : (
               <ul className="detalle-tratamientos">
                 {servicio.tratamientos.map((tratamiento) => (
                   <li key={tratamiento.id}>
                     <button type="button" className="link-button" onClick={() => onTratamiento(tratamiento.id)}>
                       <span aria-hidden="true">✦</span> {tratamiento.nombre}
-                      <span className="sr-only">: ir al carrusel y seleccionar este tratamiento</span>
+                      <span className="sr-only">: ir al carrusel y seleccionar este procedimiento</span>
                     </button>
                     {tratamiento.descripcion && <p>{tratamiento.descripcion}</p>}
                   </li>

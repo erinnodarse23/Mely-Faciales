@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../App';
-import { getCatalogo, getResenas, getServicio } from '../api/client';
+import { crearResena, getCatalogo, getResenas, getServicio } from '../api/client';
 import type { Catalogo, Resena, ServicioDetalle } from '../api/types';
 
 vi.mock('../api/client', () => ({
@@ -58,9 +58,11 @@ beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
   Element.prototype.scrollIntoView = vi.fn();
+  URL.createObjectURL = vi.fn(() => 'blob:foto');
   vi.mocked(getCatalogo).mockResolvedValue(catalogoVacio);
   vi.mocked(getResenas).mockResolvedValue([]);
   vi.mocked(getServicio).mockResolvedValue(detalle);
+  vi.mocked(crearResena).mockResolvedValue(resena);
 });
 
 describe('SPA pública de Mely Faciales', () => {
@@ -70,34 +72,39 @@ describe('SPA pública de Mely Faciales', () => {
 
     expect(await screen.findByRole('heading', { name: 'Sobre mí' })).toBeInTheDocument();
     expect(screen.getByText(/Cuido tu piel con cariño/)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Tratamientos' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Servicios' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Procedimientos' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Reseñas' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ver detalle' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Publicar reseña' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Agregar reseña' })).not.toBeInTheDocument();
     expect(getResenas).not.toHaveBeenCalled();
   });
 
-  it('el menú tiene solo tres enlaces y deja Instagram y WhatsApp fuera de él', () => {
+  it('el menú tiene solo tres enlaces y Contáctame queda fuera de él', () => {
     renderEn('/');
     const menu = screen.getByRole('navigation', { name: 'Navegación principal' });
     const enlaces = within(menu).getAllByRole('link');
+    const contacto = screen.getByRole('link', { name: /Contáctame/ });
 
     expect(enlaces.map((enlace) => enlace.textContent)).toEqual(['Sobre mí', 'Servicios', 'Reseñas']);
     expect(enlaces[0]).toHaveAttribute('aria-current', 'page');
     expect(within(menu).queryByRole('link', { name: /Instagram/ })).not.toBeInTheDocument();
-    expect(within(menu).queryByRole('link', { name: /WhatsApp/ })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole('link', { name: /Contáctame/ })).not.toBeInTheDocument();
+    expect(contacto).toHaveTextContent('Contáctame');
     expect(screen.getByRole('link', { name: 'Instagram de Mely Faciales' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /WhatsApp/ })).toHaveLength(1);
   });
 
-  it('navega a /servicios y conserva el salto detalle → tratamiento con deep link', async () => {
+  it('en /servicios muestra Servicios antes que Procedimientos y conserva el salto al procedimiento', async () => {
     vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
     renderEn('/');
 
     fireEvent.click(screen.getByRole('link', { name: 'Servicios' }));
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/servicios');
-    expect(await screen.findByRole('heading', { name: 'Tratamientos' })).toBeInTheDocument();
+    const serviciosTitulo = await screen.findByRole('heading', { name: 'Servicios' });
+    const procedimientosTitulo = await screen.findByRole('heading', { name: 'Procedimientos' });
+    expect(serviciosTitulo.compareDocumentPosition(procedimientosTitulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Tratamientos' })).not.toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Facial completo' })).toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Navegación principal' });
     expect(within(menu).getByRole('link', { name: 'Servicios' })).toHaveAttribute('aria-current', 'page');
@@ -106,33 +113,58 @@ describe('SPA pública de Mely Faciales', () => {
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('Hidratación');
     expect(screen.getAllByRole('link', { name: /WhatsApp/ })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: /Contáctame/ })).toHaveLength(1);
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Hidratación/ }));
     await waitFor(() => expect(screen.getByTestId('ubicacion')).toHaveTextContent('/servicios?tratamiento=trat-2'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
-    expect(screen.getAllByRole('article')[1]).toHaveAttribute('data-activo', 'true');
+    const carrusel = screen.getByRole('region', { name: 'Procedimientos' });
+    expect(within(carrusel).getAllByRole('article')[1]).toHaveAttribute('data-activo', 'true');
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   });
 
-  it('selecciona el tratamiento indicado al entrar en /servicios con query param', async () => {
+  it('selecciona el procedimiento indicado al entrar en /servicios con query param', async () => {
     vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
     renderEn('/servicios?tratamiento=trat-2');
 
     expect(await screen.findByText('2 / 2')).toBeInTheDocument();
-    expect(screen.getAllByRole('article')[1]).toHaveAttribute('data-activo', 'true');
+    const carrusel = await screen.findByRole('region', { name: 'Procedimientos' });
+    expect(within(carrusel).getAllByRole('article')[1]).toHaveAttribute('data-activo', 'true');
   });
 
-  it('en /resenas muestra el muro y el formulario de publicar reseña', async () => {
+  it('en /resenas el formulario aparece solo tras hacer clic en Agregar reseña', async () => {
     vi.mocked(getResenas).mockResolvedValue([resena]);
     renderEn('/resenas');
 
     expect(await screen.findByRole('heading', { name: 'Reseñas' })).toBeInTheDocument();
     expect(screen.getByText('Muy buena experiencia')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Déjame tu reseña' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Nombre')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Nombre')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publicar reseña' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar reseña' }));
+    expect(await screen.findByLabelText('Nombre')).toBeInTheDocument();
     expect(screen.getByLabelText('Servicio')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Déjame tu reseña' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Publicar reseña' })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /WhatsApp/ })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: /Contáctame/ })).toHaveLength(1);
+  });
+
+  it('tras publicar una reseña muestra éxito y vuelve a ocultar el formulario', async () => {
+    vi.mocked(getResenas).mockResolvedValue([resena]);
+    vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
+    renderEn('/resenas');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
+    fireEvent.change(screen.getByLabelText('Servicio'), { target: { value: 'serv-1' } });
+    fireEvent.change(screen.getByLabelText('Comentario'), { target: { value: 'Excelente' } });
+    fireEvent.change(screen.getByLabelText('Foto'), { target: { files: [new File(['x'], 'foto.jpg', { type: 'image/jpeg' })] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publicar reseña' }));
+
+    expect(await screen.findByText('¡Gracias! Tu reseña quedó pendiente de publicación.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publicar reseña' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Agregar reseña' })).toBeInTheDocument();
+    expect(crearResena).toHaveBeenCalledTimes(1);
   });
 });
