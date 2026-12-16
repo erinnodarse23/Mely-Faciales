@@ -1,0 +1,92 @@
+import type { ApiErrorBody, Catalogo, Resena, ServicioDetalle } from './types';
+
+export class ApiError extends Error {
+  status: number;
+  campos?: Record<string, string>;
+
+  constructor(status: number, mensaje: string, campos?: Record<string, string>) {
+    super(mensaje);
+    this.name = 'ApiError';
+    this.status = status;
+    this.campos = campos;
+  }
+}
+
+async function parseJson<T>(response: Response): Promise<T> {
+  const text = await response.text();
+  if (!text) {
+    if (!response.ok) throw new ApiError(response.status, 'Ocurrió un error inesperado.');
+    return undefined as T;
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    if (!response.ok) throw new ApiError(response.status, 'Ocurrió un error inesperado.');
+    throw new ApiError(response.status, 'La respuesta del servidor no es válida.');
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      headers: { Accept: 'application/json', ...(init?.headers ?? {}) },
+      ...init,
+    });
+  } catch {
+    throw new ApiError(0, 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.');
+  }
+  if (!response.ok) {
+    const body = (await parseJson<ApiErrorBody>(response).catch(() => ({}))) as ApiErrorBody;
+    throw new ApiError(response.status, body.mensaje || 'Ocurrió un error inesperado.', body.campos);
+  }
+  if (response.status === 204) return undefined as T;
+  return parseJson<T>(response);
+}
+
+export const getCatalogo = (): Promise<Catalogo> => request<Catalogo>('/api/servicios');
+
+export const getServicio = (id: string): Promise<ServicioDetalle> =>
+  request<ServicioDetalle>(`/api/servicios/${encodeURIComponent(id)}`);
+
+export const getResenas = (): Promise<Resena[]> => request<Resena[]>('/api/resenas');
+
+function readCookie(name: string): string | null {
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+async function csrfToken(): Promise<string> {
+  const data = await request<{ token: string }>('/api/csrf', { credentials: 'same-origin' });
+  return data.token || readCookie('XSRF-TOKEN') || '';
+}
+
+export interface CrearResenaPayload {
+  nombreClienta: string;
+  servicioId: string;
+  valoracion: number;
+  comentario: string;
+  honeypot: string;
+  foto: File;
+}
+
+export async function crearResena(payload: CrearResenaPayload): Promise<Resena> {
+  const token = await csrfToken();
+  const form = new FormData();
+  const datos = {
+    nombreClienta: payload.nombreClienta,
+    servicioId: payload.servicioId,
+    valoracion: payload.valoracion,
+    comentario: payload.comentario,
+    honeypot: payload.honeypot,
+  };
+  form.append('datos', new Blob([JSON.stringify(datos)], { type: 'application/json' }));
+  form.append('foto', payload.foto);
+
+  return request<Resena>('/api/resenas', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+    body: form,
+  });
+}
