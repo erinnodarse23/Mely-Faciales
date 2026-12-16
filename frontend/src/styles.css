@@ -32,14 +32,20 @@ a { color: var(--rosa-oscuro); }
 .btn-small { padding: .5rem 1rem; font-size: .9rem; }
 .btn-round { width: 2.6rem; height: 2.6rem; padding: 0; background: #fff; color: var(--rosa-oscuro); border: 1px solid var(--borde); font-size: 1.5rem; }
 
-.site-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem clamp(1rem, 5vw, 4rem); background: rgba(255, 250, 248, .93); backdrop-filter: blur(10px); border-bottom: 1px solid var(--borde); }
+.site-header { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .8rem clamp(1rem, 5vw, 4rem); background: rgba(255, 250, 248, .93); backdrop-filter: blur(10px); border-bottom: 1px solid var(--borde); }
 .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: inherit; }
 .brand-mark { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--rosa-claro); color: var(--rosa-oscuro); font-family: 'Cormorant Garamond', serif; font-weight: 700; }
 .brand-text { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 700; }
-.header-actions { display: flex; align-items: center; gap: 1rem; font-size: .95rem; }
-.header-actions a:not(.btn) { text-decoration: none; }
-@media (max-width: 720px) {
-  .header-actions a:not(.btn):not(:last-of-type) { display: none; }
+.menu-principal { order: 3; width: 100%; }
+.menu-principal ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1rem; list-style: none; margin: 0; padding: 0; }
+.menu-enlace { display: inline-block; padding: .35rem .7rem; border-radius: 999px; color: var(--texto-suave); font-size: .95rem; font-weight: 700; text-decoration: none; }
+.menu-enlace.activo { background: var(--rosa-claro); color: var(--rosa-oscuro); }
+.header-contacto { display: flex; align-items: center; gap: .6rem; }
+.icono-instagram { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border: 1px solid var(--borde); border-radius: 50%; color: var(--rosa-oscuro); background: #fff; }
+.icono-instagram svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+@media (min-width: 760px) {
+  .site-header { flex-wrap: nowrap; }
+  .menu-principal { order: 0; width: auto; }
 }
 
 .hero { min-height: 70vh; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 2rem; padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 8vw, 6rem); background: linear-gradient(135deg, var(--crema), #f9e6e4); }
@@ -113,8 +119,4 @@ a { color: var(--rosa-oscuro); }
 .detalle-tratamientos p { margin: .2rem 0 0; color: var(--texto-suave); font-size: .9rem; }
 .link-button { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--rosa-oscuro); cursor: pointer; text-align: left; text-decoration: underline; }
 
-.site-footer { padding: 2rem 1rem 5rem; text-align: center; background: #58363d; color: #fff5f4; }
-.site-footer a { color: inherit; }
-.whatsapp-flotante { position: fixed; right: 1rem; bottom: 1rem; z-index: 30; display: flex; align-items: center; gap: .5rem; padding: .8rem 1.1rem; border-radius: 999px; background: #25d366; color: #06371c; font-weight: 700; text-decoration: none; box-shadow: 0 8px 20px rgba(0, 0, 0, .2); }
-.whatsapp-flotante:hover { background: #1ebe5d; }
-@media (max-width: 480px) { .whatsapp-texto { display: none; } .whatsapp-flotante { width: 3.4rem; justify-content: center; padding: .8rem 0; } }
+.site-footer { padding: 2rem 1rem 2.5rem; text-align: center; background: #58363d; color: #fff5f4; }

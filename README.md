@@ -8,7 +8,7 @@
 Web publicitaria para **Mely Faciales**: catálogo de tratamientos faciales con micro-videos, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP), 4.2 (API pública de lectura: catálogo, detalle, muro y reseña por id), 5A (publicar/eliminar reseña con foto) y 5B (CRUD/admin de catálogo y «Sobre mí», errores JSON unificados en `mensaje`) completadas, con 136 pruebas JUnit 5 en verde. La construcción 6 inició con la UI pública (landing React en `frontend/`); la parte admin queda para el siguiente incremento.
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP), 4.2 (API pública de lectura: catálogo, detalle, muro y reseña por id), 5A (publicar/eliminar reseña con foto) y 5B (CRUD/admin de catálogo y «Sobre mí», errores JSON unificados en `mensaje`) completadas, con 136 pruebas JUnit 5 en verde. La construcción 6 usa una SPA React en `frontend/` con rutas `/`, `/servicios` y `/resenas`; la parte admin queda para el siguiente incremento.
 
 ## Alcance de las construcciones 4 y 5 (lectura 4.2 implementada)
 - `MicroServicio`: nombre, descripción breve, micro-video, orden y activo; relación N:M con `Servicio` mediante `servicio_microservicio`.

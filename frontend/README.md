@@ -1,6 +1,6 @@
 # Mely Faciales · Frontend
 
-Vite + React + TypeScript para la UI pública de Mely Faciales (Construcción 6, MVP).
+Vite + React + TypeScript para la SPA pública de Mely Faciales (Construcción 6): Inicio/Sobre mí, Servicios y Reseñas.
 
 ## Desarrollo
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Vite sirve en `http://localhost:5173` y redirige `/api`, `/acceso`, `/salir` y `/media` al backend (sin CORS).
+Vite sirve en `http://localhost:5173` y redirige `/api`, `/acceso`, `/salir` y `/media` al backend (sin CORS). Las rutas son `/` (inicio con Sobre mí), `/servicios` (carrusel, catálogo y detalle) y `/resenas` (muro y formulario).
 
 ## Comandos
 
