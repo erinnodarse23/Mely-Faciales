@@ -1,11 +1,11 @@
 # Planificación, integración, monitoreo y control
 
-> **Resumen ejecutivo.** Plan de monitoreo y control para Mely Faciales. Sprint 1 en curso con 1-3, 4.1, 4.2 y 5A implementadas; 5B y 6 pendientes.
+> **Resumen ejecutivo.** Plan de monitoreo y control para Mely Faciales. Sprint 1 en curso con 1-3, 4.1, 4.2, 5A y 5B implementadas; 6 pendiente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.3 |
-| Estado | 1-3, 4.1, 4.2 y 5A implementadas; 5B y 6 pendientes |
+| Estado | 1-3, 4.1, 4.2, 5A y 5B implementadas; 6 pendiente |
 | Actualizado | 2026-12-05 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -46,7 +46,7 @@ La estimación se alimenta de entradas ya presentes en el proyecto. CMMI PP orga
 | Alcance | RF-01 a RF-12 y CU-01 a CU-08 | SG1: estimar el trabajo y los atributos de los productos |
 | Esfuerzo | Estimaciones 3, 5 y 8 en el backlog de `SPRINTBOARD.md` | SG1 y SG2: esfuerzo y calendario por tarea |
 | Costo | Sin presupuesto formal; decisión de infraestructura diferida | Se registrará en el ADR operativo |
-| Calendario | Sprint 0 del 2026-11-25 al 2026-12-08; Sprint 1 en curso (5B/6 pendientes) y Sprint 2 pendiente | SG2: presupuesto y cronograma |
+| Calendario | Sprint 0 del 2026-11-25 al 2026-12-08; Sprint 1 en curso (5A y 5B completadas; 6 pendiente) y Sprint 2 pendiente | SG2: presupuesto y cronograma |
 | Riesgos | Matriz de la sección 7 | SG2: identificación y análisis |
 | Datos | Esquema relacional y medios fuera de la base de datos | SG2: plan de gestión de datos |
 | Recursos | Un desarrollador con apoyo de la dueña del negocio | SG2: plan de recursos |
@@ -64,7 +64,7 @@ La integración coordina documentación, backend, frontend y despliegue. El cont
 |---|---|---|
 | Acta de constitución | Visión y autorización en `README.md` y en la visión de `SPRINTBOARD.md`, con Mely como patrocinadora | Aplicado de forma simplificada |
 | Plan para la dirección | Sprintboard, plan de construcciones y documentos 01 a 18 | Aplicado |
-| Dirigir y gestionar el trabajo | Erin ejecuta la documentación y el código según el plan; construcciones 1-3, 4.1, 4.2 y 5A completadas, 5B y 6 pendientes | Aplicado |
+| Dirigir y gestionar el trabajo | Erin ejecuta la documentación y el código según el plan; construcciones 1-3, 4.1, 4.2, 5A y 5B completadas, 6 pendiente | Aplicado |
 | Gestionar el conocimiento | Cambios y decisiones registrados en `CHANGELOG.md` | Aplicado |
 | Monitorear el trabajo | Progreso de tareas en `SPRINTBOARD.md` | Aplicado |
 | Control integrado de cambios | Cada cambio se documenta con mensaje de commit y entrada de changelog | Aplicado |
@@ -114,7 +114,7 @@ CMMI PMC define dos metas específicas. SG1 monitorea el trabajo frente al plan 
 
 Una desviación significativa aparece cuando el avance real se aparta de la línea base aprobada más allá de la tolerancia definida. Hoy no hay umbrales numéricos aprobados: su definición queda como referencia para Sprint 1.
 
-| Regla de progreso | Cómo asigna el valor | Uso activo en Sprint 1 (5B/6 pendientes) |
+| Regla de progreso | Cómo asigna el valor | Uso activo en Sprint 1 (6 pendiente) |
 |---|---|---|
 | 50-50 | 50 % al iniciar la tarea y 50 % al terminarla | Referencia para sprints futuros |
 | 0-100 | 0 % hasta la finalización y 100 % al cerrarla | Referencia para sprints futuros |
@@ -173,4 +173,4 @@ La trazabilidad se apoya en `SPRINTBOARD.md`, `CHANGELOG.md` y en los documentos
 ## 9. Conclusiones y compromisos
 La planificación ya existe en `SPRINTBOARD.md` y en los documentos 01 a 18; la integración y el control se apoyan en Git y en `CHANGELOG.md`. El valor añadido de este documento es hacer explícitos los puntos de monitoreo, la evaluación de impacto y las respuestas ante riesgos concretos.
 
-Los compromisos para las entregas siguientes son ejecutar los casos del documento 11 en Sprint 1, formalizar el CCC y el valor ganado cuando exista ejecución real, cerrar el ADR de hosting en Sprint 2, mantener la línea base sin citas online y conservar el número de WhatsApp `+5355795510`. El avance registrado es 31/31 tareas Done tras incorporar DOC-23; además 1-3, 4.1, 4.2 y 5A están implementadas (111 pruebas), con 5B/6 pendientes.
+Los compromisos para las entregas siguientes son ejecutar los casos del documento 11 en Sprint 1, formalizar el CCC y el valor ganado cuando exista ejecución real, cerrar el ADR de hosting en Sprint 2, mantener la línea base sin citas online y conservar el número de WhatsApp `+5355795510`. El avance registrado es 31/31 tareas Done tras incorporar DOC-23; además 1-3, 4.1, 4.2, 5A y 5B están implementadas (136 pruebas), con 6 pendiente.
