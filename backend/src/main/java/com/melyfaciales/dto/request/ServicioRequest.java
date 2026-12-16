@@ -2,6 +2,7 @@ package com.melyfaciales.dto.request;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
@@ -15,6 +16,7 @@ public record ServicioRequest(
         @Size(max = 5000, message = "La descripción es demasiado larga")
         String descripcion,
 
+        @NotNull(message = "El precio es obligatorio")
         @DecimalMin(value = "0.0", inclusive = true, message = "El precio debe ser mayor o igual a 0")
         BigDecimal precio,
 

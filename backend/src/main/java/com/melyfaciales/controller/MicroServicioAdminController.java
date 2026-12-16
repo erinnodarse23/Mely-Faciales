@@ -35,12 +35,17 @@ public class MicroServicioAdminController {
         return servicios.listarMicroserviciosAdmin();
     }
 
+    @GetMapping("/admin/microservicios/{id}")
+    public MicroServicioResponse obtener(@PathVariable UUID id) {
+        return servicios.obtenerMicroservicio(id);
+    }
+
     @PostMapping(value = "/microservicios", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<MicroServicioResponse> crear(
             @RequestPart("datos") @Valid MicroServicioRequest datos,
             @RequestPart("video") MultipartFile video) throws IOException {
         MicroServicioResponse creado = servicios.crearMicroservicio(datos, video.getBytes(), video.getOriginalFilename());
-        return ResponseEntity.created(URI.create("/api/microservicios/" + creado.id())).body(creado);
+        return ResponseEntity.created(URI.create("/api/admin/microservicios/" + creado.id())).body(creado);
     }
 
     @PutMapping(value = "/microservicios/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -31,6 +31,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 @SpringBootTest
@@ -94,7 +95,7 @@ class CatalogoAdminTest {
                         .with(csrf()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("No autenticado"));
+                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
     }
 
     @Test
@@ -105,7 +106,7 @@ class CatalogoAdminTest {
                         .with(user("ana").roles("USER")))
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("Acceso denegado"));
+                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"));
     }
 
     @Test
@@ -115,6 +116,38 @@ class CatalogoAdminTest {
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void crearServicioSinPrecioDevuelve400Json() throws Exception {
+        mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson("{\"nombre\":\"Facial\"}"))
+                        .file(imagen("foto.png"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Datos inválidos"));
+    }
+
+    @Test
+    void uuidInvalidoDevuelve400Json() throws Exception {
+        mockMvc.perform(get("/api/admin/servicios/{id}", "no-es-uuid")
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Parámetro inválido: id"));
+    }
+
+    @Test
+    void jsonMalformadoEnDatosDevuelve400Json() throws Exception {
+        mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson("{\"nombre\":"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Cuerpo de solicitud JSON inválido"));
     }
 
     @Test
@@ -169,13 +202,13 @@ class CatalogoAdminTest {
         mockMvc.perform(get("/api/admin/servicios/{id}", inactivo.getId()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("No autenticado"));
+                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
 
         mockMvc.perform(get("/api/admin/servicios/{id}", inactivo.getId())
                         .with(user("ana").roles("USER")))
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("Acceso denegado"));
+                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"));
     }
 
     @Test
@@ -218,20 +251,22 @@ class CatalogoAdminTest {
         mockMvc.perform(get("/api/admin/servicios"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("No autenticado"));
+                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
     }
 
     @Test
     void crearMicroservicioComoAdminDevuelve201() throws Exception {
         String datos = "{\"nombre\":\"Limpieza\",\"descripcion\":\"Suave\",\"orden\":1,\"activo\":true}";
-        mockMvc.perform(multipart("/api/microservicios")
+        MvcResult result = mockMvc.perform(multipart("/api/microservicios")
                         .file(datosJson(datos))
                         .file(video("demo.mp4"))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nombre").value("Limpieza"))
-                .andExpect(jsonPath("$.activo").value(true));
+                .andExpect(jsonPath("$.activo").value(true))
+                .andReturn();
+        assertThat(result.getResponse().getHeader("Location")).startsWith("/api/admin/microservicios/");
         assertThat(microServicioRepository.count()).isEqualTo(1);
     }
 
@@ -243,6 +278,35 @@ class CatalogoAdminTest {
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void obtenerMicroservicioPorIdDevuelveDetalleYErroresJson() throws Exception {
+        MicroServicio micro = microServicioRepository.save(new MicroServicio("Limpieza", "desc", "videos/v.mp4", 1, true));
+
+        mockMvc.perform(get("/api/admin/microservicios/{id}", micro.getId())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(micro.getId().toString()))
+                .andExpect(jsonPath("$.nombre").value("Limpieza"))
+                .andExpect(jsonPath("$.activo").value(true));
+
+        mockMvc.perform(get("/api/admin/microservicios/{id}", UUID.randomUUID())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Microservicio no encontrado"));
+
+        mockMvc.perform(get("/api/admin/microservicios/{id}", micro.getId()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
+
+        mockMvc.perform(get("/api/admin/microservicios/{id}", micro.getId())
+                        .with(user("ana").roles("USER")))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"));
     }
 
     @Test
@@ -296,7 +360,7 @@ class CatalogoAdminTest {
                         .with(csrf()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("No autenticado"));
+                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
     }
 
     @Test
@@ -333,12 +397,12 @@ class CatalogoAdminTest {
         mockMvc.perform(get("/api/admin/sobre-mi"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("No autenticado"));
+                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
 
         mockMvc.perform(get("/api/admin/sobre-mi").with(user("ana").roles("USER")))
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("Acceso denegado"));
+                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"));
     }
 
     private MockMultipartFile datosJson(String json) {

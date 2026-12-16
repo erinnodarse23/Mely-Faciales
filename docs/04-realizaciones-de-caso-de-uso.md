@@ -46,7 +46,7 @@ Filtra por `EstadoResena.PUBLICADA`.
 **Subsistema:** `SubsistemaResenas` · **Interfaz:** `GestionResenas`
 - Clases: ![Clases CU-04](<images/realizaciones-de-caso-de-uso/CU-04-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-04](<images/realizaciones-de-caso-de-uso/CU-04-colaboracion-diseno.png>)
-- Mensajes: 1. GET /api/resenas → 2. ResenaService.listarPublicadas() → 3. ResenaRepository.findByEstadoOrderByFechaDescIdDesc(PUBLICADA) → 4. mostrarResenas (fecha DESC, id DESC).
+- Mensajes: 1. GET /api/resenas → 2. ResenaService.listarPublicadas() → 3. ResenaRepository.findByEstadoOrderByFechaDescIdDesc(PUBLICADA) → 4. mostrarResenas (fecha DESC, id DESC). Detalle: GET /api/resenas/{id} → ResenaService.obtenerPublicada(id) → 200 si PUBLICADA, 404 JSON con `mensaje` si no existe o no está publicada.
 
 ### CU-05 — Contactar por WhatsApp
 `WhatsAppLinkGenerator` construye el deep link con el número único de Mely y mensaje contextual según el servicio.
@@ -57,7 +57,7 @@ Filtra por `EstadoResena.PUBLICADA`.
 - Mensajes: 1. Pulsar CTA · 2. construir(servicio) · alt WhatsApp disponible: URL y abrir conversación · else sin WhatsApp: copiar +5355795510.
 
 ### CU-06 - Eliminar reseña (implementado en 5A)
-Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio. Implementado en 5A (DELETE admin): 204 al eliminar, 404 si no existe; 401/403 JSON en `/api/**` (sin sesión / sesión no ADMIN, respectivamente); 302 solo en páginas HTML.
+Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio. Implementado en 5A (DELETE admin): 204 al eliminar, 404 si no existe; 401/403 JSON con clave `mensaje` en `/api/**` (sin sesión / sesión no ADMIN, respectivamente); 302 solo en páginas HTML.
 
 **Subsistema:** `SubsistemaIdentidad` + `SubsistemaResenas` · **Interfaz:** `GestionIdentidad` + `GestionResenas`
 - Clases: ![Clases CU-06](<images/realizaciones-de-caso-de-uso/CU-06-clases-diseno.png>)
@@ -73,10 +73,10 @@ Requiere sesión ADMIN; el borrado se confirma antes de llamar al repositorio. I
 - Mensajes: 1. GET /acceso → 2. formulario (usuario fijo oculto + clave) → 3. POST /acceso → 4. AutenticacionMely.authenticate → 5. IntentosAcceso.comprobar/registrarFallo → 6. AuthService.autenticar(usuario fijo, clave) → alt credenciales válidas: token ROLE_ADMIN, 302 /panel → else inválidas o bloqueadas: 302 /acceso?error (mensaje genérico). Logout: POST /salir (CSRF) → 302 /acceso?salir.
 
 ### CU-08 — Gestionar servicios, tratamientos, precios y contenido «Sobre mí» (implementado en 5B)
-Permite dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin volver a desplegar; el video se sube vía `MediaStorage`. La baja es lógica (`activo = false`) para no perder reseñas por la FK RESTRICT. Implementado en 5B: CRUD admin con multipart (`datos` + imagen/video/foto opcional según caso), validación, 401/403 JSON en `/api/**` y 404 si no existe.
+Permite dar de alta, editar y dar de baja lógica servicios y tratamientos, cambiar precios y editar «Sobre mí» sin volver a desplegar; el video se sube vía `MediaStorage`. La baja es lógica (`activo = false`) para no perder reseñas por la FK RESTRICT. Implementado en 5B: CRUD admin con multipart (`datos` + imagen/video/foto opcional según caso), validación, 401/403 JSON con clave `mensaje` en `/api/**` y 404 si no existe; `GET /api/admin/microservicios/{id}` devuelve el detalle y fija el `Location` del POST.
 
 **Subsistema:** `SubsistemaCatalogo` + `SubsistemaMedios` · **Interfaz:** `GestionServicios` + `MediaStorage`
 - Clases: ![Clases CU-08](<images/realizaciones-de-caso-de-uso/CU-08-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-08](<images/realizaciones-de-caso-de-uso/CU-08-colaboracion-diseno.png>)
-- Mensajes: 1. Gestionar contenido · 2. POST/PUT/DELETE /api/servicios (ADMIN+CSRF) · 3. POST/PUT/DELETE /api/microservicios (ADMIN+CSRF) · 4. PUT/GET admin /api/sobre-mi · 5. actualizar · alt contenido válido: imagen/video opcional reemplaza la anterior (eliminación best-effort tras commit), si no se envía se conserva; guardar, DTO, 200/201 (o 204 en baja lógica) y contenido actualizado · else validación/media/parte faltante: 400 · else no autenticado/no ADMIN: 401/403 JSON · else no existe: 404. La baja usa `activo = false`; el catálogo público solo lista activos.
+- Mensajes: 1. Gestionar contenido · 2. POST/PUT/DELETE /api/servicios (ADMIN+CSRF) · 3. POST/PUT/DELETE /api/microservicios (ADMIN+CSRF), GET /api/admin/microservicios/{id} · 4. PUT/GET admin /api/sobre-mi · 5. actualizar · alt contenido válido: imagen/video opcional reemplaza la anterior (eliminación best-effort tras commit), si no se envía se conserva; guardar, DTO, 200/201 (o 204 en baja lógica) y contenido actualizado · else validación/media/parte faltante/JSON inválido: 400 · else no autenticado/no ADMIN: 401/403 JSON con `mensaje` · else no existe: 404. La baja usa `activo = false`; el catálogo público solo lista activos.
 

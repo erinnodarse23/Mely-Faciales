@@ -34,6 +34,11 @@ public class ResenaController {
         return resenas.listarPublicadas();
     }
 
+    @GetMapping("/{id}")
+    public ResenaResponse obtener(@PathVariable UUID id) {
+        return resenas.obtenerPublicada(id);
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResenaResponse> publicar(
             @RequestPart("datos") @Valid CrearResenaRequest datos,

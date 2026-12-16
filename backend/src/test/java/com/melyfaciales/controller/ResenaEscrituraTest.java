@@ -148,7 +148,7 @@ class ResenaEscrituraTest {
         mockMvc.perform(delete("/api/resenas/{id}", id).with(csrf()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("No autenticado"));
+                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
         assertThat(resenaRepository.existsById(id)).isTrue();
     }
 
@@ -160,7 +160,7 @@ class ResenaEscrituraTest {
                         .with(user("ana").roles("USER")))
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.error").value("Acceso denegado"));
+                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"));
         assertThat(resenaRepository.existsById(id)).isTrue();
     }
 
@@ -185,6 +185,22 @@ class ResenaEscrituraTest {
     @Test
     void getResenasSiguePublico() throws Exception {
         mockMvc.perform(get("/api/resenas")).andExpect(status().isOk());
+    }
+
+    @Test
+    void getResenaPorIdPublicaDevuelveDetalleYInexistente404() throws Exception {
+        UUID id = crearResena();
+
+        mockMvc.perform(get("/api/resenas/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id.toString()))
+                .andExpect(jsonPath("$.nombreClienta").value("Ana"))
+                .andExpect(jsonPath("$.nombreServicio").value("Facial prueba"));
+
+        mockMvc.perform(get("/api/resenas/{id}", UUID.randomUUID()))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Reseña no encontrada"));
     }
 
     @Test

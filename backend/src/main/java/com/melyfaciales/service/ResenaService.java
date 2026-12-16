@@ -39,6 +39,15 @@ public class ResenaService implements GestionResenas {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public ResenaResponse obtenerPublicada(UUID id) {
+        Resena resena = resenas.findById(id)
+                .filter(r -> r.getEstado() == EstadoResena.PUBLICADA)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reseña no encontrada"));
+        return toResponse(resena);
+    }
+
+    @Override
     @Transactional
     public ResenaResponse publicar(CrearResenaRequest datos, byte[] foto, String nombreArchivo) {
         if (datos.honeypot() != null && !datos.honeypot().isBlank()) {

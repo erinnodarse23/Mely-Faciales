@@ -8,7 +8,7 @@
 Web publicitaria para **Mely Faciales**: catálogo de tratamientos faciales con micro-videos, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP), 4.2 (API pública de lectura: catálogo, detalle y muro) y 5A (publicar/eliminar reseña con foto) completadas, con 111 pruebas JUnit 5 en verde. La UI cliente, CRUD/admin de catálogo y 5B/6 quedan pendientes.
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP), 4.2 (API pública de lectura: catálogo, detalle, muro y reseña por id), 5A (publicar/eliminar reseña con foto) y 5B (CRUD/admin de catálogo y «Sobre mí», errores JSON unificados en `mensaje`) completadas, con 136 pruebas JUnit 5 en verde. La UI cliente y la construcción 6 quedan pendientes.
 
 ## Alcance de las construcciones 4 y 5 (lectura 4.2 implementada)
 - `MicroServicio`: nombre, descripción breve, micro-video, orden y activo; relación N:M con `Servicio` mediante `servicio_microservicio`.
@@ -77,13 +77,13 @@ Requiere PostgreSQL en `localhost:5432` con la base `mely_faciales`. El perfil `
 Para generar enlaces de WhatsApp, define la variable de entorno `MELY_WHATSAPP_NUMERO`; el número no se versiona en `backend/src`.
 Para la autenticación de administradoras (CU-07), define las variables de entorno `MELY_ADMIN_USUARIO` (por defecto `mely`) y `MELY_ADMIN_CLAVE` (obligatoria); ninguna credencial se versiona en `backend/src`. El login web está en la ruta discreta `/acceso` (no enlazada desde el sitio público): la ruta discreta es una medida de UX; la protección real es una clave fuerte + HTTPS + límite de intentos. En despliegue con HTTPS configura `MELY_COOKIE_SECURE=true`. Si cambias `MELY_ADMIN_USUARIO`, crea/ajusta manualmente la fila correspondiente en `administradoras` (el `data.sql` solo siembra el usuario por defecto `mely`).
 
-Verificación (construcciones 1 a 3, 4.1 y 4.2):
+Verificación (construcciones 1 a 3, 4.1, 4.2, 5A y 5B):
 `bash
 cd backend
 mvn test
 mvn -DskipTests package
 `
-`mvn test` ejecuta 111 pruebas JUnit 5 (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación, 21 del login web 4.1, 21 de la API/lectura 4.2 y 16 de reseñas escritura 5A) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
+`mvn test` ejecuta 136 pruebas JUnit 5 (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación, 21 del login web 4.1, 21 de la API/lectura 4.2, 18 de reseñas 5A y 23 de catálogo 5B) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
 
 ## Enlaces
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git

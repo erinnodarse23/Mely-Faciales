@@ -32,6 +32,8 @@ public interface GestionServicios {
 
     List<MicroServicioResponse> listarMicroserviciosAdmin();
 
+    MicroServicioResponse obtenerMicroservicio(UUID id);
+
     MicroServicioResponse crearMicroservicio(MicroServicioRequest datos, byte[] video, String nombreVideo);
 
     MicroServicioResponse actualizarMicroservicio(UUID id, MicroServicioRequest datos, byte[] video, String nombreVideo);

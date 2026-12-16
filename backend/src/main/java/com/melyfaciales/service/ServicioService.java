@@ -174,6 +174,14 @@ public class ServicioService implements GestionServicios {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public MicroServicioResponse obtenerMicroservicio(UUID id) {
+        MicroServicio micro = microservicios.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Microservicio no encontrado"));
+        return toMicroServicioResponse(micro);
+    }
+
+    @Override
     @Transactional
     public MicroServicioResponse crearMicroservicio(MicroServicioRequest datos, byte[] video, String nombreVideo) {
         if (video == null || video.length == 0) {

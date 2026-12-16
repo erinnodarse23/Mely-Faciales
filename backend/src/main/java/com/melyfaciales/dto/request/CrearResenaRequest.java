@@ -8,9 +8,15 @@ import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
 public record CrearResenaRequest(
-        @NotBlank @Size(max = 80) String nombreClienta,
-        @NotNull UUID servicioId,
-        @Min(1) @Max(5) int valoracion,
-        @NotBlank @Size(max = 2000) String comentario,
+        @NotBlank(message = "El nombre de la clienta es obligatorio")
+        @Size(max = 80, message = "El nombre de la clienta no debe superar 80 caracteres")
+        String nombreClienta,
+        @NotNull(message = "El servicio es obligatorio") UUID servicioId,
+        @Min(value = 1, message = "La valoración debe ser al menos 1")
+        @Max(value = 5, message = "La valoración no debe superar 5")
+        int valoracion,
+        @NotBlank(message = "El comentario es obligatorio")
+        @Size(max = 2000, message = "El comentario no debe superar 2000 caracteres")
+        String comentario,
         String honeypot) {
 }

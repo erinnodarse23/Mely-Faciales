@@ -7,7 +7,9 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 ### Fixed
 - Contrato 5B compactado: el detalle público oculta servicios inactivos y se añade `GET /api/admin/servicios/{id}` para gestión admin; `activo` se preserva en PUT cuando se omite.
 - Errores `ResponseStatusException` unificados como JSON con `mensaje`; media nueva se elimina best-effort si falla la persistencia, sin borrar la anterior.
-- Endurecimiento de pruebas MockMvc/servicio para detalle admin/público, 404 con JSON y conservación de `activo`; total 131 pruebas.
+- Todo el error JSON de `/api/**` usa la clave `mensaje` (401/403 incluidos); se añaden handlers para JSON ilegible, tipo de parámetro inválido, exceso de tamaño y multipart inválido.
+- `Location` del POST de microservicio apunta a `GET /api/admin/microservicios/{id}`; la reseña expone `GET /api/resenas/{id}` público solo si está PUBLICADA (404 si no). `precio` es obligatorio en `ServicioRequest`.
+- Endurecimiento de pruebas MockMvc/servicio para detalle admin/público, 404 con JSON y conservación de `activo`; total 136 pruebas.
 
 ### Added
 - Construcción 5A (CU-03/CU-06): API de reseñas de escritura (POST /api/resenas multipart datos+foto, 201/400/404; DELETE /api/resenas/{id} admin 204/404), validación/antispam honeypot, CSRF por cookie (GET /api/csrf, XSRF-TOKEN) y CORS property-gated. 16 pruebas nuevas; total 111.

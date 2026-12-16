@@ -44,7 +44,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/panel").hasRole("ADMIN")
                         .requestMatchers("/", "/acceso", "/error", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/servicios/*", "/api/resenas", "/api/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/servicios/*", "/api/resenas", "/api/resenas/*", "/api/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/resenas").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/servicios", "/api/microservicios").hasRole("ADMIN")
