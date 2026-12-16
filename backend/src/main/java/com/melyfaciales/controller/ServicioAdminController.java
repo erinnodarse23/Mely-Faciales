@@ -36,6 +36,11 @@ public class ServicioAdminController {
         return servicios.listarServiciosAdmin();
     }
 
+    @GetMapping("/admin/servicios/{id}")
+    public ServicioDetalleResponse obtenerServicio(@PathVariable UUID id) {
+        return servicios.obtenerDetalleAdmin(id);
+    }
+
     @PostMapping(value = "/servicios", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ServicioDetalleResponse> crear(
             @RequestPart("datos") @Valid ServicioRequest datos,

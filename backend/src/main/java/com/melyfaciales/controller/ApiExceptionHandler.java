@@ -10,6 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -32,5 +33,13 @@ public class ApiExceptionHandler {
     public ResponseEntity<Map<String, String>> parteFaltante(MissingServletRequestPartException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("mensaje", "Falta la parte requerida: " + ex.getRequestPartName()));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> estado(ResponseStatusException ex) {
+        String mensaje = ex.getReason() != null && !ex.getReason().isBlank()
+                ? ex.getReason()
+                : "Error de solicitud";
+        return ResponseEntity.status(ex.getStatusCode()).body(Map.of("mensaje", mensaje));
     }
 }

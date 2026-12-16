@@ -60,13 +60,14 @@ class ServicioControllerTest {
     void detalleConDatos() throws Exception {
         UUID id = UUID.randomUUID();
         when(servicios.obtenerDetalle(id)).thenReturn(new ServicioDetalleResponse(
-                id, "Facial", "d", "img.jpg", "video.mp4", new BigDecimal("10.00"),
+                id, "Facial", "d", "img.jpg", "video.mp4", new BigDecimal("10.00"), true,
                 List.of(new MicroServicioResponse(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1, true)),
                 List.of(new PublicacionResponse(UUID.randomUUID(), TipoPublicacion.VIDEO, "video.mp4", "v"))));
 
         mockMvc.perform(get("/api/servicios/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Facial"))
-                .andExpect(jsonPath("$.videoUrl").value("video.mp4"));
+                .andExpect(jsonPath("$.videoUrl").value("video.mp4"))
+                .andExpect(jsonPath("$.activo").value(true));
     }
 }

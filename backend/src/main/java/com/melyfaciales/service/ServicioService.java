@@ -84,6 +84,17 @@ public class ServicioService implements GestionServicios {
     public ServicioDetalleResponse obtenerDetalle(UUID id) {
         Servicio servicio = servicios.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
+        if (!servicio.isActivo()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado");
+        }
+        return toDetalle(servicio, id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ServicioDetalleResponse obtenerDetalleAdmin(UUID id) {
+        Servicio servicio = servicios.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         return toDetalle(servicio, id);
     }
 
@@ -100,15 +111,20 @@ public class ServicioService implements GestionServicios {
     @Transactional
     public ServicioDetalleResponse crearServicio(ServicioRequest datos, byte[] imagen, String nombreImagen) {
         String imagenUrl = guardarFotoSiPresente(imagen, nombreImagen);
-        Servicio servicio = new Servicio(
-                datos.nombre().trim(),
-                normalizarOpcional(datos.descripcion()),
-                imagenUrl,
-                datos.precio(),
-                datos.activo() == null || datos.activo());
-        servicio.reemplazarMicroservicios(resolverMicroservicios(datos.microservicioIds()));
-        Servicio guardado = servicios.save(servicio);
-        return toDetalle(guardado, guardado.getId());
+        try {
+            Servicio servicio = new Servicio(
+                    datos.nombre().trim(),
+                    normalizarOpcional(datos.descripcion()),
+                    imagenUrl,
+                    datos.precio(),
+                    datos.activo() == null || datos.activo());
+            servicio.reemplazarMicroservicios(resolverMicroservicios(datos.microservicioIds()));
+            Servicio guardado = servicios.save(servicio);
+            return toDetalle(guardado, guardado.getId());
+        } catch (RuntimeException e) {
+            eliminarMediaNuevaSiFalla(imagenUrl);
+            throw e;
+        }
     }
 
     @Override
@@ -118,20 +134,25 @@ public class ServicioService implements GestionServicios {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         String imagenAnterior = servicio.getImagenUrl();
         String nuevaImagen = guardarFotoSiPresente(imagen, nombreImagen);
-        servicio.actualizar(
-                datos.nombre().trim(),
-                normalizarOpcional(datos.descripcion()),
-                nuevaImagen != null ? nuevaImagen : imagenAnterior,
-                datos.precio(),
-                datos.activo() == null || datos.activo());
-        if (datos.microservicioIds() != null) {
-            servicio.reemplazarMicroservicios(resolverMicroservicios(datos.microservicioIds()));
+        try {
+            servicio.actualizar(
+                    datos.nombre().trim(),
+                    normalizarOpcional(datos.descripcion()),
+                    nuevaImagen != null ? nuevaImagen : imagenAnterior,
+                    datos.precio(),
+                    datos.activo() == null ? servicio.isActivo() : datos.activo());
+            if (datos.microservicioIds() != null) {
+                servicio.reemplazarMicroservicios(resolverMicroservicios(datos.microservicioIds()));
+            }
+            Servicio guardado = servicios.save(servicio);
+            if (nuevaImagen != null) {
+                eliminarMediaTrasCommit(imagenAnterior);
+            }
+            return toDetalle(guardado, guardado.getId());
+        } catch (RuntimeException e) {
+            eliminarMediaNuevaSiFalla(nuevaImagen);
+            throw e;
         }
-        Servicio guardado = servicios.save(servicio);
-        if (nuevaImagen != null) {
-            eliminarMediaTrasCommit(imagenAnterior);
-        }
-        return toDetalle(guardado, guardado.getId());
     }
 
     @Override
@@ -159,13 +180,18 @@ public class ServicioService implements GestionServicios {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El video es obligatorio");
         }
         String videoUrl = media.guardarVideo(video, nombreVideo);
-        MicroServicio micro = new MicroServicio(
-                datos.nombre().trim(),
-                datos.descripcion().trim(),
-                videoUrl,
-                datos.orden() == null ? 0 : datos.orden(),
-                datos.activo() == null || datos.activo());
-        return toMicroServicioResponse(microservicios.save(micro));
+        try {
+            MicroServicio micro = new MicroServicio(
+                    datos.nombre().trim(),
+                    datos.descripcion().trim(),
+                    videoUrl,
+                    datos.orden() == null ? 0 : datos.orden(),
+                    datos.activo() == null || datos.activo());
+            return toMicroServicioResponse(microservicios.save(micro));
+        } catch (RuntimeException e) {
+            eliminarMediaNuevaSiFalla(videoUrl);
+            throw e;
+        }
     }
 
     @Override
@@ -175,17 +201,22 @@ public class ServicioService implements GestionServicios {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Microservicio no encontrado"));
         String videoAnterior = micro.getVideoUrl();
         String nuevoVideo = (video != null && video.length > 0) ? media.guardarVideo(video, nombreVideo) : null;
-        micro.actualizar(
-                datos.nombre().trim(),
-                datos.descripcion().trim(),
-                nuevoVideo != null ? nuevoVideo : videoAnterior,
-                datos.orden() == null ? micro.getOrden() : datos.orden(),
-                datos.activo() == null || datos.activo());
-        MicroServicio guardado = microservicios.save(micro);
-        if (nuevoVideo != null) {
-            eliminarMediaTrasCommit(videoAnterior);
+        try {
+            micro.actualizar(
+                    datos.nombre().trim(),
+                    datos.descripcion().trim(),
+                    nuevoVideo != null ? nuevoVideo : videoAnterior,
+                    datos.orden() == null ? micro.getOrden() : datos.orden(),
+                    datos.activo() == null ? micro.isActivo() : datos.activo());
+            MicroServicio guardado = microservicios.save(micro);
+            if (nuevoVideo != null) {
+                eliminarMediaTrasCommit(videoAnterior);
+            }
+            return toMicroServicioResponse(guardado);
+        } catch (RuntimeException e) {
+            eliminarMediaNuevaSiFalla(nuevoVideo);
+            throw e;
         }
-        return toMicroServicioResponse(guardado);
     }
 
     @Override
@@ -202,7 +233,7 @@ public class ServicioService implements GestionServicios {
     public SobreMiResponse obtenerSobreMiAdmin() {
         return sobreMi.findFirstByOrderByIdAsc()
                 .map(this::toSobreMiResponse)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido Sobre mÃ­ no encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido Sobre mí no encontrado"));
     }
 
     @Override
@@ -212,17 +243,22 @@ public class ServicioService implements GestionServicios {
         String fotoAnterior = actual == null ? null : actual.getFotoUrl();
         String nuevaFoto = guardarFotoSiPresente(foto, nombreFoto);
         String fotoFinal = nuevaFoto != null ? nuevaFoto : fotoAnterior;
-        SobreMi guardado;
-        if (actual == null) {
-            guardado = sobreMi.save(new SobreMi(datos.direccion().trim(), datos.frase().trim(), fotoFinal));
-        } else {
-            actual.actualizar(datos.direccion().trim(), datos.frase().trim(), fotoFinal);
-            guardado = sobreMi.save(actual);
+        try {
+            SobreMi guardado;
+            if (actual == null) {
+                guardado = sobreMi.save(new SobreMi(datos.direccion().trim(), datos.frase().trim(), fotoFinal));
+            } else {
+                actual.actualizar(datos.direccion().trim(), datos.frase().trim(), fotoFinal);
+                guardado = sobreMi.save(actual);
+            }
+            if (nuevaFoto != null) {
+                eliminarMediaTrasCommit(fotoAnterior);
+            }
+            return toSobreMiResponse(guardado);
+        } catch (RuntimeException e) {
+            eliminarMediaNuevaSiFalla(nuevaFoto);
+            throw e;
         }
-        if (nuevaFoto != null) {
-            eliminarMediaTrasCommit(fotoAnterior);
-        }
-        return toSobreMiResponse(guardado);
     }
 
     private Set<MicroServicio> resolverMicroservicios(List<UUID> ids) {
@@ -243,6 +279,17 @@ public class ServicioService implements GestionServicios {
             return null;
         }
         return media.guardarFoto(archivo, nombre);
+    }
+
+    private void eliminarMediaNuevaSiFalla(String rutaNueva) {
+        if (rutaNueva == null || rutaNueva.isBlank()) {
+            return;
+        }
+        try {
+            media.eliminar(rutaNueva);
+        } catch (RuntimeException ex) {
+            log.warn("No se pudo limpiar media nueva {}: {}", rutaNueva, ex.getMessage());
+        }
     }
 
     private void eliminarMediaTrasCommit(String ruta) {
@@ -295,6 +342,7 @@ public class ServicioService implements GestionServicios {
                 servicio.getImagenUrl(),
                 videoUrl,
                 servicio.getPrecio(),
+                servicio.isActivo(),
                 tratamientos,
                 publicacionesDto);
     }

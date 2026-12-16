@@ -104,6 +104,29 @@ class ServicioServiceTest {
     }
 
     @Test
+    void detallePublicoNoExponeServicioInactivo() {
+        UUID id = UUID.randomUUID();
+        Servicio s = new Servicio("Facial", "d", "img.jpg", null, false);
+        when(servicios.findById(id)).thenReturn(Optional.of(s));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.obtenerDetalle(id));
+        assertEquals(404, ex.getStatusCode().value());
+    }
+
+    @Test
+    void detalleAdminPermiteServicioInactivo() {
+        UUID id = UUID.randomUUID();
+        Servicio s = new Servicio("Facial", "d", "img.jpg", null, false);
+        when(servicios.findById(id)).thenReturn(Optional.of(s));
+        when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of());
+
+        ServicioDetalleResponse dto = service.obtenerDetalleAdmin(id);
+
+        assertEquals("Facial", dto.nombre());
+        assertEquals(false, dto.activo());
+    }
+
+    @Test
     void detalleFiltraYOrdenaTratamientosActivos() {
         UUID id = UUID.randomUUID();
         Servicio s = new Servicio("Facial", "d", "img.jpg", null, true);

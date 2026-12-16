@@ -11,6 +11,7 @@ public record ServicioDetalleResponse(
         String imagenUrl,
         String videoUrl,
         BigDecimal precio,
+        boolean activo,
         List<MicroServicioResponse> tratamientos,
         List<PublicacionResponse> publicaciones) {
 }

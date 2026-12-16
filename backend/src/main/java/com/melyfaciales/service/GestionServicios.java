@@ -20,6 +20,8 @@ public interface GestionServicios {
 
     ServicioDetalleResponse obtenerDetalle(UUID id);
 
+    ServicioDetalleResponse obtenerDetalleAdmin(UUID id);
+
     List<ServicioResumenResponse> listarServiciosAdmin();
 
     ServicioDetalleResponse crearServicio(ServicioRequest datos, byte[] imagen, String nombreImagen);

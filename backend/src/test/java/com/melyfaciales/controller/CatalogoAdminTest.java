@@ -129,7 +129,8 @@ class CatalogoAdminTest {
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Facial actualizado"))
-                .andExpect(jsonPath("$.precio").value(30.00));
+                .andExpect(jsonPath("$.precio").value(30.00))
+                .andExpect(jsonPath("$.activo").value(true));
 
         mockMvc.perform(delete("/api/servicios/{id}", servicio.getId())
                         .with(csrf())
@@ -138,12 +139,78 @@ class CatalogoAdminTest {
 
         mockMvc.perform(get("/api/servicios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.servicios").isEmpty());
+                .andExpect(jsonPath("$.servicios[?(@.nombre=='Facial actualizado')]").isEmpty());
 
         mockMvc.perform(get("/api/admin/servicios").with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].nombre").value("Facial actualizado"))
                 .andExpect(jsonPath("$[0].activo").value(false));
+    }
+
+    @Test
+    void detallePublicoNoExponeServicioDesactivado() throws Exception {
+        Servicio inactivo = servicioRepository.save(new Servicio("Oculto", "desc", null, null, false));
+
+        mockMvc.perform(get("/api/servicios/{id}", inactivo.getId()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.mensaje").value("Servicio no encontrado"));
+    }
+
+    @Test
+    void detalleAdminPermiteVerServicioInactivoYSinPermisoDevuelve401o403() throws Exception {
+        Servicio inactivo = servicioRepository.save(new Servicio("Oculto", "desc", null, null, false));
+
+        mockMvc.perform(get("/api/admin/servicios/{id}", inactivo.getId())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value("Oculto"))
+                .andExpect(jsonPath("$.activo").value(false));
+
+        mockMvc.perform(get("/api/admin/servicios/{id}", inactivo.getId()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.error").value("No autenticado"));
+
+        mockMvc.perform(get("/api/admin/servicios/{id}", inactivo.getId())
+                        .with(user("ana").roles("USER")))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.error").value("Acceso denegado"));
+    }
+
+    @Test
+    void actualizarYEliminarServicioInexistenteDevuelve404Json() throws Exception {
+        UUID id = UUID.randomUUID();
+        String datos = "{\"nombre\":\"Facial\",\"descripcion\":\"nueva\",\"precio\":25.00,\"activo\":true}";
+
+        mockMvc.perform(multipartPut("/api/servicios/{id}", id)
+                        .file(datosJson(datos))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Servicio no encontrado"));
+
+        mockMvc.perform(delete("/api/servicios/{id}", id)
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Servicio no encontrado"));
+    }
+
+    @Test
+    void actualizarServicioOmitiendoActivoConservaEstadoPrevio() throws Exception {
+        Servicio existente = servicioRepository.save(new Servicio("Facial", "desc", null, new BigDecimal("10.00"), false));
+        String datos = "{\"nombre\":\"Facial renovado\",\"descripcion\":\"nueva\",\"precio\":25.00}";
+
+        mockMvc.perform(multipartPut("/api/servicios/{id}", existente.getId())
+                        .file(datosJson(datos))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value("Facial renovado"))
+                .andExpect(jsonPath("$.activo").value(false));
     }
 
     @Test
@@ -198,6 +265,27 @@ class CatalogoAdminTest {
 
         MicroServicio guardado = microServicioRepository.findById(micro.getId()).orElseThrow();
         assertThat(guardado.isActivo()).isFalse();
+    }
+
+    @Test
+    void actualizarYEliminarMicroservicioInexistenteDevuelve404Json() throws Exception {
+        UUID id = UUID.randomUUID();
+        String datos = "{\"nombre\":\"Micro\",\"descripcion\":\"desc\",\"orden\":1,\"activo\":true}";
+
+        mockMvc.perform(multipartPut("/api/microservicios/{id}", id)
+                        .file(datosJson(datos))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Microservicio no encontrado"));
+
+        mockMvc.perform(delete("/api/microservicios/{id}", id)
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Microservicio no encontrado"));
     }
 
     @Test
@@ -266,7 +354,7 @@ class CatalogoAdminTest {
     }
 
     private MockMultipartFile video(String nombre) {
-        // Caja MP4 mÃ­nima vÃ¡lida: tamaÃ±o (8 bytes) + tipo 'ftyp' + marca 'isom'
+        // Caja MP4 mínima válida: tamaño (8 bytes) + tipo 'ftyp' + marca 'isom'
         byte[] mp4 = new byte[] {0, 0, 0, 12, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x6D};
         return new MockMultipartFile("video", nombre, "video/mp4", mp4);
     }
