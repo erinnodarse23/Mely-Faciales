@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ServicioDetalle } from '../api/types';
 import { whatsappUrl } from '../config';
+import { iconoServicio } from '../utils/iconoServicio';
 import { ContenidoServicio } from './ContenidoServicio';
 
 interface Props {
@@ -38,7 +39,10 @@ export function DetalleServicio({ servicio, cargando, error, onCerrar, onReinten
         {servicio && !cargando && (
           <>
             <p className="eyebrow">Servicio</p>
-            <h2 id="detalle-titulo">{servicio.nombre}</h2>
+            <h2 id="detalle-titulo">
+              <span className="servicio-icono" aria-hidden="true">{iconoServicio(servicio.nombre)}</span>
+              {servicio.nombre}
+            </h2>
             <ContenidoServicio servicio={servicio} idBase={`detalle-${servicio.id}`} />
             <a className="btn btn-primary" href={whatsappUrl(servicio.nombre)} target="_blank" rel="noreferrer">
               Consultar por WhatsApp
