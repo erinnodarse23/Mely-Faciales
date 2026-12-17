@@ -69,14 +69,14 @@ Documentación de definición completada en Sprint 0 (requisitos, análisis y di
 - `CHANGELOG.md` — historial de cambios.
 
 ## Ejecución local del backend
-`bash
+```bash
 cd backend
-mvn spring-boot:run -Dspring-boot.run.profiles=local
-`
-Requiere PostgreSQL en `localhost:5432` con la base `mely_faciales`. El perfil `local` aporta la conexión de desarrollo; las pruebas usan H2 y no necesitan PostgreSQL.
+mvn spring-boot:run
+```
+Requiere PostgreSQL corriendo en `localhost:5432` con la base `mely_faciales` existente. `application.properties` define `spring.profiles.default=local`, así que el perfil `local` se activa automáticamente: aporta la conexión de desarrollo, la clave admin local (`MELY_ADMIN_CLAVE` con valor por defecto `admin-local`, solo desarrollo) y CORS para `http://localhost:5173`. Las pruebas usan H2 y no necesitan PostgreSQL.
 
 Para generar enlaces de WhatsApp, define la variable de entorno `MELY_WHATSAPP_NUMERO`; el número no se versiona en `backend/src`.
-Para la autenticación de administradoras (CU-07), define las variables de entorno `MELY_ADMIN_USUARIO` (por defecto `mely`) y `MELY_ADMIN_CLAVE` (obligatoria); ninguna credencial se versiona en `backend/src`. El login web está en la ruta discreta `/acceso` (no enlazada desde el sitio público): la ruta discreta es una medida de UX; la protección real es una clave fuerte + HTTPS + límite de intentos. En despliegue con HTTPS configura `MELY_COOKIE_SECURE=true`. Si cambias `MELY_ADMIN_USUARIO`, crea/ajusta manualmente la fila correspondiente en `administradoras` (el `data.sql` solo siembra el usuario por defecto `mely`).
+Para la autenticación de administradoras (CU-07), el entorno local usa `MELY_ADMIN_USUARIO` (por defecto `mely`) y `MELY_ADMIN_CLAVE` (por defecto `admin-local`, solo desarrollo). Cualquier valor puede sobreescribirse con variables `MELY_*`; no incluyas contraseñas reales en archivos versionados. El login web está en la ruta discreta `/acceso` (no enlazada desde el sitio público): la ruta discreta es una medida de UX; la protección real es una clave fuerte + HTTPS + límite de intentos. En despliegue con HTTPS configura `MELY_COOKIE_SECURE=true`. Si cambias `MELY_ADMIN_USUARIO`, crea/ajusta manualmente la fila correspondiente en `administradoras` (el `data.sql` solo siembra el usuario por defecto `mely`).
 
 Verificación (construcciones 1 a 3, 4.1, 4.2, 5A y 5B):
 `bash

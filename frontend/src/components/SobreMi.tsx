@@ -15,7 +15,7 @@ export function SobreMi({ sobreMi }: Props) {
         <div className="sobre-mi-card">
           {sobreMi.fotoUrl && <img src={sobreMi.fotoUrl} alt="Foto de Mely" className="sobre-mi-foto" />}
           <div>
-            <p className="sobre-mi-frase">“{sobreMi.frase}”</p>
+            <p className="sobre-mi-frase">"{sobreMi.frase}"</p>
             <p className="sobre-mi-direccion">{sobreMi.direccion}</p>
           </div>
         </div>
