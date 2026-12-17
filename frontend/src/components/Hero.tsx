@@ -7,9 +7,7 @@ export function Hero() {
         <p className="hero-lead">Conoce mis servicios, resultados y lo que opinan mis clientas.</p>
       </div>
       <div className="hero-art" aria-hidden="true">
-        <div className="hero-circle">M</div>
-        <span className="hero-sparkle sparkle-one">✦</span>
-        <span className="hero-sparkle sparkle-two">✧</span>
+        <img className="hero-image" src="/hero-facial.png" alt="" />
       </div>
     </section>
   );

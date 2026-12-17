@@ -54,10 +54,7 @@ a { color: var(--rosa-oscuro); }
 .hero-lead { max-width: 32rem; color: var(--texto-suave); font-size: 1.1rem; }
 .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .72rem; font-weight: 700; color: var(--rosa); margin-bottom: .4rem; }
 .hero-art { position: relative; display: grid; place-items: center; }
-.hero-circle { display: grid; place-items: center; width: min(60vw, 22rem); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--rosa-claro) 60%, #e8b9b7); color: #fff; font: 700 7rem 'Cormorant Garamond', serif; box-shadow: 0 20px 45px rgba(157, 79, 87, .18); }
-.hero-sparkle { position: absolute; color: var(--rosa); font-size: 2rem; }
-.sparkle-one { top: 10%; right: 8%; }
-.sparkle-two { bottom: 12%; left: 5%; }
+.hero-image { width: min(92vw, 34rem); max-height: 32rem; object-fit: contain; display: block; filter: drop-shadow(0 18px 35px rgba(157, 79, 87, .18)); }
 @media (max-width: 760px) { .hero { grid-template-columns: 1fr; min-height: auto; } .hero-art { order: -1; } }
 
 .section { padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 8vw, 6rem); scroll-margin-top: 4rem; }
