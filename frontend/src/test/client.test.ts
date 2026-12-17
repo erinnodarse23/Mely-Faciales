@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, crearResena, getCatalogo } from '../api/client';
+import { ApiError, crearResena, getServicios } from '../api/client';
 
 describe('cliente API', () => {
   beforeEach(() => {
@@ -12,7 +12,7 @@ describe('cliente API', () => {
       JSON.stringify({ mensaje: 'Datos inválidos', campos: { comentario: 'Muy corto' } }),
       { status: 400, headers: { 'Content-Type': 'application/json' } },
     )));
-    await expect(getCatalogo()).rejects.toMatchObject({
+    await expect(getServicios()).rejects.toMatchObject({
       status: 400,
       message: 'Datos inválidos',
       campos: { comentario: 'Muy corto' },

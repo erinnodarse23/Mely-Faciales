@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Catalogo, Resena, ServicioDetalle } from './types';
+import type { ApiErrorBody, Resena, ServicioDetalle, ServicioResumen } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -44,7 +44,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return parseJson<T>(response);
 }
 
-export const getCatalogo = (): Promise<Catalogo> => request<Catalogo>('/api/servicios');
+export const getServicios = (): Promise<ServicioResumen[]> => request<ServicioResumen[]>('/api/servicios');
 
 export const getServicio = (id: string): Promise<ServicioDetalle> =>
   request<ServicioDetalle>(`/api/servicios/${encodeURIComponent(id)}`);

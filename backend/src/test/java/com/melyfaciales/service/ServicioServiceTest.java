@@ -12,14 +12,12 @@ import static org.mockito.Mockito.when;
 
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.domain.ServicioOpcion;
-import com.melyfaciales.domain.SobreMi;
 import com.melyfaciales.dto.request.OpcionRequest;
 import com.melyfaciales.dto.request.ServicioRequest;
 import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.infrastructure.MediaStorage;
 import com.melyfaciales.repository.PublicacionRepository;
 import com.melyfaciales.repository.ServicioRepository;
-import com.melyfaciales.repository.SobreMiRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -32,7 +30,6 @@ import org.springframework.web.server.ResponseStatusException;
 class ServicioServiceTest {
 
     private ServicioRepository servicios;
-    private SobreMiRepository sobreMi;
     private PublicacionRepository publicaciones;
     private MediaStorage media;
     private ServicioService service;
@@ -40,32 +37,18 @@ class ServicioServiceTest {
     @BeforeEach
     void setUp() {
         servicios = mock(ServicioRepository.class);
-        sobreMi = mock(SobreMiRepository.class);
         publicaciones = mock(PublicacionRepository.class);
         media = mock(MediaStorage.class);
-        service = new ServicioService(servicios, sobreMi, publicaciones, media);
+        service = new ServicioService(servicios, publicaciones, media);
     }
 
     @Test
-    void listaCatalogoConSobreMi() {
-        when(sobreMi.findFirstByOrderByIdAsc()).thenReturn(Optional.of(
-                new SobreMi("Dir", "Frase", "foto.jpg")));
+    void listaActivosComoCatalogoPublico() {
         when(servicios.findByActivoTrueOrderByOrdenAsc()).thenReturn(List.of(
                 new Servicio("Facial", "d", "i", null, null, new BigDecimal("10.00"), 0, true)));
         when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
 
-        assertEquals("Dir", service.listarSobreMi().direccion());
         assertEquals(1, service.listarActivos().size());
-    }
-
-    @Test
-    void listaCatalogoSinSobreMi() {
-        when(sobreMi.findFirstByOrderByIdAsc()).thenReturn(Optional.empty());
-        when(servicios.findByActivoTrueOrderByOrdenAsc()).thenReturn(List.of());
-        when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
-
-        assertNull(service.listarSobreMi());
-        assertTrue(service.listarActivos().isEmpty());
     }
 
     @Test
@@ -196,15 +179,5 @@ class ServicioServiceTest {
 
         assertTrue(!servicio.isActivo());
         verify(servicios).save(servicio);
-    }
-
-    @Test
-    void guardarSobreMiConservaFotoSiNoVieneNueva() {
-        SobreMi actual = new SobreMi("Vieja", "Frase", "fotos/mely.jpg");
-        when(sobreMi.findFirstByOrderByIdAsc()).thenReturn(Optional.of(actual));
-        when(sobreMi.save(any())).thenAnswer(inv -> inv.getArgument(0));
-
-        assertEquals("fotos/mely.jpg", service.guardarSobreMi(
-                new com.melyfaciales.dto.request.SobreMiRequest("Nueva", "Frase2"), null, null).fotoUrl());
     }
 }

@@ -17,12 +17,12 @@
 ## 1. Realizaciones de caso de uso — Diseño
 
 ### CU-01 Consultar catálogo de servicios (implementado en 4.2)
-`ServicioController` expone `GET /api/servicios`; `ServicioService` delega en `ServicioRepository` y convierte entidades en DTO. La respuesta es `{ sobreMi, servicios }`: la portada muestra «Sobre mí» como primer bloque y `/servicios` presenta tarjetas de servicios activos ordenadas por `orden` con video, «Incluye» y opciones embebidas. No hay carrusel global de tratamientos. Implementado en 4.2 (lectura) y adaptado en 6 (UI).
+`ServicioController` expone `GET /api/servicios`; `ServicioService` delega en `ServicioRepository` y convierte entidades en DTO. La respuesta es un arreglo de servicios activos: `/servicios` presenta tarjetas ordenadas por `orden` con video, «Incluye» y opciones embebidas, mientras la portada muestra «Sobre mí» como contenido fijo del frontend. No hay carrusel global de tratamientos. Implementado en 4.2 (lectura) y adaptado en 6 (UI).
 
 **Subsistema:** `SubsistemaCatalogo` · **Interfaz:** `GestionServicios`
 - Clases: ![Clases CU-01](<images/realizaciones-de-caso-de-uso/CU-01-clases-diseno.png>)
 - Colaboración: ![Colaboración CU-01](<images/realizaciones-de-caso-de-uso/CU-01-colaboracion-diseno.png>)
-- Mensajes: 1. GET /api/servicios · 2. listarSobreMi() · 3. findFirstByOrderByIdAsc() · 4. listarActivos() · 5. findByActivoTrueOrderByOrdenAsc() · alt hay servicios activos: DTO con `sobreMi` y `servicios` (incluye, precio opcional, video, orden y opciones), 200 OK · else sin servicios activos: lista vacía, 200 OK.
+- Mensajes: 1. GET /api/servicios · 2. listarActivos() · 3. findByActivoTrueOrderByOrdenAsc() · alt hay servicios activos: arreglo de DTO (incluye, precio opcional, video, orden y opciones), 200 OK · else sin servicios activos: arreglo vacío, 200 OK.
 
 ### CU-02 Consultar detalle del servicio (implementado en 4.2)
 El detalle público expone `incluye`, `precio` opcional, `imagenUrl`, `videoUrl` propio, `orden`, `activo` y `opciones[]` (solo activas, ordenadas); `Publicacion` se conserva como galería. No hay fallback de video a imagen ni tratamientos N:M. Implementado en 4.2 (lectura) y adaptado en 6 (UI).

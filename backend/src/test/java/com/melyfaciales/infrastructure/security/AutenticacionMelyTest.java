@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.melyfaciales.domain.Rol;
 import com.melyfaciales.service.AuthService;
-import com.melyfaciales.service.CredencialesInvalidasException;
+import com.melyfaciales.service.exception.CredencialesInvalidasException;
 import com.melyfaciales.service.Sesion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

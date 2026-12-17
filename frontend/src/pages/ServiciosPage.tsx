@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getCatalogo, getServicio } from '../api/client';
-import type { Catalogo, ServicioDetalle } from '../api/types';
+import { getServicio, getServicios } from '../api/client';
+import type { ServicioDetalle, ServicioResumen } from '../api/types';
 import { DetalleServicio } from '../components/DetalleServicio';
 import { ErrorBloque } from '../components/ErrorBloque';
 import { Servicios } from '../components/Servicios';
 
 export function ServiciosPage() {
-  const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
+  const [servicios, setServicios] = useState<ServicioResumen[] | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [servicioId, setServicioId] = useState<string | null>(null);
@@ -14,19 +14,19 @@ export function ServiciosPage() {
   const [detalleCargando, setDetalleCargando] = useState(false);
   const [detalleError, setDetalleError] = useState<string | null>(null);
 
-  const cargarCatalogo = useCallback(() => {
+  const cargarServicios = useCallback(() => {
     setCargando(true);
     setError(null);
-    getCatalogo()
-      .then((datos) => setCatalogo(datos))
+    getServicios()
+      .then((datos) => setServicios(datos))
       .catch((err: Error) => {
-        setCatalogo(null);
+        setServicios(null);
         setError(err.message);
       })
       .finally(() => setCargando(false));
   }, []);
 
-  useEffect(() => { cargarCatalogo(); }, [cargarCatalogo]);
+  useEffect(() => { cargarServicios(); }, [cargarServicios]);
 
   const abrirServicio = useCallback((id: string) => {
     setServicioId(id);
@@ -54,9 +54,9 @@ export function ServiciosPage() {
           <div className="skeleton" aria-hidden="true" />
         </div>
       )}
-      {error && <div className="section"><ErrorBloque mensaje={error} onReintentar={cargarCatalogo} /></div>}
+      {error && <div className="section"><ErrorBloque mensaje={error} onReintentar={cargarServicios} /></div>}
 
-      {catalogo && !cargando && <Servicios items={catalogo.servicios} onAbrir={abrirServicio} />}
+      {servicios && !cargando && <Servicios items={servicios} onAbrir={abrirServicio} />}
 
       <DetalleServicio
         servicio={detalle}

@@ -1,7 +1,7 @@
 package com.melyfaciales.infrastructure.security;
 
 import com.melyfaciales.service.AuthService;
-import com.melyfaciales.service.CredencialesInvalidasException;
+import com.melyfaciales.service.exception.CredencialesInvalidasException;
 import com.melyfaciales.service.Sesion;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;

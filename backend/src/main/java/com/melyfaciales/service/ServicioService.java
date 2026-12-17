@@ -3,19 +3,15 @@ package com.melyfaciales.service;
 import com.melyfaciales.domain.Publicacion;
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.domain.ServicioOpcion;
-import com.melyfaciales.domain.SobreMi;
 import com.melyfaciales.dto.request.OpcionRequest;
 import com.melyfaciales.dto.request.ServicioRequest;
-import com.melyfaciales.dto.request.SobreMiRequest;
 import com.melyfaciales.dto.response.OpcionResponse;
 import com.melyfaciales.dto.response.PublicacionResponse;
 import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.dto.response.ServicioResumenResponse;
-import com.melyfaciales.dto.response.SobreMiResponse;
 import com.melyfaciales.infrastructure.MediaStorage;
 import com.melyfaciales.repository.PublicacionRepository;
 import com.melyfaciales.repository.ServicioRepository;
-import com.melyfaciales.repository.SobreMiRepository;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -35,26 +31,15 @@ public class ServicioService implements GestionServicios {
     private static final Logger log = LoggerFactory.getLogger(ServicioService.class);
 
     private final ServicioRepository servicios;
-    private final SobreMiRepository sobreMi;
     private final PublicacionRepository publicaciones;
     private final MediaStorage media;
 
     public ServicioService(ServicioRepository servicios,
-            SobreMiRepository sobreMi,
             PublicacionRepository publicaciones,
             MediaStorage media) {
         this.servicios = servicios;
-        this.sobreMi = sobreMi;
         this.publicaciones = publicaciones;
         this.media = media;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public SobreMiResponse listarSobreMi() {
-        return sobreMi.findFirstByOrderByIdAsc()
-                .map(this::toSobreMiResponse)
-                .orElse(null);
     }
 
     @Override
@@ -165,39 +150,6 @@ public class ServicioService implements GestionServicios {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         servicio.desactivar();
         servicios.save(servicio);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public SobreMiResponse obtenerSobreMiAdmin() {
-        return sobreMi.findFirstByOrderByIdAsc()
-                .map(this::toSobreMiResponse)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido Sobre mí no encontrado"));
-    }
-
-    @Override
-    @Transactional
-    public SobreMiResponse guardarSobreMi(SobreMiRequest datos, byte[] foto, String nombreFoto) {
-        SobreMi actual = sobreMi.findFirstByOrderByIdAsc().orElse(null);
-        String fotoAnterior = actual == null ? null : actual.getFotoUrl();
-        String nuevaFoto = guardarFotoSiPresente(foto, nombreFoto);
-        String fotoFinal = nuevaFoto != null ? nuevaFoto : fotoAnterior;
-        try {
-            SobreMi guardado;
-            if (actual == null) {
-                guardado = sobreMi.save(new SobreMi(datos.direccion().trim(), datos.frase().trim(), fotoFinal));
-            } else {
-                actual.actualizar(datos.direccion().trim(), datos.frase().trim(), fotoFinal);
-                guardado = sobreMi.save(actual);
-            }
-            if (nuevaFoto != null) {
-                eliminarMediaTrasCommit(fotoAnterior);
-            }
-            return toSobreMiResponse(guardado);
-        } catch (RuntimeException e) {
-            eliminarMediaNuevaSiFalla(nuevaFoto);
-            throw e;
-        }
     }
 
     private List<ServicioOpcion> crearOpciones(List<OpcionRequest> datos) {
@@ -311,7 +263,4 @@ public class ServicioService implements GestionServicios {
                 toOpciones(s, soloActivas));
     }
 
-    private SobreMiResponse toSobreMiResponse(SobreMi s) {
-        return new SobreMiResponse(s.getDireccion(), s.getFrase(), s.getFotoUrl());
-    }
 }

@@ -3,6 +3,7 @@ package com.melyfaciales.service;
 import com.melyfaciales.domain.Administradora;
 import com.melyfaciales.domain.Rol;
 import com.melyfaciales.repository.AdministradoraRepository;
+import com.melyfaciales.service.exception.CredencialesInvalidasException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import org.springframework.beans.factory.annotation.Value;

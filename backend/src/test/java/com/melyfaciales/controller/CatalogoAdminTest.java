@@ -13,7 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.repository.ServicioRepository;
-import com.melyfaciales.repository.SobreMiRepository;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -51,13 +50,9 @@ class CatalogoAdminTest {
     @Autowired
     private ServicioRepository servicioRepository;
 
-    @Autowired
-    private SobreMiRepository sobreMiRepository;
-
     @BeforeEach
     void limpiar() {
         servicioRepository.deleteAll();
-        sobreMiRepository.deleteAll();
     }
 
     @Test
@@ -190,8 +185,9 @@ class CatalogoAdminTest {
 
         mockMvc.perform(get("/api/servicios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.servicios[?(@.nombre=='Facial actualizado')]").isEmpty())
-                .andExpect(jsonPath("$.tratamientos").doesNotExist());
+                .andExpect(jsonPath("$[?(@.nombre=='Facial actualizado')]").isEmpty())
+                .andExpect(jsonPath("$[0].sobreMi").doesNotExist())
+                .andExpect(jsonPath("$[0].tratamientos").doesNotExist());
 
         mockMvc.perform(get("/api/admin/servicios").with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())
@@ -308,55 +304,12 @@ class CatalogoAdminTest {
                 .andExpect(jsonPath("$.mensaje").value("No autenticado"));
     }
 
-    @Test
-    void guardarSobreMiHaceUpsertYAdminPuedeLeer() throws Exception {
-        mockMvc.perform(multipartPut("/api/sobre-mi")
-                        .file(datosJson("{\"direccion\":\"Calle 1\",\"frase\":\"Belleza real\"}"))
-                        .file(fotoSobreMi("sobre.png"))
-                        .with(csrf())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.direccion").value("Calle 1"))
-                .andExpect(jsonPath("$.frase").value("Belleza real"));
-
-        mockMvc.perform(multipartPut("/api/sobre-mi")
-                        .file(datosJson("{\"direccion\":\"Calle 2\",\"frase\":\"Nueva frase\"}"))
-                        .with(csrf())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.direccion").value("Calle 2"))
-                .andExpect(jsonPath("$.fotoUrl").isNotEmpty());
-
-        mockMvc.perform(get("/api/admin/sobre-mi").with(user("mely").roles("ADMIN")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.direccion").value("Calle 2"));
-
-        assertThat(sobreMiRepository.count()).isEqualTo(1);
-    }
-
-    @Test
-    void sobreMiSinPermisoDevuelve401O403() throws Exception {
-        mockMvc.perform(get("/api/admin/sobre-mi"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
-
-        mockMvc.perform(get("/api/admin/sobre-mi").with(user("ana").roles("USER")))
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"));
-    }
-
     private MockMultipartFile datosJson(String json) {
         return new MockMultipartFile("datos", "", MediaType.APPLICATION_JSON_VALUE, json.getBytes());
     }
 
     private MockMultipartFile imagen(String nombre) throws Exception {
         return new MockMultipartFile("imagen", nombre, "image/png", fotoPng());
-    }
-
-    private MockMultipartFile fotoSobreMi(String nombre) throws Exception {
-        return new MockMultipartFile("foto", nombre, "image/png", fotoPng());
     }
 
     private MockMultipartFile video(String nombre) {

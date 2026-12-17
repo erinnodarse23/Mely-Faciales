@@ -2,17 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../App';
-import { crearResena, getCatalogo, getResenas, getServicio } from '../api/client';
-import type { Catalogo, Resena, ServicioDetalle } from '../api/types';
+import { crearResena, getResenas, getServicio, getServicios } from '../api/client';
+import type { Resena, ServicioDetalle, ServicioResumen } from '../api/types';
 
 vi.mock('../api/client', () => ({
-  getCatalogo: vi.fn(),
+  getServicios: vi.fn(),
   getResenas: vi.fn(),
   getServicio: vi.fn(),
   crearResena: vi.fn(),
 }));
 
-const catalogoVacio: Catalogo = { sobreMi: null, servicios: [] };
+const serviciosVacios: ServicioResumen[] = [];
 
 const servicioCompleto = {
   id: 'serv-1',
@@ -56,10 +56,7 @@ const servicioSinPrecio = {
   opciones: [],
 };
 
-const catalogoConDatos: Catalogo = {
-  sobreMi: { direccion: 'La Habana', frase: 'Cuido tu piel con cariño', fotoUrl: null },
-  servicios: [servicioCompleto, servicioSinPrecio],
-};
+const serviciosConDatos: ServicioResumen[] = [servicioCompleto, servicioSinPrecio];
 
 const detalle: ServicioDetalle = {
   ...servicioCompleto,
@@ -93,15 +90,15 @@ beforeEach(() => {
   vi.clearAllMocks();
   Element.prototype.scrollIntoView = vi.fn();
   URL.createObjectURL = vi.fn(() => 'blob:foto');
-  vi.mocked(getCatalogo).mockResolvedValue(catalogoVacio);
+  vi.mocked(getServicios).mockResolvedValue(serviciosVacios);
   vi.mocked(getResenas).mockResolvedValue([]);
   vi.mocked(getServicio).mockResolvedValue(detalle);
   vi.mocked(crearResena).mockResolvedValue(resena);
 });
 
 describe('SPA pública de Mely Faciales', () => {
-  it('en / muestra Sobre mí fijo sin depender del catálogo', async () => {
-    vi.mocked(getCatalogo).mockRejectedValue(new Error('no debe consultarse'));
+  it('en / muestra Sobre mí fijo sin depender de la API', async () => {
+    vi.mocked(getServicios).mockRejectedValue(new Error('no debe consultarse'));
     renderEn('/');
 
     expect(await screen.findByRole('heading', { name: 'Sobre mí' })).toBeInTheDocument();
@@ -111,7 +108,7 @@ describe('SPA pública de Mely Faciales', () => {
     expect(screen.queryByRole('heading', { name: 'Reseñas' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ver detalle' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Agregar reseña' })).not.toBeInTheDocument();
-    expect(getCatalogo).not.toHaveBeenCalled();
+    expect(getServicios).not.toHaveBeenCalled();
     expect(getResenas).not.toHaveBeenCalled();
   });
 
@@ -131,7 +128,7 @@ describe('SPA pública de Mely Faciales', () => {
   });
 
   it('en /servicios muestra tarjetas ordenadas con video, incluye, opciones y precio presente', async () => {
-    vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/');
 
     fireEvent.click(screen.getByRole('link', { name: 'Servicios' }));
@@ -163,7 +160,7 @@ describe('SPA pública de Mely Faciales', () => {
   });
 
   it('no muestra precio cuando es null', async () => {
-    vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/servicios');
     const titulo = await screen.findByRole('heading', { name: 'Servicios' });
     expect(titulo).toBeInTheDocument();
@@ -175,7 +172,7 @@ describe('SPA pública de Mely Faciales', () => {
   });
 
   it('el detalle de servicio muestra su contenido y mantiene un solo CTA contextual', async () => {
-    vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/servicios');
 
     fireEvent.click(await screen.findByRole('button', { name: 'Ver detalle de Facial completo' }));
@@ -193,7 +190,7 @@ describe('SPA pública de Mely Faciales', () => {
   });
 
   it('ignora el deep link ?tratamiento y no muestra carrusel', async () => {
-    vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/servicios?tratamiento=trat-2');
 
     expect(await screen.findByRole('heading', { name: 'Servicios' })).toBeInTheDocument();
@@ -220,7 +217,7 @@ describe('SPA pública de Mely Faciales', () => {
 
   it('tras publicar una reseña muestra éxito y vuelve a ocultar el formulario', async () => {
     vi.mocked(getResenas).mockResolvedValue([resena]);
-    vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/resenas');
 
     fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));

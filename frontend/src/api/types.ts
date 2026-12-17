@@ -1,9 +1,3 @@
-export interface SobreMi {
-  direccion: string;
-  frase: string;
-  fotoUrl: string | null;
-}
-
 export interface Publicacion {
   id: string;
   tipo: 'ANTES_DESPUES' | 'GALERIA' | 'VIDEO' | string;
@@ -35,11 +29,6 @@ export interface ServicioResumen {
 
 export interface ServicioDetalle extends ServicioResumen {
   publicaciones: Publicacion[];
-}
-
-export interface Catalogo {
-  sobreMi: SobreMi | null;
-  servicios: ServicioResumen[];
 }
 
 export interface Resena {

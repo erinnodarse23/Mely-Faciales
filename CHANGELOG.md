@@ -9,7 +9,12 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Errores `ResponseStatusException` unificados como JSON con `mensaje`; media nueva se elimina best-effort si falla la persistencia, sin borrar la anterior.
 - Todo el error JSON de `/api/**` usa la clave `mensaje` (401/403 incluidos); se añaden handlers para JSON ilegible, tipo de parámetro inválido, exceso de tamaño y multipart inválido.
 - En el contrato 5B anterior el `Location` del POST apuntaba a `GET /api/admin/microservicios/{id}` y `precio` era obligatorio en `ServicioRequest`; ambos fueron reestructurados después (ver entradas de servicios con `incluye`, `opciones[]` y precio opcional). La reseña expone `GET /api/resenas/{id}` público solo si está PUBLICADA (404 si no).
-- Endurecimiento de pruebas MockMvc/servicio para detalle admin/público, 404 con JSON y conservación de `activo`; total 136 pruebas.
+- Endurecimiento de pruebas MockMvc/servicio para detalle admin/público, 404 con JSON y conservación de `activo`; total 136 pruebas en su momento, 132 tras la limpieza del contrato de «Sobre mí».
+- `HttpStatus.PAYLOAD_TOO_LARGE` sustituido por `HttpStatus.CONTENT_TOO_LARGE` en el handler de exceso de tamaño; desaparece el warning de deprecación en Spring Framework 7.
+
+### Changed
+- `GET /api/servicios` devuelve ahora un arreglo de servicios activos (`List<ServicioResumenResponse>`) sin `sobreMi`; se eliminaron los endpoints admin de «Sobre mí», sus DTOs y los métodos de servicio asociados. La entidad, el repositorio y la tabla `sobre_mi` se conservan, pero no participan en el runtime de la API.
+- `ApiExceptionHandler` movido a `controller.advice`; `CredencialesInvalidasException` a `service.exception` y `MediaInvalidoException` a `infrastructure.exception`, con imports y `package-info.java` actualizados. El frontend consume `getServicios()` y la home mantiene «Sobre mí» fijo.
 
 ### Added
 - Construcción 6 (servicios): `/servicios` muestra tarjetas simples con video propio, bloque «Incluye» multilínea, opciones embebidas y precio solo si no es nulo; el detalle reutiliza el mismo contenido y conserva el CTA contextual por WhatsApp.

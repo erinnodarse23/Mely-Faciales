@@ -1,5 +1,6 @@
 package com.melyfaciales.infrastructure;
 
+import com.melyfaciales.infrastructure.exception.MediaInvalidoException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

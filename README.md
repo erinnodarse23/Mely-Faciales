@@ -8,15 +8,15 @@
 Web publicitaria para **Mely Faciales**: catálogo de servicios faciales con video por servicio, bloque «Incluye», opciones variantes, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP), 4.2 (API pública de lectura: catálogo, detalle, muro y reseña por id), 5A (publicar/eliminar reseña con foto) y 5B (CRUD/admin de catálogo y «Sobre mí», errores JSON unificados en `mensaje`) completadas, con 136 pruebas JUnit 5 en verde. La construcción 6 usa una SPA React en `frontend/` con rutas `/`, `/servicios` y `/resenas`; `/servicios` muestra tarjetas por servicio con video, «Incluye» y opciones embebidas sobre el contrato reestructurado, con 10 pruebas Vitest en verde. La parte admin queda para el siguiente incremento.
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP), 4.2 (API pública de lectura: catálogo, detalle, muro y reseña por id), 5A (publicar/eliminar reseña con foto) y 5B (CRUD/admin de catálogo, errores JSON unificados en `mensaje`) completadas, con 132 pruebas JUnit 5 en verde. La construcción 6 usa una SPA React en `frontend/` con rutas `/`, `/servicios` y `/resenas`; la home muestra «Sobre mí» como contenido fijo y `/servicios` muestra tarjetas por servicio con video, «Incluye» y opciones embebidas sobre el contrato de listado de servicios activos, con 10 pruebas Vitest en verde. La parte admin queda para el siguiente incremento.
 
 ## Alcance de las construcciones 4 y 5 (lectura 4.2 reestructurada)
 - `Servicio`: nombre, descripción, `incluye` (texto multilínea convertido en lista), precio opcional, imagen opcional, video opcional (uno por servicio), orden, activo y `opciones[]` embebidas.
 - `ServicioOpcion`: nombre, descripción, `incluye`, orden y activo; comparte el video del servicio y no tiene video propio.
 - Alta, edición y baja lógica de servicios, con precio y medios opcionales conservados cuando se omiten.
 - `Resena.fotoUrl` obligatoria, porque no hay registro de usuarios.
-- Contenido «Sobre mí» editable en base de datos y visible como primer bloque de la página, gestionado desde CU-08.
-- `GET /api/servicios` devuelve `{ sobreMi, servicios }`; no existen entidad, endpoints ni carrusel global de microservicios/tratamientos. El detalle público solo expone opciones activas.
+- Contenido «Sobre mí» fijo en el frontend, sin foto ni dependencia de base de datos; la entidad y la tabla `sobre_mi` se conservan en el modelo, pero ya no se exponen ni se editan desde la API.
+- `GET /api/servicios` devuelve un arreglo JSON de servicios activos (`List<ServicioResumenResponse>`), sin `sobreMi`; no existen entidad, endpoints ni carrusel global de microservicios/tratamientos. El detalle público solo expone opciones activas.
 
 ## Equipo
 - **Product Owner:** Mely (dueña del negocio) + Erin Nodarse (responsable técnico).
@@ -30,7 +30,7 @@ Documentación de definición completada en Sprint 0 (requisitos, análisis y di
 
 ## Estructura del repositorio
 - `backend/` — proyecto Maven del servidor (Java 25 LTS + Spring Boot 4.1).
-- `backend/src/main/java/com/melyfaciales/` - seis paquetes de implementación: `controller`, `dto`, `service`, `repository`, `infrastructure` y `domain`. Implementa `domain`, `repository`, `infrastructure`, seguridad web (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, handlers JSON 401/403 para `/api/**`), autenticación/login CU-07, API pública de lectura (4.2), reseñas (5A) y gestión admin de catálogo/Sobre mí (5B). La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
+- `backend/src/main/java/com/melyfaciales/` - paquetes de implementación: `controller` (con `controller.advice` para el manejo centralizado de excepciones), `dto`, `service` (con `service.exception`), `repository`, `infrastructure` (con `infrastructure.exception` e `infrastructure.security`) y `domain`. Implementa seguridad web (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, handlers JSON 401/403 para `/api/**`), autenticación/login CU-07, API pública de lectura (4.2), reseñas (5A) y gestión admin de servicios (5B). La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 - `frontend/` - cliente React/Vite de la UI pública (Construcción 6, MVP); ver `frontend/README.md`.
 - `docs/01-requisitos-funcionales-y-no-funcionales.md` — extracción de requisitos.
 - `docs/02-modelo-de-analisis.md` — modelo de análisis UML y referencia a diagramas.
@@ -84,7 +84,7 @@ cd backend
 mvn test
 mvn -DskipTests package
 `
-`mvn test` ejecuta 136 pruebas JUnit 5 (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación, 21 del login web 4.1, 21 de la API/lectura 4.2, 18 de reseñas 5A y 23 de catálogo 5B, adaptadas al contrato reestructurado) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`. En `frontend/`, `npm test` ejecuta 10 pruebas Vitest y `npm run build` genera `frontend/dist/`.
+`mvn test` ejecuta 132 pruebas JUnit 5 en verde, adaptadas al contrato de listado de servicios activos y al contenido fijo de «Sobre mí», y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`. En `frontend/`, `npm test` ejecuta 10 pruebas Vitest y `npm run build` genera `frontend/dist/`.
 
 ## Enlaces
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git

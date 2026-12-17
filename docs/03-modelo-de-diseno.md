@@ -42,8 +42,8 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 
 | Capa | Paquete / tecnología | Contenido |
 |---|---|---|
-| 1. Presentación | React + `com.melyfaciales.controller` y `com.melyfaciales.dto` (Controller/DTO) | Componentes React, `@RestController`, DTO; bloques «Sobre mí», carrusel y servicio desplegable |
-| 2. Lógica de negocio | `com.melyfaciales.service` (Service) | `@Service`, interfaces de aplicación; gestión de servicios, tratamientos, precios y «Sobre mí» |
+| 1. Presentación | React + `com.melyfaciales.controller` y `com.melyfaciales.dto` (Controller/DTO) | Componentes React, `@RestController`, DTO; portada con «Sobre mí» fijo, catálogo, detalle y muro de reseñas |
+| 2. Lógica de negocio | `com.melyfaciales.service` (Service) | `@Service`, interfaces de aplicación; gestión de servicios, opciones y precios |
 | 3. Acceso a datos e infraestructura | `com.melyfaciales.repository` y `com.melyfaciales.infrastructure` (Repository/Infrastructure) | Repositorios JPA, `MediaStorage`, configuración |
 | 4. Dominio | `com.melyfaciales.domain` (Domain) | Entidades, enums y reglas; `Servicio.precio`, `MicroServicio`, `SobreMi` y foto obligatoria de `Resena` |
 
@@ -60,9 +60,9 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 | Infraestructura | `com.melyfaciales.infrastructure` | Almacenamiento de medios y configuración | Aislar detalles técnicos |
 | Dominio | `com.melyfaciales.domain` | Entidades, enums y reglas | Representar Mely Faciales |
 
-La implementación usa la convención estándar de Java en inglés. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, en `service` el generador de enlaces de WhatsApp y la autenticación de administradoras, y en `controller` `AuthController` (login web 4.1); `dto.response` incorpora los records de salida de lectura (`CatalogoResponse`, `ServicioDetalleResponse`, `ResenaResponse`, etc.) en 4.2 y `dto.request` incorpora `CrearResenaRequest` (escritura de reseñas, 5A). La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
+La implementación usa la convención estándar de Java en inglés. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, en `service` el generador de enlaces de WhatsApp y la autenticación de administradoras, y en `controller` `AuthController` (login web 4.1); `dto.response` incorpora los records de salida de lectura (`ServicioResumenResponse`, `ServicioDetalleResponse`, `ResenaResponse`, etc.) en 4.2 y `dto.request` incorpora `CrearResenaRequest` (escritura de reseñas, 5A). El manejo centralizado de excepciones vive en `controller.advice`, las excepciones de negocio en `service.exception` y las técnicas en `infrastructure.exception`. La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 
-El alcance reestructurado añade a `domain` las entidades `Servicio` (con `incluye`, video, `orden` y precio opcional), `ServicioOpcion` y `SobreMi`, y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios de servicios y `SobreMiRepository`; y a `service`, `controller` y `dto.response`, la lectura de servicios con opciones, precios y «Sobre mí». La lectura está implementada en 4.2, la escritura de reseñas (foto obligatoria) en 5A y la gestión de catálogo y la SPA en 5B/6.
+El alcance reestructurado añade a `domain` las entidades `Servicio` (con `incluye`, video, `orden` y precio opcional), `ServicioOpcion` y `SobreMi`, y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios de servicios y `SobreMiRepository`; y a `service`, `controller` y `dto.response`, la lectura de servicios con opciones y precios. «Sobre mí» es contenido fijo del frontend; la entidad y el repositorio se conservan en el modelo sin participar en la API. La lectura está implementada en 4.2, la escritura de reseñas (foto obligatoria) en 5A y la gestión de catálogo y la SPA en 5B/6.
 
 ![Paquetes del diseño](<images/modelo-de-diseno/paquetes-diseno.png>)
 
@@ -70,7 +70,7 @@ El alcance reestructurado añade a `domain` las entidades `Servicio` (con `inclu
 
 | Subsistema | Interfaz que proporciona | Contenido principal |
 |---|---|---|
-| `SubsistemaCatalogo` | `GestionServicios` | ServicioController, ServicioService, repositorios de servicios (con `opciones[]`), «Sobre mí» y publicaciones |
+| `SubsistemaCatalogo` | `GestionServicios` | ServicioController, ServicioService, repositorios de servicios (con `opciones[]`) y publicaciones; `SobreMiRepository` conservado fuera de la API |
 | `SubsistemaResenas` | `GestionResenas` | ResenaController, ResenaService, ResenaRepository, Resena |
 | `SubsistemaMedios` | `MediaStorage` | DiscoMediaStorage; sustituible por Object Storage o S3 |
 | `SubsistemaIdentidad` | `GestionIdentidad` | AuthController, AuthService, Sesion, Administradora |
@@ -78,7 +78,7 @@ El alcance reestructurado añade a `domain` las entidades `Servicio` (con `inclu
 
 **Propuesta detallada — SubsistemaResenas.** Proporciona `GestionResenas` al resto del sistema. Contiene el controlador, el servicio, el repositorio y la entidad. Depende de `MediaStorage` del `SubsistemaMedios` para guardar la foto obligatoria, sin que el controlador conozca detalles de almacenamiento.
 
-**Propuesta detallada - SubsistemaCatalogo (ampliación implementada en 4.2, lectura).** Incorpora `Servicio` con `incluye`, video, `opciones[]` embebidas y precio opcional, además de la entidad `SobreMi`. La lectura está implementada en 4.2; la alta/edición/baja de servicios y opciones, el precio opcional y la edición de «Sobre mí» en 5B, y la SPA en 6. Forma parte de las construcciones 4, 5 y 6.
+**Propuesta detallada - SubsistemaCatalogo (ampliación implementada en 4.2, lectura).** Incorpora `Servicio` con `incluye`, video, `opciones[]` embebidas y precio opcional, además de la entidad `SobreMi` conservada en el modelo. La lectura está implementada en 4.2; la alta/edición/baja de servicios y opciones y el precio opcional en 5B, y la SPA con «Sobre mí» fijo en 6. Forma parte de las construcciones 4, 5 y 6.
 
 ![Subsistema de reseñas](<images/modelo-de-diseno/subsistema-resenas.png>)
 
@@ -86,7 +86,7 @@ El alcance reestructurado añade a `domain` las entidades `Servicio` (con `inclu
 
 | Interfaz | Operaciones principales |
 |---|---|
-| `GestionServicios` | `listarActivos`, `obtenerDetalle`, `actualizar`, `gestionarServicios`, `gestionarMicroServicios`, `gestionarSobreMi` |
+| `GestionServicios` | `listarActivos`, `obtenerDetalle`, `obtenerDetalleAdmin`, `listarServiciosAdmin`, `crearServicio`, `actualizarServicio`, `desactivarServicio` |
 | `GestionResenas` | `publicar`, `listarPublicadas`, `eliminar` |
 | `MediaStorage` | `guardarFoto`, `guardarVideo`, `eliminar` |
 | `GestionIdentidad` | `autenticar` |

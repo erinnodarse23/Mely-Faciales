@@ -9,7 +9,6 @@ import com.melyfaciales.dto.response.OpcionResponse;
 import com.melyfaciales.dto.response.PublicacionResponse;
 import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.dto.response.ServicioResumenResponse;
-import com.melyfaciales.dto.response.SobreMiResponse;
 import com.melyfaciales.domain.TipoPublicacion;
 import com.melyfaciales.service.GestionServicios;
 import java.math.BigDecimal;
@@ -35,8 +34,7 @@ class ServicioControllerTest {
     private GestionServicios servicios;
 
     @Test
-    void listaCatalogo() throws Exception {
-        when(servicios.listarSobreMi()).thenReturn(new SobreMiResponse("Dir", "Frase", "foto.jpg"));
+    void listaServiciosActivosComoArreglo() throws Exception {
         when(servicios.listarActivos()).thenReturn(List.of(new ServicioResumenResponse(
                 UUID.randomUUID(), "Facial", "d", "Incluye", new BigDecimal("10.00"),
                 "img.jpg", "video.mp4", 0, true,
@@ -44,11 +42,12 @@ class ServicioControllerTest {
 
         mockMvc.perform(get("/api/servicios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.sobreMi.direccion").value("Dir"))
-                .andExpect(jsonPath("$.servicios[0].nombre").value("Facial"))
-                .andExpect(jsonPath("$.servicios[0].incluye").value("Incluye"))
-                .andExpect(jsonPath("$.servicios[0].opciones[0].nombre").value("Limpieza"))
-                .andExpect(jsonPath("$.tratamientos").doesNotExist());
+                .andExpect(jsonPath("$[0].nombre").value("Facial"))
+                .andExpect(jsonPath("$[0].incluye").value("Incluye"))
+                .andExpect(jsonPath("$[0].opciones[0].nombre").value("Limpieza"))
+                .andExpect(jsonPath("$[1]").doesNotExist())
+                .andExpect(jsonPath("$[0].sobreMi").doesNotExist())
+                .andExpect(jsonPath("$[0].tratamientos").doesNotExist());
     }
 
     @Test

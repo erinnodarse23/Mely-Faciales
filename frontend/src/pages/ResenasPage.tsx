@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getCatalogo, getResenas } from '../api/client';
-import type { Catalogo, Resena } from '../api/types';
+import { getResenas, getServicios } from '../api/client';
+import type { Resena, ServicioResumen } from '../api/types';
 import { ErrorBloque } from '../components/ErrorBloque';
 import { Resenas } from '../components/Resenas';
 
@@ -8,7 +8,7 @@ type ModoCarga = 'inicial' | 'actualizar';
 
 export function ResenasPage() {
   const [resenas, setResenas] = useState<Resena[] | null>(null);
-  const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
+  const [servicios, setServicios] = useState<ServicioResumen[] | null>(null);
   const [cargando, setCargando] = useState(true);
   const [actualizando, setActualizando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -17,15 +17,15 @@ export function ResenasPage() {
     if (modo === 'inicial') setCargando(true);
     else setActualizando(true);
     setError(null);
-    Promise.all([getResenas(), getCatalogo()])
+    Promise.all([getResenas(), getServicios()])
       .then(([lista, datos]) => {
         setResenas(lista);
-        setCatalogo(datos);
+        setServicios(datos);
       })
       .catch((err: Error) => {
         if (modo === 'inicial') {
           setResenas(null);
-          setCatalogo(null);
+          setServicios(null);
         }
         setError(err.message);
       })
@@ -37,7 +37,7 @@ export function ResenasPage() {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  const hayDatos = Boolean(resenas && catalogo);
+  const hayDatos = Boolean(resenas && servicios);
 
   return (
     <>
@@ -52,12 +52,12 @@ export function ResenasPage() {
           <ErrorBloque mensaje={error} onReintentar={() => cargar(hayDatos ? 'actualizar' : 'inicial')} />
         </div>
       )}
-      {resenas && catalogo && (
+      {resenas && servicios && (
         <>
           {actualizando && <p className="sr-only" role="status">Actualizando reseñas…</p>}
           <Resenas
             items={resenas}
-            servicios={catalogo.servicios}
+            servicios={servicios}
             onPublicada={() => cargar('actualizar')}
           />
         </>
