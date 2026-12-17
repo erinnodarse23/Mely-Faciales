@@ -6,7 +6,7 @@ Los artefactos de **modelado UML** (casos de uso, clases del análisis, colabora
 Duración del sprint: **1 semana**.
 
 ## Visión del producto
-Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde las clientas puedan ver servicios de faciales con precios, tratamientos, micro-videos y un bloque «Sobre mí», dejar reseñas con foto obligatoria y valoración, y contactar por WhatsApp sin pasar por un sistema de citas.
+Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde las clientas puedan ver servicios de faciales con precio opcional, video propio, «Incluye», opciones variantes y un bloque «Sobre mí», dejar reseñas con foto obligatoria y valoración, y contactar por WhatsApp sin pasar por un sistema de citas.
 
 ## Roles
 - Product Owner: Mely (voz del negocio), Erin Nodarse (traducción a requisitos).
@@ -50,7 +50,7 @@ Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde
 | DOC-21 | Documentar la gestión de la configuración | Media | 5 | 0 |
 | DOC-22 | Documentar buenas prácticas de desarrollo personal | Media | 5 | 0 |
 | DOC-23 | Documentar buenas prácticas de métodos ágiles | Media | 5 | 0 |
-| RF-01 a RF-12 | Funcionalidades del catálogo, tratamientos, precios, «Sobre mí», reseñas, WhatsApp y admin | Alta | Por estimar | 1 |
+| RF-01 a RF-12 | Funcionalidades del catálogo de servicios con opciones, precio opcional, «Sobre mí», reseñas, WhatsApp y admin | Alta | Por estimar | 1 |
 | RNF-01 a RNF-10 | Rendimiento, responsive, seguridad, SEO, escalabilidad | Alta | Por estimar | 1 |
 | CU-01 a CU-08 | Realizaciones documentadas para Mely Faciales (análisis y diseño) | Alta | 8 | 0 |
 
@@ -105,8 +105,8 @@ Conteo actual de artefactos: 50 diagramas de diseño y gestión; 68 diagramas UM
 | 3 | CU-07 | `AuthService`, `GestionIdentidad`, `Sesion` y regla de rol `ADMIN` | Done |
 | 4.1 | CU-07 | Login web/admin, seguridad, CSRF, intentos | Done |
 | 4.2 | CU-01, CU-02, CU-04 | API pública de lectura (catálogo/detalle/muro) | Done (lectura); 5B y 6 pendientes |
-| 5 | CU-03, CU-06, CU-08 | `ResenaService.publicar`, foto obligatoria (5A), eliminación admin (5A), gestión de servicios, tratamientos, precios y «Sobre mí» (5B) | Done (5A+5B) |
-| 6 | Los ocho casos de uso | Cliente React, `npm run build` y despliegue del `frontend/dist/` | Por hacer |
+| 5 | CU-03, CU-06, CU-08 | `ResenaService.publicar`, foto obligatoria (5A), eliminación admin (5A), gestión de servicios con opciones, precio opcional y «Sobre mí» (5B) | Done (5A+5B) |
+| 6 | Los ocho casos de uso | Cliente React con `/servicios` (tarjetas con video, «Incluye» y opciones), `npm run build` y despliegue del `frontend/dist/` | Done (6): 10 pruebas Vitest; despliegue pendiente |
 
 Nota histórica (cierre construcción 1): 22 pruebas JUnit 5 en verde (4 de dominio, 10 de repositorios y 8 de almacenamiento) y único JAR `mely-faciales.jar`. Los paquetes `domain`, `repository` e `infrastructure` quedaron implementados; `controller`, `service` y `dto` solo contenían `package-info.java` al cerrar esa construcción. El alcance nuevo de tratamientos, precios, «Sobre mí» y foto obligatoria quedó entonces diferido a 4 y 5; las entidades/tablas de lectura se crearon después en 4.2 (ver nota de 4.2).
 
@@ -118,11 +118,13 @@ Endurecimiento de las construcciones 1 a 3: 53 pruebas en total (35 de la constr
 
 Construcción 4.1 verificada (CU-07 web): login en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`, Thymeleaf, `data.sql`), CSRF activo, límite de intentos por IP, logout POST `/salir` -> `/acceso?salir` y `/panel` protegido por rol ADMIN. 21 pruebas (14 AccesoWeb + 3 AutenticacionMely + 4 IntentosAcceso); base incluida en el total de 136 pruebas y único JAR `mely-faciales.jar`.
 
-Construcción 4.2 verificada (CU-01/CU-02/CU-04, API lectura): endpoints GET /api/servicios, /api/servicios/{id}, /api/resenas; dominio/esquema MicroServicio, SobreMi, Servicio.precio (opcional en esquema, obligatorio en API, CHECK >=0), N:M servicio_microservicio, Resena.fecha (TIMESTAMPTZ NOT NULL), GET /api/resenas/{id} público de PUBLICADAS; DTOs/servicios/repositorios de lectura. 21 pruebas de 4.2 en el total (2 ResenaController + 3 ServicioController + 2 CatalogoDominio + 5 CatalogoRepositorio + 2 ResenaService + 7 ServicioService); 136 pruebas en total y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1, 4.2, 5A y 5B Done; 6 pendiente.
+Construcción 4.2 verificada (CU-01/CU-02/CU-04, API lectura): endpoints GET /api/servicios, /api/servicios/{id}, /api/resenas; dominio/esquema SobreMi, Servicio.precio (opcional, CHECK >=0), Resena.fecha (TIMESTAMPTZ NOT NULL), GET /api/resenas/{id} público de PUBLICADAS. Tras la reestructuración, `Servicio` incorpora `incluye`, video opcional, `orden` y `opciones[]` embebidas; `GET /api/servicios` devuelve `{ sobreMi, servicios }` sin tratamientos ni carrusel global. 21 pruebas de 4.2 en el total (2 ResenaController + 3 ServicioController + 2 CatalogoDominio + 5 CatalogoRepositorio + 2 ResenaService + 7 ServicioService), adaptadas al contrato nuevo; 136 pruebas en total y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 Done; despliegue pendiente.
 
 Construcción 5A verificada (CU-03/CU-06, API reseñas escritura): POST /api/resenas (multipart datos+foto, validación, honeypot, CSRF cookie) -> 201/400/404; DELETE /api/resenas/{id} (ADMIN + CSRF) -> 204/404; GET /api/csrf expone token. Seguridad: CSRF por CookieCsrfTokenRepository (XSRF-TOKEN), POST público /api/resenas, DELETE solo ADMIN, CORS property-gated (mely.cors.origenes). 18 pruebas (15 ResenaEscrituraTest + 3 ResenaServiceTest); incluidas en el total de 136 pruebas y único JAR `mely-faciales.jar`.
 
-Construcción 5B verificada (CU-08, API admin catálogo/Sobre mí): GET/POST/PUT/DELETE `/api/servicios` y `/api/microservicios`, GET `/api/admin/*` (incluye detalle `/api/admin/servicios/{id}` y `/api/admin/microservicios/{id}`), PUT `/api/sobre-mi` (upsert). ADMIN+CSRF; multipart (`datos` + imagen/video/foto opcional según caso); baja lógica `activo=false`; 400 validación/media/parte faltante/JSON ilegible/tipo inválido; 401/403 JSON unificado en `mensaje`; 404 inexistente. Detalle público oculta inactivos; PUT conserva `activo` si se omite; limpieza de media nueva en fallo de persistencia. 21 pruebas (CatalogoAdminTest) + 9 de servicio; 136 pruebas en total y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1, 4.2, 5A y 5B Done; 6 pendiente.
+Construcción 5B verificada (CU-08, API admin catálogo/Sobre mí): GET/POST/PUT/DELETE `/api/servicios`, GET `/api/admin/*` (incluye detalle `/api/admin/servicios/{id}`), PUT `/api/sobre-mi` (upsert). ADMIN+CSRF; multipart (`datos` + imagen/video/foto opcional según caso); baja lógica `activo=false`; 400 validación/media/parte faltante/JSON ilegible/tipo inválido; 401/403 JSON unificado en `mensaje`; 404 inexistente. Detalle público oculta inactivos; PUT conserva `activo` si se omite; limpieza de media nueva en fallo de persistencia. Ya no existen `/api/microservicios*`. 21 pruebas (CatalogoAdminTest) + 9 de servicio; 136 pruebas en total y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 Done; despliegue pendiente.
+
+Construcción 6 verificada (SPA pública): rutas `/`, `/servicios` y `/resenas`; `/servicios` consume `{ sobreMi, servicios }`, ordena por `orden` y muestra tarjetas con video, «Incluye» multilínea, opciones embebidas y precio solo si no es nulo; sin carrusel global ni deep link `?tratamiento=`. `npm run build` y `npm test` en verde (2 archivos, 10 pruebas Vitest); despliegue de `frontend/dist/` pendiente para Sprint 2.
 
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.
@@ -134,4 +136,4 @@ Construcción 5B verificada (CU-08, API admin catálogo/Sobre mí): GET/POST/PUT
 
 ---
 
-*Mely Faciales - Documentación oficial - Sprint 1 - Actualizado: 2026-12-10*
+*Mely Faciales - Documentación oficial - Sprint 1 - Actualizado: 2026-12-17*

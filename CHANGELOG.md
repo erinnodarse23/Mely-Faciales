@@ -8,7 +8,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Contrato 5B compactado: el detalle público oculta servicios inactivos y se añade `GET /api/admin/servicios/{id}` para gestión admin; `activo` se preserva en PUT cuando se omite.
 - Errores `ResponseStatusException` unificados como JSON con `mensaje`; media nueva se elimina best-effort si falla la persistencia, sin borrar la anterior.
 - Todo el error JSON de `/api/**` usa la clave `mensaje` (401/403 incluidos); se añaden handlers para JSON ilegible, tipo de parámetro inválido, exceso de tamaño y multipart inválido.
-- `Location` del POST de microservicio apunta a `GET /api/admin/microservicios/{id}`; la reseña expone `GET /api/resenas/{id}` público solo si está PUBLICADA (404 si no). `precio` es obligatorio en `ServicioRequest`.
+- En el contrato 5B anterior el `Location` del POST apuntaba a `GET /api/admin/microservicios/{id}` y `precio` era obligatorio en `ServicioRequest`; ambos fueron reestructurados después (ver entradas de servicios con `incluye`, `opciones[]` y precio opcional). La reseña expone `GET /api/resenas/{id}` público solo si está PUBLICADA (404 si no).
 - Endurecimiento de pruebas MockMvc/servicio para detalle admin/público, 404 con JSON y conservación de `activo`; total 136 pruebas.
 
 ### Added
@@ -47,6 +47,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Construcción 4.1 (CU-07 web): login real en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`), Thymeleaf, `data.sql`, CSRF activo, límite de intentos por IP y panel `/panel` protegido por rol ADMIN; 13 pruebas nuevas (66 en total).
 
 ### Changed
+- FASE 3 (documentación): README.md, SPRINTBOARD.md, CHANGELOG.md y documentos 04, 10 y 11 alineados al contrato reestructurado (`incluye`, video por servicio, `opciones[]`, precio opcional, `GET /api/servicios` sin tratamientos/microservicios) y al estado real de la SPA pública (10 pruebas Vitest).
 - Construcción 6 (servicios): eliminados el carrusel global de procedimientos, el deep link `?tratamiento=` y los tipos/llamadas de microservicios; el catálogo y el detalle consumen el contrato nuevo de `/api/servicios` y los tests Vitest cubren video, incluye, opciones y precio opcional.
 - Documentación de CU-07 web (4.1) alineada con la implementación real (/acceso, /panel, AutenticacionMely, límite de intentos, CSRF) y conteos actualizados a 66 pruebas.
 - Alineados los conteos de pruebas y las referencias a Sesion, orden de reseñas y fecha en los documentos 02, 03, 04, 09, 10 y 11, README y SPRINTBOARD.

@@ -5,17 +5,18 @@
 [![Estado](https://img.shields.io/badge/Estado-Sprint%201%20en%20curso-0ea5e9)](#estado-del-proyecto)
 [![Stack](https://img.shields.io/badge/Stack-Java%20%2B%20React-0ea5e9)](#stack-previsto)
 
-Web publicitaria para **Mely Faciales**: catálogo de tratamientos faciales con micro-videos, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
+Web publicitaria para **Mely Faciales**: catálogo de servicios faciales con video por servicio, bloque «Incluye», opciones variantes, galería, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
-Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP), 4.2 (API pública de lectura: catálogo, detalle, muro y reseña por id), 5A (publicar/eliminar reseña con foto) y 5B (CRUD/admin de catálogo y «Sobre mí», errores JSON unificados en `mensaje`) completadas, con 136 pruebas JUnit 5 en verde. La construcción 6 usa una SPA React en `frontend/` con rutas `/`, `/servicios` y `/resenas`; la parte admin queda para el siguiente incremento.
+Documentación de definición completada en Sprint 0 (requisitos, análisis y diseño). Sprint 1 en curso: construcciones 1 a 3, 4.1 (login web real de CU-07 en `/acceso`, panel `/panel` protegido por rol ADMIN, CSRF activo y límite de intentos por IP), 4.2 (API pública de lectura: catálogo, detalle, muro y reseña por id), 5A (publicar/eliminar reseña con foto) y 5B (CRUD/admin de catálogo y «Sobre mí», errores JSON unificados en `mensaje`) completadas, con 136 pruebas JUnit 5 en verde. La construcción 6 usa una SPA React en `frontend/` con rutas `/`, `/servicios` y `/resenas`; `/servicios` muestra tarjetas por servicio con video, «Incluye» y opciones embebidas sobre el contrato reestructurado, con 10 pruebas Vitest en verde. La parte admin queda para el siguiente incremento.
 
-## Alcance de las construcciones 4 y 5 (lectura 4.2 implementada)
-- `MicroServicio`: nombre, descripción breve, micro-video, orden y activo; relación N:M con `Servicio` mediante `servicio_microservicio`.
-- `Servicio.precio` y gestión de alta, edición y baja lógica de servicios y tratamientos.
+## Alcance de las construcciones 4 y 5 (lectura 4.2 reestructurada)
+- `Servicio`: nombre, descripción, `incluye` (texto multilínea convertido en lista), precio opcional, imagen opcional, video opcional (uno por servicio), orden, activo y `opciones[]` embebidas.
+- `ServicioOpcion`: nombre, descripción, `incluye`, orden y activo; comparte el video del servicio y no tiene video propio.
+- Alta, edición y baja lógica de servicios, con precio y medios opcionales conservados cuando se omiten.
 - `Resena.fotoUrl` obligatoria, porque no hay registro de usuarios.
 - Contenido «Sobre mí» editable en base de datos y visible como primer bloque de la página, gestionado desde CU-08.
-- Las tablas microservicios, servicio_microservicio y sobre_mi ya existen en schema.sql (4.2, lectura); la gestión/UI queda para construcciones siguientes.
+- `GET /api/servicios` devuelve `{ sobreMi, servicios }`; no existen entidad, endpoints ni carrusel global de microservicios/tratamientos. El detalle público solo expone opciones activas.
 
 ## Equipo
 - **Product Owner:** Mely (dueña del negocio) + Erin Nodarse (responsable técnico).
@@ -83,7 +84,7 @@ cd backend
 mvn test
 mvn -DskipTests package
 `
-`mvn test` ejecuta 136 pruebas JUnit 5 (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación, 21 del login web 4.1, 21 de la API/lectura 4.2, 18 de reseñas 5A y 23 de catálogo 5B) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`.
+`mvn test` ejecuta 136 pruebas JUnit 5 (35 de la construcción 1, 8 del generador de WhatsApp, 10 de autenticación, 21 del login web 4.1, 21 de la API/lectura 4.2, 18 de reseñas 5A y 23 de catálogo 5B, adaptadas al contrato reestructurado) y `mvn -DskipTests package` genera el único artefacto `backend/target/mely-faciales.jar`. En `frontend/`, `npm test` ejecuta 10 pruebas Vitest y `npm run build` genera `frontend/dist/`.
 
 ## Enlaces
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git

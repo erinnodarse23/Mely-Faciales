@@ -1,12 +1,12 @@
 # Gestión de la calidad y pruebas
 
-> **Resumen ejecutivo.** El sistema usa una estrategia de pruebas por niveles y casos de prueba derivados de los casos de uso. Las construcciones 1-3, 4.1, 4.2, 5A y 5B tienen 136 pruebas automatizadas en verde (35+8+10+21+21+18+23 neto de 5B); la construcción 6 queda planificada.
+> **Resumen ejecutivo.** El sistema usa una estrategia de pruebas por niveles y casos de prueba derivados de los casos de uso. Las construcciones 1-3, 4.1, 4.2, 5A y 5B tienen 136 pruebas JUnit 5 automatizadas en verde (35+8+10+21+21+18+23 neto de 5B) y la construcción 6 añade 10 pruebas Vitest en verde; el despliegue queda para Sprint 2.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.5 |
-| Estado | 1-3, 4.1, 4.2, 5A y 5B verificadas; 6 prevista |
-| Actualizado | 2026-12-16 |
+| Versión | 1.6 |
+| Estado | 1-3, 4.1, 4.2, 5A, 5B y 6 verificadas; despliegue pendiente |
+| Actualizado | 2026-12-17 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -185,7 +185,7 @@ Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. 
 | CP-03-09 | Comentario con acentos y caracteres especiales | Enviar `POST /api/resenas` y consultar el muro | `201 Created`; el texto se muestra sin alterar | RNF-10, RF-04, CU-03 |
 | CP-03-10 | Campo señuelo rellenado; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RNF-05, CU-03 |
 
-La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a RF-12) se verifica en 5B con pruebas de API (CatalogoAdminTest: 201/400/401/403/200/204/404 según caso, baja lógica y upsert Sobre mí); no se añaden ni se quitan CP numerados. La foto obligatoria se cubre con CP-03-04, CP-03-05 y CP-B-05 y quedó verificada en 5A.
+La gestión de servicios con `opciones[]`, precio opcional, imagen/video y «Sobre mí» (RF-08 y RF-10 a RF-12) se verifica en 5B con pruebas de API (CatalogoAdminTest: 201/400/401/403/200/204/404 según caso, baja lógica y upsert Sobre mí); no se añaden ni se quitan CP numerados. La foto obligatoria se cubre con CP-03-04, CP-03-05 y CP-B-05 y quedó verificada en 5A.
 
 | Capa | Herramienta | Qué cubre | Estado |
 |---|---|---|---|
@@ -195,12 +195,12 @@ La gestión de servicios, tratamientos, precios y «Sobre mí» (RF-08 y RF-10 a
 | Backend · unidad | JUnit 5 + Mockito | `ResenaService.publicar` con `MediaStorage` y `ResenaRepository` aislados; caminos CP-B | Preparado para Sprint 1 |
 | Backend · web/integración (construcción 4.1) | JUnit 5 + Spring Boot Test + MockMvc | Login web CU-07 (`/acceso`, `/panel`, CSRF, límite de intentos) | Ejecutada: 19 pruebas en verde (4 IntentosAcceso, 3 AutenticacionMely, 12 AccesoWeb; incluye logout/sesión/CSRF/guardas API |
 | Backend · API lectura (construcción 4.2) | JUnit 5 + Spring Boot Test + MockMvc + Mockito | Catálogo/detalle/muro (/api/servicios, /api/servicios/{id}, /api/resenas), dominio/repositorio de lectura | Ejecutada: 19 pruebas en verde (2 dominio, 5 repositorio, 7 servicio, 5 controlador) + ajustes P0/P1 cubiertos por total acumulado |
-| Backend · API admin catálogo (construcción 5B) | JUnit 5 + Spring Boot Test + MockMvc | CRUD admin de servicios/microservicios y upsert Sobre mí (ADMIN+CSRF, multipart), baja lógica, detalle público/admin, GET por id de microservicio, 400/401/403/404 con `mensaje` | Ejecutada: 21 pruebas en verde (CatalogoAdminTest) |
+| Backend · API admin catálogo (construcción 5B) | JUnit 5 + Spring Boot Test + MockMvc | CRUD admin de servicios y upsert Sobre mí (ADMIN+CSRF, multipart), baja lógica, detalle público/admin, GET por id de servicio, 400/401/403/404 con `mensaje`; sin endpoints de microservicios | Ejecutada: 21 pruebas en verde (CatalogoAdminTest) |
 | Backend · integración | JUnit 5 sobre la API REST | `POST /api/resenas` con los 10 casos CP-03 | Preparado para Sprint 1 |
 | Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp `+5355795510` | Referencia para Sprint 1 |
-| Frontend · React | Vitest | Lógica y componentes del catálogo, galería, muro de reseñas y enlaces de WhatsApp | Preparado para Sprint 1 |
+| Frontend · React | Vitest | Catálogo `/servicios` con video, «Incluye» y opciones, detalle, precio opcional, muro de reseñas y enlaces de WhatsApp | Ejecutada: 10 pruebas en verde (2 archivos) |
 
-Las construcciones 1 a 3, 4.1, 4.2, 5A y 5B ya tienen código y 136 pruebas ejecutadas (35+8+10+21+21+18+23 neto 5B). Los 15 CP y las pruebas de API/frontend/UI quedan para 6. La regresión se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
+Las construcciones 1 a 3, 4.1, 4.2, 5A y 5B ya tienen código y 136 pruebas JUnit 5 ejecutadas (35+8+10+21+21+18+23 neto 5B); la construcción 6 añade 10 pruebas Vitest en verde con `npm test` y `npm run build` correctos. Los 15 CP siguen diseñados y pendientes de ejecución registrada. La regresión JVM se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
 
 ## 9. Criterios de cierre y trazabilidad
 Los quince casos están diseñados pero **NO ejecutados**. Las 136 pruebas de las construcciones 1 a 3, 4.1, 4.2, 5A y 5B no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
@@ -212,7 +212,7 @@ Los quince casos están diseñados pero **NO ejecutados**. Las 136 pruebas de la
 | RNF-05 Seguridad | CP-03-08 y CP-03-10 | Diseñado, no ejecutado |
 | RNF-09 Almacenamiento de medios | CP-03-05 y CP-B-04 | Diseñado, no ejecutado |
 | RNF-10 Idioma | CP-03-09 | Diseñado, no ejecutado |
-| RF-08 y RF-10 a RF-12 Gestión, «Sobre mí» y tratamientos | Previstos para las construcciones 4 y 5; sin CP numerado adicional | Previsto, no ejecutado |
+| RF-08 y RF-10 a RF-12 Gestión de servicios con opciones, «Sobre mí» y precio opcional | Previstos para las construcciones 4 y 5; sin CP numerado adicional | Previsto, no ejecutado |
 | CU-03 Publicar reseña | Los quince casos | Diseñado, no ejecutado |
 | Construcción 5 del documento 10 | CP-03-01 a CP-03-10 y CP-B-01 a CP-B-05 | Diseñado, no ejecutado |
 
