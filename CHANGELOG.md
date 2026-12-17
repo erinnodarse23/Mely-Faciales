@@ -12,6 +12,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Endurecimiento de pruebas MockMvc/servicio para detalle admin/público, 404 con JSON y conservación de `activo`; total 136 pruebas.
 
 ### Added
+- Construcción 6 (servicios): `/servicios` muestra tarjetas simples con video propio, bloque «Incluye» multilínea, opciones embebidas y precio solo si no es nulo; el detalle reutiliza el mismo contenido y conserva el CTA contextual por WhatsApp.
 - Construcción 6 iniciada (UI pública MVP): scaffold Vite + React + TypeScript en `frontend/` con catálogo/carrusel/servicios/reseñas, salto servicio→tratamiento con deep link y WhatsApp; proxy Vite para desarrollo.
 - Construcción 6 (rediseño UI): landing convertida en SPA con React Router (`/`, `/servicios`, `/resenas`); menú de tres secciones con enlace activo, Instagram como icono fuera del menú, deep link de tratamientos conservado y CTAs de WhatsApp reducidos a header y detalle de servicio.
 - Construcción 6 (ajustes UX): en `/servicios` el catálogo va antes que los procedimientos y «Tratamientos» pasa a «Procedimientos» en los textos visibles; el formulario de reseñas se abre con «Agregar reseña» y se cierra tras publicar; CTA del header renombrado a «Contáctame» con icono de WhatsApp.
@@ -46,6 +47,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Construcción 4.1 (CU-07 web): login real en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`), Thymeleaf, `data.sql`, CSRF activo, límite de intentos por IP y panel `/panel` protegido por rol ADMIN; 13 pruebas nuevas (66 en total).
 
 ### Changed
+- Construcción 6 (servicios): eliminados el carrusel global de procedimientos, el deep link `?tratamiento=` y los tipos/llamadas de microservicios; el catálogo y el detalle consumen el contrato nuevo de `/api/servicios` y los tests Vitest cubren video, incluye, opciones y precio opcional.
 - Documentación de CU-07 web (4.1) alineada con la implementación real (/acceso, /panel, AutenticacionMely, límite de intentos, CSRF) y conteos actualizados a 66 pruebas.
 - Alineados los conteos de pruebas y las referencias a Sesion, orden de reseñas y fecha en los documentos 02, 03, 04, 09, 10 y 11, README y SPRINTBOARD.
 - Se eliminaron las referencias académicas de la documentación para presentarla como documentación profesional del proyecto.

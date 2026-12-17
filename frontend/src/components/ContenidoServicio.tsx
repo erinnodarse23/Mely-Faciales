@@ -1,0 +1,75 @@
+import type { ServicioResumen } from '../api/types';
+import { formatoPrecio } from '../utils/formato';
+
+interface Props {
+  servicio: ServicioResumen;
+  idBase: string;
+  mostrarImagen?: boolean;
+}
+
+function lineas(texto: string): string[] {
+  return texto.split(/\r?\n/).map((linea) => linea.trim()).filter(Boolean);
+}
+
+export function Incluye({ texto, idBase }: { texto: string | null; idBase: string }) {
+  const items = texto ? lineas(texto) : [];
+  if (items.length === 0) return null;
+
+  return (
+    <div className="bloque-incluye">
+      <h4 id={`${idBase}-incluye-titulo`}>Incluye</h4>
+      <ul aria-labelledby={`${idBase}-incluye-titulo`}>
+        {items.map((item, index) => <li key={`${idBase}-incluye-${index}`}>{item}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+export function ContenidoServicio({ servicio, idBase, mostrarImagen = false }: Props) {
+  const precio = formatoPrecio(servicio.precio);
+  const opciones = [...servicio.opciones].sort((a, b) => a.orden - b.orden);
+
+  return (
+    <>
+      {mostrarImagen && servicio.imagenUrl && (
+        <img src={servicio.imagenUrl} alt="" className="servicio-imagen" />
+      )}
+
+      <div className="servicio-body">
+        {precio !== null && <p className="precio">{precio}</p>}
+        {servicio.descripcion && <p className="servicio-descripcion">{servicio.descripcion}</p>}
+
+        {servicio.videoUrl && (
+          <video
+            className="servicio-video"
+            src={servicio.videoUrl}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={`Video de ${servicio.nombre}`}
+          />
+        )}
+
+        <Incluye texto={servicio.incluye} idBase={idBase} />
+
+        {opciones.length > 0 && (
+          <section className="opciones-servicio" aria-labelledby={`${idBase}-opciones-titulo`}>
+            <h4 id={`${idBase}-opciones-titulo`}>Opciones</h4>
+            <ul className="opciones-lista">
+              {opciones.map((opcion) => {
+                const opcionId = `${idBase}-opcion-${opcion.id}`;
+                return (
+                  <li className="opcion-card" key={opcion.id}>
+                    <h5 id={opcionId}>{opcion.nombre}</h5>
+                    {opcion.descripcion && <p className="opcion-descripcion">{opcion.descripcion}</p>}
+                    <Incluye texto={opcion.incluye} idBase={opcionId} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+      </div>
+    </>
+  );
+}

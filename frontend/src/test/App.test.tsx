@@ -12,23 +12,57 @@ vi.mock('../api/client', () => ({
   crearResena: vi.fn(),
 }));
 
-const catalogoVacio: Catalogo = { sobreMi: null, servicios: [], tratamientos: [] };
+const catalogoVacio: Catalogo = { sobreMi: null, servicios: [] };
 
-const catalogoConDatos: Catalogo = {
-  sobreMi: { direccion: 'La Habana', frase: 'Cuido tu piel con cariño', fotoUrl: null },
-  tratamientos: [
-    { id: 'trat-1', nombre: 'Limpieza profunda', descripcion: 'Paso uno', videoUrl: null, orden: 1, activo: true },
-    { id: 'trat-2', nombre: 'Hidratación', descripcion: 'Paso dos', videoUrl: null, orden: 2, activo: true },
-  ],
-  servicios: [
-    { id: 'serv-1', nombre: 'Facial completo', descripcion: 'Ritual completo', imagenUrl: null, precio: 25, activo: true },
+const servicioCompleto = {
+  id: 'serv-1',
+  nombre: 'Facial completo',
+  descripcion: 'Ritual completo',
+  incluye: 'Limpieza\nHidratación\nMascarilla',
+  precio: 25,
+  imagenUrl: null,
+  videoUrl: 'videos/facial.mp4',
+  orden: 2,
+  activo: true,
+  opciones: [
+    {
+      id: 'op-1',
+      nombre: 'Manual',
+      descripcion: 'Masaje manual',
+      incluye: 'Limpieza\nMascarilla',
+      orden: 1,
+      activo: true,
+    },
+    {
+      id: 'op-2',
+      nombre: 'Alta frecuencia',
+      descripcion: 'Equipo de alta frecuencia',
+      incluye: null,
+      orden: 2,
+      activo: true,
+    },
   ],
 };
 
-const detalle: ServicioDetalle = {
-  ...catalogoConDatos.servicios[0],
+const servicioSinPrecio = {
+  ...servicioCompleto,
+  id: 'serv-2',
+  nombre: 'Masajes faciales',
+  descripcion: 'Relajación facial',
+  incluye: null,
+  precio: null,
   videoUrl: null,
-  tratamientos: catalogoConDatos.tratamientos,
+  orden: 1,
+  opciones: [],
+};
+
+const catalogoConDatos: Catalogo = {
+  sobreMi: { direccion: 'La Habana', frase: 'Cuido tu piel con cariño', fotoUrl: null },
+  servicios: [servicioCompleto, servicioSinPrecio],
+};
+
+const detalle: ServicioDetalle = {
+  ...servicioCompleto,
   publicaciones: [],
 };
 
@@ -73,7 +107,6 @@ describe('SPA pública de Mely Faciales', () => {
     expect(await screen.findByRole('heading', { name: 'Sobre mí' })).toBeInTheDocument();
     expect(screen.getByText(/Cuido tu piel con cariño/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Servicios' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Procedimientos' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Reseñas' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ver detalle' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Agregar reseña' })).not.toBeInTheDocument();
@@ -95,42 +128,75 @@ describe('SPA pública de Mely Faciales', () => {
     expect(screen.getAllByRole('link', { name: /WhatsApp/ })).toHaveLength(1);
   });
 
-  it('en /servicios muestra Servicios antes que Procedimientos y conserva el salto al procedimiento', async () => {
+  it('en /servicios muestra tarjetas ordenadas con video, incluye, opciones y precio presente', async () => {
     vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
     renderEn('/');
 
     fireEvent.click(screen.getByRole('link', { name: 'Servicios' }));
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/servicios');
-    const serviciosTitulo = await screen.findByRole('heading', { name: 'Servicios' });
-    const procedimientosTitulo = await screen.findByRole('heading', { name: 'Procedimientos' });
-    expect(serviciosTitulo.compareDocumentPosition(procedimientosTitulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Servicios' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Procedimientos' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Tratamientos' })).not.toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Facial completo' })).toBeInTheDocument();
+
+    const tarjetas = screen.getAllByRole('article');
+    expect(tarjetas).toHaveLength(2);
+    expect(within(tarjetas[0]).getByRole('heading', { name: 'Masajes faciales' })).toBeInTheDocument();
+    expect(within(tarjetas[1]).getByRole('heading', { name: 'Facial completo' })).toBeInTheDocument();
+
+    const facial = tarjetas[1];
+    expect(within(facial).getByRole('button', { name: 'Ver detalle de Facial completo' })).toBeInTheDocument();
+    expect(within(facial).getByText(/25/)).toBeInTheDocument();
+    expect(within(facial).getAllByRole('heading', { name: 'Incluye' })).toHaveLength(2);
+    expect(within(facial).getAllByText('Limpieza')).toHaveLength(2);
+    expect(within(facial).getByText('Hidratación')).toBeInTheDocument();
+    expect(within(facial).getAllByText('Mascarilla')).toHaveLength(2);
+    expect(within(facial).getByLabelText('Video de Facial completo')).toHaveAttribute('src', 'videos/facial.mp4');
+    expect(within(facial).getByRole('heading', { name: 'Opciones' })).toBeInTheDocument();
+    expect(within(facial).getByRole('heading', { name: 'Manual' })).toBeInTheDocument();
+    expect(within(facial).getByText('Masaje manual')).toBeInTheDocument();
+    expect(within(facial).getByRole('heading', { name: 'Alta frecuencia' })).toBeInTheDocument();
+
     const menu = screen.getByRole('navigation', { name: 'Navegación principal' });
     expect(within(menu).getByRole('link', { name: 'Servicios' })).toHaveAttribute('aria-current', 'page');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver detalle' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveTextContent('Hidratación');
-    expect(screen.getAllByRole('link', { name: /WhatsApp/ })).toHaveLength(2);
-    expect(screen.getAllByRole('link', { name: /Contáctame/ })).toHaveLength(1);
-
-    fireEvent.click(within(dialog).getByRole('button', { name: /Hidratación/ }));
-    await waitFor(() => expect(screen.getByTestId('ubicacion')).toHaveTextContent('/servicios?tratamiento=trat-2'));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByText('2 / 2')).toBeInTheDocument();
-    const carrusel = screen.getByRole('region', { name: 'Procedimientos' });
-    expect(within(carrusel).getAllByRole('article')[1]).toHaveAttribute('data-activo', 'true');
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   });
 
-  it('selecciona el procedimiento indicado al entrar en /servicios con query param', async () => {
+  it('no muestra precio cuando es null', async () => {
+    vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
+    renderEn('/servicios');
+    const titulo = await screen.findByRole('heading', { name: 'Servicios' });
+    expect(titulo).toBeInTheDocument();
+    const masajes = screen.getAllByRole('article')[0];
+    expect(within(masajes).queryByText(/25/)).not.toBeInTheDocument();
+    expect(within(masajes).queryByText('Consultar precio')).not.toBeInTheDocument();
+    expect(within(masajes).queryByLabelText(/Video/)).not.toBeInTheDocument();
+    expect(within(masajes).queryByRole('heading', { name: 'Incluye' })).not.toBeInTheDocument();
+  });
+
+  it('el detalle de servicio muestra su contenido y mantiene un solo CTA contextual', async () => {
+    vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
+    renderEn('/servicios');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver detalle de Facial completo' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Facial completo' })).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Video de Facial completo')).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: 'Opciones' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: 'Manual' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /WhatsApp/ })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: /Contáctame/ })).toHaveLength(1);
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/servicios');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('ignora el deep link ?tratamiento y no muestra carrusel', async () => {
     vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
     renderEn('/servicios?tratamiento=trat-2');
 
-    expect(await screen.findByText('2 / 2')).toBeInTheDocument();
-    const carrusel = await screen.findByRole('region', { name: 'Procedimientos' });
-    expect(within(carrusel).getAllByRole('article')[1]).toHaveAttribute('data-activo', 'true');
+    expect(await screen.findByRole('heading', { name: 'Servicios' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Procedimientos' })).not.toBeInTheDocument();
+    expect(screen.queryByText('2 / 2')).not.toBeInTheDocument();
   });
 
   it('en /resenas el formulario aparece solo tras hacer clic en Agregar reseña', async () => {

@@ -1,16 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { getCatalogo, getServicio } from '../api/client';
 import type { Catalogo, ServicioDetalle } from '../api/types';
-import { Carrusel } from '../components/Carrusel';
 import { DetalleServicio } from '../components/DetalleServicio';
 import { ErrorBloque } from '../components/ErrorBloque';
 import { Servicios } from '../components/Servicios';
 
 export function ServiciosPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const tratamientoId = searchParams.get('tratamiento');
-  const carruselRef = useRef<HTMLDivElement>(null);
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,12 +28,6 @@ export function ServiciosPage() {
 
   useEffect(() => { cargarCatalogo(); }, [cargarCatalogo]);
 
-  const seleccionarTratamiento = useCallback((id: string) => {
-    const params = new URLSearchParams(searchParams);
-    params.set('tratamiento', id);
-    setSearchParams(params);
-  }, [searchParams, setSearchParams]);
-
   const abrirServicio = useCallback((id: string) => {
     setServicioId(id);
     setDetalle(null);
@@ -57,45 +46,17 @@ export function ServiciosPage() {
     setDetalleCargando(false);
   }, []);
 
-  const irATratamiento = useCallback((id: string) => {
-    cerrarServicio();
-    seleccionarTratamiento(id);
-    window.requestAnimationFrame(() => {
-      const destino = carruselRef.current?.querySelector<HTMLElement>('.carrusel-lista') ?? carruselRef.current;
-      destino?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }, [cerrarServicio, seleccionarTratamiento]);
-
-  const activoId = catalogo?.tratamientos.some((item) => item.id === tratamientoId) ? tratamientoId : null;
-
   return (
     <>
       {cargando && (
         <div className="section">
-          <p role="status">Cargando servicios y procedimientos…</p>
+          <p role="status">Cargando servicios…</p>
           <div className="skeleton" aria-hidden="true" />
         </div>
       )}
       {error && <div className="section"><ErrorBloque mensaje={error} onReintentar={cargarCatalogo} /></div>}
 
-      {catalogo && !cargando && (
-        <>
-          <Servicios items={catalogo.servicios} onAbrir={abrirServicio} />
-          <section className="section" aria-labelledby="carrusel-titulo">
-            <div className="section-heading">
-              <p className="eyebrow">Los pasos que conforman cada servicio</p>
-              <h2 id="carrusel-titulo">Procedimientos</h2>
-              <p>Desliza o usa las flechas para conocer cada procedimiento.</p>
-            </div>
-            <Carrusel
-              items={catalogo.tratamientos}
-              activoId={activoId}
-              onSeleccionar={seleccionarTratamiento}
-              contenedorRef={carruselRef}
-            />
-          </section>
-        </>
-      )}
+      {catalogo && !cargando && <Servicios items={catalogo.servicios} onAbrir={abrirServicio} />}
 
       <DetalleServicio
         servicio={detalle}
@@ -103,7 +64,6 @@ export function ServiciosPage() {
         error={detalleError}
         onCerrar={cerrarServicio}
         onReintentar={() => { if (servicioId) abrirServicio(servicioId); }}
-        onTratamiento={irATratamiento}
       />
     </>
   );

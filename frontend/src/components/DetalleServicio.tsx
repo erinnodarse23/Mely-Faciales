@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ServicioDetalle } from '../api/types';
 import { whatsappUrl } from '../config';
-import { formatoPrecio } from '../utils/formato';
+import { ContenidoServicio } from './ContenidoServicio';
 
 interface Props {
   servicio: ServicioDetalle | null;
@@ -9,10 +9,9 @@ interface Props {
   error: string | null;
   onCerrar: () => void;
   onReintentar: () => void;
-  onTratamiento: (id: string) => void;
 }
 
-export function DetalleServicio({ servicio, cargando, error, onCerrar, onReintentar, onTratamiento }: Props) {
+export function DetalleServicio({ servicio, cargando, error, onCerrar, onReintentar }: Props) {
   const cerrarRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -40,25 +39,8 @@ export function DetalleServicio({ servicio, cargando, error, onCerrar, onReinten
           <>
             <p className="eyebrow">Servicio</p>
             <h2 id="detalle-titulo">{servicio.nombre}</h2>
-            <p className="precio">{formatoPrecio(servicio.precio)}</p>
-            {servicio.descripcion && <p>{servicio.descripcion}</p>}
-            <h3>Procedimientos incluidos</h3>
-            {servicio.tratamientos.length === 0 ? (
-              <p className="empty-state">Este servicio aún no lista procedimientos.</p>
-            ) : (
-              <ul className="detalle-tratamientos">
-                {servicio.tratamientos.map((tratamiento) => (
-                  <li key={tratamiento.id}>
-                    <button type="button" className="link-button" onClick={() => onTratamiento(tratamiento.id)}>
-                      <span aria-hidden="true">✦</span> {tratamiento.nombre}
-                      <span className="sr-only">: ir al carrusel y seleccionar este procedimiento</span>
-                    </button>
-                    {tratamiento.descripcion && <p>{tratamiento.descripcion}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <a className="btn btn-primary" href={whatsappUrl(`Hola Mely, me interesa el servicio ${servicio.nombre}.`)} target="_blank" rel="noreferrer">
+            <ContenidoServicio servicio={servicio} idBase={`detalle-${servicio.id}`} />
+            <a className="btn btn-primary" href={whatsappUrl(servicio.nombre)} target="_blank" rel="noreferrer">
               Consultar por WhatsApp
             </a>
           </>

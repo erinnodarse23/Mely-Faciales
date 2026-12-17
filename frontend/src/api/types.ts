@@ -4,15 +4,6 @@ export interface SobreMi {
   fotoUrl: string | null;
 }
 
-export interface MicroServicio {
-  id: string;
-  nombre: string;
-  descripcion: string | null;
-  videoUrl: string | null;
-  orden: number;
-  activo: boolean;
-}
-
 export interface Publicacion {
   id: string;
   tipo: 'ANTES_DESPUES' | 'GALERIA' | 'VIDEO' | string;
@@ -20,25 +11,35 @@ export interface Publicacion {
   descripcion: string | null;
 }
 
+export interface ServicioOpcion {
+  id: string;
+  nombre: string;
+  descripcion: string | null;
+  incluye: string | null;
+  orden: number;
+  activo: boolean;
+}
+
 export interface ServicioResumen {
   id: string;
   nombre: string;
   descripcion: string | null;
-  imagenUrl: string | null;
+  incluye: string | null;
   precio: number | string | null;
+  imagenUrl: string | null;
+  videoUrl: string | null;
+  orden: number;
   activo: boolean;
+  opciones: ServicioOpcion[];
 }
 
 export interface ServicioDetalle extends ServicioResumen {
-  videoUrl: string | null;
-  tratamientos: MicroServicio[];
   publicaciones: Publicacion[];
 }
 
 export interface Catalogo {
   sobreMi: SobreMi | null;
   servicios: ServicioResumen[];
-  tratamientos: MicroServicio[];
 }
 
 export interface Resena {
