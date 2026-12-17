@@ -69,11 +69,13 @@ a { color: var(--rosa-oscuro); }
 @keyframes pulse { 50% { opacity: .5; } }
 
 .sobre-mi-card { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; background: #fff; border: 1px solid var(--borde); border-radius: 1.5rem; padding: 1.5rem; }
-.sobre-mi-card:has(.sobre-mi-foto) { grid-template-columns: 12rem 1fr; }
-.sobre-mi-foto { width: 12rem; height: 12rem; object-fit: cover; border-radius: 50%; }
-.sobre-mi-frase { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; line-height: 1.5; max-width: 44rem; }
+.sobre-mi-card:has(.sobre-mi-marca) { grid-template-columns: 12rem 1fr; }
+.sobre-mi-marca { position: relative; display: grid; place-items: center; width: 12rem; height: 12rem; border: 1px solid #e8b9b7; border-radius: 50%; background: linear-gradient(135deg, #f6dfe0, #c9787c); }
+.sobre-mi-marca-icono { color: #9d4f57; font: 700 4.5rem 'Cormorant Garamond', serif; line-height: 1; }
+.sobre-mi-marca-flor { position: absolute; right: 15%; bottom: 18%; color: #fffaf8; font-size: 1.35rem; }
+.sobre-mi-frase { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; line-height: 1.5; max-width: none; width: 100%; }
 .sobre-mi-direccion { color: var(--texto-suave); text-align: left; }
-@media (max-width: 640px) { .sobre-mi-card:has(.sobre-mi-foto) { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
+@media (max-width: 640px) { .sobre-mi-card:has(.sobre-mi-marca) { grid-template-columns: 1fr; text-align: center; justify-items: center; } .sobre-mi-direccion { text-align: center; } }
 
 .grid-servicios, .grid-resenas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
 .servicio-card, .resena-card { background: #fff; border: 1px solid var(--borde); border-radius: 1.25rem; overflow: hidden; display: flex; flex-direction: column; }

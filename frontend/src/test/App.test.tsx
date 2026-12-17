@@ -100,16 +100,18 @@ beforeEach(() => {
 });
 
 describe('SPA pública de Mely Faciales', () => {
-  it('en / muestra Sobre mí y no el listado completo de servicios ni reseñas', async () => {
-    vi.mocked(getCatalogo).mockResolvedValue(catalogoConDatos);
+  it('en / muestra Sobre mí fijo sin depender del catálogo', async () => {
+    vi.mocked(getCatalogo).mockRejectedValue(new Error('no debe consultarse'));
     renderEn('/');
 
     expect(await screen.findByRole('heading', { name: 'Sobre mí' })).toBeInTheDocument();
-    expect(screen.getByText(/Cuido tu piel con cariño/)).toBeInTheDocument();
+    expect(screen.getByText(/¡Hola! Soy Melissa/)).toBeInTheDocument();
+    expect(screen.getByText('Santa Cruz del Norte, Mayabeque')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Servicios' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Reseñas' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ver detalle' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Agregar reseña' })).not.toBeInTheDocument();
+    expect(getCatalogo).not.toHaveBeenCalled();
     expect(getResenas).not.toHaveBeenCalled();
   });
 
