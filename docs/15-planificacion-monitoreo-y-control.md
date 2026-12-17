@@ -1,12 +1,12 @@
 # Planificación, integración, monitoreo y control
 
-> **Resumen ejecutivo.** Plan de monitoreo y control para Mely Faciales. Sprint 1 en curso con 1-3, 4.1, 4.2, 5A y 5B implementadas; 6 pendiente.
+> **Resumen ejecutivo.** Plan de monitoreo y control para Mely Faciales. Sprint 1 en curso con 1-3, 4.1, 4.2, 5A, 5B y 6 completadas; despliegue pendiente para Sprint 2.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.3 |
-| Estado | 1-3, 4.1, 4.2, 5A y 5B implementadas; 6 pendiente |
-| Actualizado | 2026-12-05 |
+| Versión | 1.4 |
+| Estado | 1-3, 4.1, 4.2, 5A, 5B y 6 completadas; despliegue pendiente |
+| Actualizado | 2026-12-17 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -34,9 +34,9 @@ La EDT se deriva de la arquitectura en capas de `docs/03-modelo-de-diseno.md` y 
 |---|---|---|
 | Documentación | Requisitos, análisis, diseño, arquitectura, implementación, pruebas y gestión | `docs/01` a `docs/18`, con 68 diagramas UML referenciados (18 de análisis y 50 de diseño) |
 | Domain, Repository e Infrastructure | Entidades, repositorios, `DiscoMediaStorage` y esquema de PostgreSQL | Construcción 1 del documento 10 |
-| Service | `WhatsAppLinkGenerator` (construcción 2); `ServicioService` y `ResenaService` de lectura implementados en 4.2; publicación/eliminación de reseñas en 5A; gestión de servicios, tratamientos, precios y «Sobre mí» pendiente en 5B | Construcciones 2, 4 y 5 del documento 10 |
-| Controller, DTO y cliente | Controladores REST, DTO, cliente React, carrusel de tratamientos, servicio desplegable y bloque «Sobre mí» (lectura 4.2 y escritura de reseñas 5A implementadas; gestión catálogo 5B y UI 6 pendientes) | Construcciones 4 y 6 del documento 10 |
-| Datos y medios | PostgreSQL, volumen externo de fotos y micro-videos, `microservicios`, `servicio_microservicio`, `sobre_mi` y `precio` (lectura 4.2, reseñas 5A y gestión admin catálogo/Sobre mí 5B implementadas) | Documentos 05 y 08 |
+| Service | `WhatsAppLinkGenerator` (construcción 2); `ServicioService` y `ResenaService` de lectura implementados en 4.2; publicación/eliminación de reseñas en 5A; gestión de servicios con el modelo nuevo (`incluye`, `opciones[]`, precio opcional) y «Sobre mí» implementada en 5B | Construcciones 2, 4 y 5 del documento 10 |
+| Controller, DTO y cliente | Controladores REST, DTO y cliente React con SPA en `/`, `/servicios` y `/resenas`: tarjetas por servicio con video, «Incluye» y opciones, precio opcional y bloque «Sobre mí» (lectura 4.2, escritura de reseñas 5A, gestión de catálogo 5B y UI 6 completadas) | Construcciones 4 y 6 del documento 10 |
+| Datos y medios | PostgreSQL, volumen externo de fotos y videos, `servicios`, `servicio_opciones`, `publicaciones`, `resenas`, `sobre_mi` y `precio` opcional (lectura 4.2, reseñas 5A y gestión admin catálogo/Sobre mí 5B implementadas) | Documentos 05 y 08 |
 | Cierre y operación | Despliegue y decisión de hosting pendiente | ADR pendiente para Sprint 2 |
 
 La estimación se alimenta de entradas ya presentes en el proyecto. CMMI PP organiza esas entradas en SG1, SG2 y SG3.
@@ -173,4 +173,4 @@ La trazabilidad se apoya en `SPRINTBOARD.md`, `CHANGELOG.md` y en los documentos
 ## 9. Conclusiones y compromisos
 La planificación ya existe en `SPRINTBOARD.md` y en los documentos 01 a 18; la integración y el control se apoyan en Git y en `CHANGELOG.md`. El valor añadido de este documento es hacer explícitos los puntos de monitoreo, la evaluación de impacto y las respuestas ante riesgos concretos.
 
-Los compromisos para las entregas siguientes son ejecutar los casos del documento 11 en Sprint 1, formalizar el CCC y el valor ganado cuando exista ejecución real, cerrar el ADR de hosting en Sprint 2, mantener la línea base sin citas online y conservar el número de WhatsApp `+5355795510`. El avance registrado es 31/31 tareas Done tras incorporar DOC-23; además 1-3, 4.1, 4.2, 5A y 5B están implementadas (136 pruebas), con 6 pendiente.
+Los compromisos para las entregas siguientes son ejecutar los casos del documento 11 en Sprint 1, formalizar el CCC y el valor ganado cuando exista ejecución real, cerrar el ADR de hosting en Sprint 2, mantener la línea base sin citas online y conservar el número de WhatsApp `+5355795510`. El avance registrado es 31/31 tareas Done tras incorporar DOC-23; además 1-3, 4.1, 4.2, 5A y 5B están implementadas (136 pruebas), con 6 completadas (10 pruebas Vitest); despliegue pendiente para Sprint 2.

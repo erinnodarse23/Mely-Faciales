@@ -1,6 +1,6 @@
 # Descripción de la arquitectura
 
-> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como lectura implementada en 4.2; escritura de reseñas en 5A; CRUD de catálogo en 5B y UI en 6.
+> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. El alcance reestructurado de servicios con `incluye`, video, `opciones[]`, precio opcional, contenido «Sobre mí» y foto obligatoria está implementado en lectura 4.2, escritura de reseñas 5A, CRUD de catálogo 5B y SPA pública 6.
 
 | Campo | Valor |
 |---|---|
@@ -35,7 +35,7 @@ La configuración prevista es mantener la VM siempre activa frente a una opción
 | Cliente | Navegar el catálogo, enviar reseñas y abrir WhatsApp | Navegador moderno en Android, iOS, Windows o Linux | 2 GB RAM y conexión a Internet |
 | Servidor Web | Publicar el build estático del frontend | Servidor de archivos estáticos con HTTPS | Servicio gestionado, sin administración de sistema operativo |
 | Servidor de Aplicaciones | Ejecutar la API REST, la lógica de negocio y el almacenamiento de medios | Linux, Java 25 LTS, Spring Boot 4.1, `DiscoMediaStorage` | 2 vCPU, 2 GB RAM, 20 GB SSD |
-| Servidor de Datos | Almacenar servicios, tratamientos, precios, contenido «Sobre mí», reseñas, publicaciones y usuarios | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
+| Servidor de Datos | Almacenar servicios con opciones, precio opcional, contenido «Sobre mí», reseñas, publicaciones y usuarios | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
 | WhatsApp | Servicio externo de contacto | Aplicación WhatsApp en el dispositivo del cliente | Sin requisitos locales en el sistema |
 
 Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a WhatsApp, y JDBC sobre TCP 5432 entre la API y PostgreSQL.
@@ -47,18 +47,18 @@ Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a
 |---|---|---|
 | Cliente | Componentes React y DTO de interfaz | Build del frontend en el navegador |
 | Servidor Web | Interfaz de usuario estática | HTML, CSS y JavaScript generados por Vite |
-| Servidor de Aplicaciones | `ServicioController`, `ResenaController`, `AuthController`, servicios, repositorios, `MediaStorage`; gestión de tratamientos, precios y «Sobre mí» (lectura 4.2; CRUD pendiente) | `mely-faciales.jar` más volumen de medios |
-| Servidor de Datos | Entidades `Servicio`, `MicroServicio`, `SobreMi`, `Publicacion`, `Resena`, `Administradora`; tabla de unión `servicio_microservicio` (lectura 4.2 implementada; gestión de catálogo 5B) | Esquema `mely_faciales` en PostgreSQL |
+| Servidor de Aplicaciones | `ServicioController`, `ResenaController`, `AuthController`, servicios, repositorios, `MediaStorage`; gestión de servicios con opciones, precio opcional y «Sobre mí» (lectura 4.2, CRUD 5B, SPA 6) | `mely-faciales.jar` más volumen de medios |
+| Servidor de Datos | Entidades `Servicio` (con `opciones[]`, video e `incluye`), `SobreMi`, `Publicacion`, `Resena`, `Administradora`; tabla `servicio_opciones` (lectura 4.2, gestión de catálogo 5B y SPA 6) | Esquema `mely_faciales` en PostgreSQL |
 
 ### 1.4 Mecanismos de diseño
 | Mecanismo | Elementos del proyecto | Requisito atendido |
 |---|---|---|
 | Persistencia | Spring Data JPA, `ServicioRepository`, `ResenaRepository`, `PublicacionRepository`, `MicroServicioRepository`, `SobreMiRepository` | RF-01 a RF-12, RNF-06 |
 | Autorización | Spring Security (`SecurityConfig`), `AuthController`, `AutenticacionMely`, `IntentosAcceso`, `GestionIdentidad`/`AuthService`, rol ADMIN | RF-06, RF-07, RF-08, RNF-05 |
-| Transacciones | `@Transactional` en `ResenaService` y `ServicioService` | Consistencia entre reseña o servicio y sus medios, tratamientos y «Sobre mí» |
+| Transacciones | `@Transactional` en `ResenaService` y `ServicioService` | Consistencia entre reseña o servicio y sus medios, opciones y «Sobre mí» |
 | Registro de trazas | Logging por solicitud con identificador de correlación | RNF-05, RNF-08 |
 | Almacenamiento de medios | `MediaStorage` y `DiscoMediaStorage` | RF-03, RF-08, RNF-09 |
 | Generación de enlaces | `GeneradorEnlacesWhatsApp`, `WhatsAppLinkGenerator` | RF-05 |
 
-Estos mecanismos refinan los mecanismos de análisis y se aplican de forma homogénea en todos los casos de uso. Las entidades y tablas de tratamientos, precios y «Sobre mí» están implementadas en 4.2 (lectura); la escritura de reseñas con foto en 5A; la gestión de catálogo y UI quedan para 5B/6. El despliegue de la construcción 1 solo contenía las cuatro tablas iniciales.
+Estos mecanismos refinan los mecanismos de análisis y se aplican de forma homogénea en todos los casos de uso. Las entidades y tablas de servicios con opciones, precio opcional y «Sobre mí» están implementadas en 4.2 (lectura); la escritura de reseñas con foto en 5A; la gestión de catálogo 5B y la SPA 6 completadas. El despliegue de la construcción 1 solo contenía las cuatro tablas iniciales.
 

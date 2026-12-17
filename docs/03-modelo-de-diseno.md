@@ -1,6 +1,6 @@
 # Modelo de Diseño del Sistema
 
-> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria se marca como lectura implementada en 4.2; escritura de reseñas en 5A; CRUD de catálogo en 5B y UI en 6.
+> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18. El alcance reestructurado de servicios con `incluye`, video, `opciones[]`, precio opcional, contenido «Sobre mí» y foto obligatoria está implementado en lectura 4.2, escritura de reseñas 5A, CRUD de catálogo 5B y SPA pública 6.
 
 | Campo | Valor |
 |---|---|
@@ -62,7 +62,7 @@ La arquitectura se organiza en cuatro capas y se materializa en seis paquetes de
 
 La implementación usa la convención estándar de Java en inglés. En las construcciones 1 a 3 y 4.1 están implementados `domain`, `repository`, `infrastructure`, en `service` el generador de enlaces de WhatsApp y la autenticación de administradoras, y en `controller` `AuthController` (login web 4.1); `dto.response` incorpora los records de salida de lectura (`CatalogoResponse`, `ServicioDetalleResponse`, `ResenaResponse`, etc.) en 4.2 y `dto.request` incorpora `CrearResenaRequest` (escritura de reseñas, 5A). La clase `MelyFacialesApplication` permanece en `com.melyfaciales`.
 
-El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el campo `precio` en `Servicio` y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios `MicroServicioRepository` y `SobreMiRepository`; y a `service`, `controller` y `dto.response`, la lectura de servicios, tratamientos, precios y «Sobre mí». La lectura está implementada en 4.2 y la escritura de reseñas (foto obligatoria) en 5A; la gestión de catálogo y la UI quedan para 5B/6.
+El alcance reestructurado añade a `domain` las entidades `Servicio` (con `incluye`, video, `orden` y precio opcional), `ServicioOpcion` y `SobreMi`, y la obligatoriedad de `Resena.fotoUrl`; a `repository`, los repositorios de servicios y `SobreMiRepository`; y a `service`, `controller` y `dto.response`, la lectura de servicios con opciones, precios y «Sobre mí». La lectura está implementada en 4.2, la escritura de reseñas (foto obligatoria) en 5A y la gestión de catálogo y la SPA en 5B/6.
 
 ![Paquetes del diseño](<images/modelo-de-diseno/paquetes-diseno.png>)
 
@@ -70,7 +70,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 
 | Subsistema | Interfaz que proporciona | Contenido principal |
 |---|---|---|
-| `SubsistemaCatalogo` | `GestionServicios` | ServicioController, ServicioService, repositorios de servicios, tratamientos, «Sobre mí» y publicaciones |
+| `SubsistemaCatalogo` | `GestionServicios` | ServicioController, ServicioService, repositorios de servicios (con `opciones[]`), «Sobre mí» y publicaciones |
 | `SubsistemaResenas` | `GestionResenas` | ResenaController, ResenaService, ResenaRepository, Resena |
 | `SubsistemaMedios` | `MediaStorage` | DiscoMediaStorage; sustituible por Object Storage o S3 |
 | `SubsistemaIdentidad` | `GestionIdentidad` | AuthController, AuthService, Sesion, Administradora |
@@ -78,7 +78,7 @@ El alcance nuevo añade a `domain` las entidades `MicroServicio` y `SobreMi`, el
 
 **Propuesta detallada — SubsistemaResenas.** Proporciona `GestionResenas` al resto del sistema. Contiene el controlador, el servicio, el repositorio y la entidad. Depende de `MediaStorage` del `SubsistemaMedios` para guardar la foto obligatoria, sin que el controlador conozca detalles de almacenamiento.
 
-**Propuesta detallada - SubsistemaCatalogo (ampliación implementada en 4.2, lectura).** Incorpora la entidad `MicroServicio` y la relación N:M con `Servicio` mediante `servicio_microservicio`, además de la entidad `SobreMi`. La lectura está implementada en 4.2; la alta/edición/baja de servicios y tratamientos, el cambio de precios y la edición de «Sobre mí» quedan para 5B. Forma parte de las construcciones 4 y 5.
+**Propuesta detallada - SubsistemaCatalogo (ampliación implementada en 4.2, lectura).** Incorpora `Servicio` con `incluye`, video, `opciones[]` embebidas y precio opcional, además de la entidad `SobreMi`. La lectura está implementada en 4.2; la alta/edición/baja de servicios y opciones, el precio opcional y la edición de «Sobre mí» en 5B, y la SPA en 6. Forma parte de las construcciones 4, 5 y 6.
 
 ![Subsistema de reseñas](<images/modelo-de-diseno/subsistema-resenas.png>)
 
