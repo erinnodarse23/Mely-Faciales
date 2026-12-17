@@ -8,10 +8,12 @@ public record ServicioDetalleResponse(
         UUID id,
         String nombre,
         String descripcion,
+        String incluye,
+        BigDecimal precio,
         String imagenUrl,
         String videoUrl,
-        BigDecimal precio,
+        int orden,
         boolean activo,
-        List<MicroServicioResponse> tratamientos,
+        List<OpcionResponse> opciones,
         List<PublicacionResponse> publicaciones) {
 }

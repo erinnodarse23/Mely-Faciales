@@ -82,7 +82,7 @@ class RepositoriosTest {
         em.flush();
         em.clear();
 
-        List<Servicio> activos = servicios.findByActivoTrue();
+        List<Servicio> activos = servicios.findByActivoTrueOrderByOrdenAsc();
 
         assertEquals(2, activos.size());
         assertTrue(activos.stream().allMatch(Servicio::isActivo));

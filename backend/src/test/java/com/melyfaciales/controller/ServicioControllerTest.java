@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.melyfaciales.dto.response.MicroServicioResponse;
+import com.melyfaciales.dto.response.OpcionResponse;
 import com.melyfaciales.dto.response.PublicacionResponse;
 import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.dto.response.ServicioResumenResponse;
@@ -37,37 +37,46 @@ class ServicioControllerTest {
     @Test
     void listaCatalogo() throws Exception {
         when(servicios.listarSobreMi()).thenReturn(new SobreMiResponse("Dir", "Frase", "foto.jpg"));
-        when(servicios.listarActivos()).thenReturn(List.of(new ServicioResumenResponse(UUID.randomUUID(), "Facial", "d", "img.jpg", new BigDecimal("10.00"), true)));
-        when(servicios.listarTratamientosActivos()).thenReturn(List.of(new MicroServicioResponse(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1, true)));
+        when(servicios.listarActivos()).thenReturn(List.of(new ServicioResumenResponse(
+                UUID.randomUUID(), "Facial", "d", "Incluye", new BigDecimal("10.00"),
+                "img.jpg", "video.mp4", 0, true,
+                List.of(new OpcionResponse(UUID.randomUUID(), "Limpieza", "d", "i", 0, true)))));
 
         mockMvc.perform(get("/api/servicios"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sobreMi.direccion").value("Dir"))
                 .andExpect(jsonPath("$.servicios[0].nombre").value("Facial"))
-                .andExpect(jsonPath("$.tratamientos[0].nombre").value("Limpieza"));
+                .andExpect(jsonPath("$.servicios[0].incluye").value("Incluye"))
+                .andExpect(jsonPath("$.servicios[0].opciones[0].nombre").value("Limpieza"))
+                .andExpect(jsonPath("$.tratamientos").doesNotExist());
     }
 
     @Test
     void detalleNoEncontradoDevuelve404() throws Exception {
         UUID id = UUID.randomUUID();
-        when(servicios.obtenerDetalle(id)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+        when(servicios.obtenerDetalle(id)).thenThrow(
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
 
-        mockMvc.perform(get("/api/servicios/" + id))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/servicios/{id}", id))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.mensaje").value("Servicio no encontrado"));
     }
 
     @Test
     void detalleConDatos() throws Exception {
         UUID id = UUID.randomUUID();
         when(servicios.obtenerDetalle(id)).thenReturn(new ServicioDetalleResponse(
-                id, "Facial", "d", "img.jpg", "video.mp4", new BigDecimal("10.00"), true,
-                List.of(new MicroServicioResponse(UUID.randomUUID(), "Limpieza", "d", "v.mp4", 1, true)),
-                List.of(new PublicacionResponse(UUID.randomUUID(), TipoPublicacion.VIDEO, "video.mp4", "v"))));
+                id, "Facial", "d", "Incluye", new BigDecimal("10.00"), "img.jpg", "video.mp4",
+                1, true,
+                List.of(new OpcionResponse(UUID.randomUUID(), "Limpieza", "d", "i", 0, true)),
+                List.of(new PublicacionResponse(UUID.randomUUID(), TipoPublicacion.VIDEO, "videos/x.mp4", "d"))));
 
-        mockMvc.perform(get("/api/servicios/" + id))
+        mockMvc.perform(get("/api/servicios/{id}", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Facial"))
                 .andExpect(jsonPath("$.videoUrl").value("video.mp4"))
+                .andExpect(jsonPath("$.incluye").value("Incluye"))
+                .andExpect(jsonPath("$.opciones[0].nombre").value("Limpieza"))
                 .andExpect(jsonPath("$.activo").value(true));
     }
 }

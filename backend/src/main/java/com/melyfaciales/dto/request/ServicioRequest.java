@@ -1,12 +1,12 @@
 package com.melyfaciales.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.UUID;
 
 public record ServicioRequest(
         @NotBlank(message = "El nombre es obligatorio")
@@ -16,11 +16,16 @@ public record ServicioRequest(
         @Size(max = 5000, message = "La descripción es demasiado larga")
         String descripcion,
 
-        @NotNull(message = "El precio es obligatorio")
+        @Size(max = 5000, message = "El contenido de incluye es demasiado largo")
+        String incluye,
+
         @DecimalMin(value = "0.0", inclusive = true, message = "El precio debe ser mayor o igual a 0")
         BigDecimal precio,
 
+        @Min(value = 0, message = "El orden debe ser mayor o igual a 0")
+        Integer orden,
+
         Boolean activo,
 
-        List<UUID> microservicioIds) {
+        List<@Valid OpcionRequest> opciones) {
 }

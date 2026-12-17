@@ -44,8 +44,10 @@ public class ServicioAdminController {
     @PostMapping(value = "/servicios", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ServicioDetalleResponse> crear(
             @RequestPart("datos") @Valid ServicioRequest datos,
-            @RequestPart(value = "imagen", required = false) MultipartFile imagen) throws IOException {
-        ServicioDetalleResponse creado = servicios.crearServicio(datos, bytes(imagen), nombre(imagen));
+            @RequestPart(value = "imagen", required = false) MultipartFile imagen,
+            @RequestPart(value = "video", required = false) MultipartFile video) throws IOException {
+        ServicioDetalleResponse creado = servicios.crearServicio(datos, bytes(imagen), nombre(imagen),
+                bytes(video), nombre(video));
         return ResponseEntity.created(URI.create("/api/servicios/" + creado.id())).body(creado);
     }
 
@@ -53,8 +55,10 @@ public class ServicioAdminController {
     public ServicioDetalleResponse actualizar(
             @PathVariable UUID id,
             @RequestPart("datos") @Valid ServicioRequest datos,
-            @RequestPart(value = "imagen", required = false) MultipartFile imagen) throws IOException {
-        return servicios.actualizarServicio(id, datos, bytes(imagen), nombre(imagen));
+            @RequestPart(value = "imagen", required = false) MultipartFile imagen,
+            @RequestPart(value = "video", required = false) MultipartFile video) throws IOException {
+        return servicios.actualizarServicio(id, datos, bytes(imagen), nombre(imagen),
+                bytes(video), nombre(video));
     }
 
     @DeleteMapping("/servicios/{id}")

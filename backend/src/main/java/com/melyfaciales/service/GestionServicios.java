@@ -1,9 +1,7 @@
 package com.melyfaciales.service;
 
-import com.melyfaciales.dto.request.MicroServicioRequest;
 import com.melyfaciales.dto.request.ServicioRequest;
 import com.melyfaciales.dto.request.SobreMiRequest;
-import com.melyfaciales.dto.response.MicroServicioResponse;
 import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.dto.response.ServicioResumenResponse;
 import com.melyfaciales.dto.response.SobreMiResponse;
@@ -16,31 +14,21 @@ public interface GestionServicios {
 
     List<ServicioResumenResponse> listarActivos();
 
-    List<MicroServicioResponse> listarTratamientosActivos();
-
     ServicioDetalleResponse obtenerDetalle(UUID id);
 
     ServicioDetalleResponse obtenerDetalleAdmin(UUID id);
 
     List<ServicioResumenResponse> listarServiciosAdmin();
 
-    ServicioDetalleResponse crearServicio(ServicioRequest datos, byte[] imagen, String nombreImagen);
+    SobreMiResponse obtenerSobreMiAdmin();
 
-    ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen);
+    ServicioDetalleResponse crearServicio(ServicioRequest datos, byte[] imagen, String nombreImagen,
+                                          byte[] video, String nombreVideo);
+
+    ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen,
+                                               byte[] video, String nombreVideo);
 
     void desactivarServicio(UUID id);
-
-    List<MicroServicioResponse> listarMicroserviciosAdmin();
-
-    MicroServicioResponse obtenerMicroservicio(UUID id);
-
-    MicroServicioResponse crearMicroservicio(MicroServicioRequest datos, byte[] video, String nombreVideo);
-
-    MicroServicioResponse actualizarMicroservicio(UUID id, MicroServicioRequest datos, byte[] video, String nombreVideo);
-
-    void desactivarMicroservicio(UUID id);
-
-    SobreMiResponse obtenerSobreMiAdmin();
 
     SobreMiResponse guardarSobreMi(SobreMiRequest datos, byte[] foto, String nombreFoto);
 }

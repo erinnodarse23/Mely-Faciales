@@ -21,7 +21,7 @@ public class ServicioController {
 
     @GetMapping
     public CatalogoResponse listarCatalogo() {
-        return new CatalogoResponse(servicios.listarSobreMi(), servicios.listarActivos(), servicios.listarTratamientosActivos());
+        return new CatalogoResponse(servicios.listarSobreMi(), servicios.listarActivos());
     }
 
     @GetMapping("/{id}")

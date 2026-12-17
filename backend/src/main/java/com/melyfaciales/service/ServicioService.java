@@ -1,27 +1,24 @@
 package com.melyfaciales.service;
 
-import com.melyfaciales.domain.MicroServicio;
 import com.melyfaciales.domain.Publicacion;
 import com.melyfaciales.domain.Servicio;
+import com.melyfaciales.domain.ServicioOpcion;
 import com.melyfaciales.domain.SobreMi;
-import com.melyfaciales.domain.TipoPublicacion;
-import com.melyfaciales.dto.request.MicroServicioRequest;
+import com.melyfaciales.dto.request.OpcionRequest;
 import com.melyfaciales.dto.request.ServicioRequest;
 import com.melyfaciales.dto.request.SobreMiRequest;
-import com.melyfaciales.dto.response.MicroServicioResponse;
+import com.melyfaciales.dto.response.OpcionResponse;
 import com.melyfaciales.dto.response.PublicacionResponse;
 import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.dto.response.ServicioResumenResponse;
 import com.melyfaciales.dto.response.SobreMiResponse;
 import com.melyfaciales.infrastructure.MediaStorage;
-import com.melyfaciales.repository.MicroServicioRepository;
 import com.melyfaciales.repository.PublicacionRepository;
 import com.melyfaciales.repository.ServicioRepository;
 import com.melyfaciales.repository.SobreMiRepository;
+import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,18 +35,15 @@ public class ServicioService implements GestionServicios {
     private static final Logger log = LoggerFactory.getLogger(ServicioService.class);
 
     private final ServicioRepository servicios;
-    private final MicroServicioRepository microservicios;
     private final SobreMiRepository sobreMi;
     private final PublicacionRepository publicaciones;
     private final MediaStorage media;
 
     public ServicioService(ServicioRepository servicios,
-            MicroServicioRepository microservicios,
             SobreMiRepository sobreMi,
             PublicacionRepository publicaciones,
             MediaStorage media) {
         this.servicios = servicios;
-        this.microservicios = microservicios;
         this.sobreMi = sobreMi;
         this.publicaciones = publicaciones;
         this.media = media;
@@ -66,16 +60,8 @@ public class ServicioService implements GestionServicios {
     @Override
     @Transactional(readOnly = true)
     public List<ServicioResumenResponse> listarActivos() {
-        return servicios.findByActivoTrue().stream()
-                .map(this::toServicioResumen)
-                .toList();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<MicroServicioResponse> listarTratamientosActivos() {
-        return microservicios.findByActivoTrueOrderByOrdenAsc().stream()
-                .map(this::toMicroServicioResponse)
+        return servicios.findByActivoTrueOrderByOrdenAsc().stream()
+                .map(s -> toServicioResumen(s, true))
                 .toList();
     }
 
@@ -87,7 +73,7 @@ public class ServicioService implements GestionServicios {
         if (!servicio.isActivo()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado");
         }
-        return toDetalle(servicio, id);
+        return toDetalle(servicio, true);
     }
 
     @Override
@@ -95,62 +81,79 @@ public class ServicioService implements GestionServicios {
     public ServicioDetalleResponse obtenerDetalleAdmin(UUID id) {
         Servicio servicio = servicios.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
-        return toDetalle(servicio, id);
+        return toDetalle(servicio, false);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ServicioResumenResponse> listarServiciosAdmin() {
         return servicios.findAll().stream()
-                .sorted(Comparator.comparing(Servicio::getNombre, String.CASE_INSENSITIVE_ORDER))
-                .map(this::toServicioResumen)
+                .sorted(Comparator.comparingInt(Servicio::getOrden)
+                        .thenComparing(Servicio::getNombre, String.CASE_INSENSITIVE_ORDER))
+                .map(s -> toServicioResumen(s, false))
                 .toList();
     }
 
     @Override
     @Transactional
-    public ServicioDetalleResponse crearServicio(ServicioRequest datos, byte[] imagen, String nombreImagen) {
+    public ServicioDetalleResponse crearServicio(ServicioRequest datos, byte[] imagen, String nombreImagen,
+                                                  byte[] video, String nombreVideo) {
         String imagenUrl = guardarFotoSiPresente(imagen, nombreImagen);
+        String videoUrl = guardarVideoSiPresente(video, nombreVideo);
         try {
             Servicio servicio = new Servicio(
                     datos.nombre().trim(),
                     normalizarOpcional(datos.descripcion()),
+                    normalizarOpcional(datos.incluye()),
                     imagenUrl,
+                    videoUrl,
                     datos.precio(),
+                    datos.orden() == null ? 0 : datos.orden(),
                     datos.activo() == null || datos.activo());
-            servicio.reemplazarMicroservicios(resolverMicroservicios(datos.microservicioIds()));
+            servicio.reemplazarOpciones(crearOpciones(datos.opciones()));
             Servicio guardado = servicios.save(servicio);
-            return toDetalle(guardado, guardado.getId());
+            return toDetalle(guardado, false);
         } catch (RuntimeException e) {
             eliminarMediaNuevaSiFalla(imagenUrl);
+            eliminarMediaNuevaSiFalla(videoUrl);
             throw e;
         }
     }
 
     @Override
     @Transactional
-    public ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen) {
+    public ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen,
+                                                       byte[] video, String nombreVideo) {
         Servicio servicio = servicios.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         String imagenAnterior = servicio.getImagenUrl();
+        String videoAnterior = servicio.getVideoUrl();
         String nuevaImagen = guardarFotoSiPresente(imagen, nombreImagen);
+        String nuevoVideo = guardarVideoSiPresente(video, nombreVideo);
         try {
             servicio.actualizar(
                     datos.nombre().trim(),
                     normalizarOpcional(datos.descripcion()),
+                    normalizarOpcional(datos.incluye()),
                     nuevaImagen != null ? nuevaImagen : imagenAnterior,
+                    nuevoVideo != null ? nuevoVideo : videoAnterior,
                     datos.precio(),
+                    datos.orden() == null ? servicio.getOrden() : datos.orden(),
                     datos.activo() == null ? servicio.isActivo() : datos.activo());
-            if (datos.microservicioIds() != null) {
-                servicio.reemplazarMicroservicios(resolverMicroservicios(datos.microservicioIds()));
+            if (datos.opciones() != null) {
+                servicio.reemplazarOpciones(crearOpciones(datos.opciones()));
             }
             Servicio guardado = servicios.save(servicio);
             if (nuevaImagen != null) {
                 eliminarMediaTrasCommit(imagenAnterior);
             }
-            return toDetalle(guardado, guardado.getId());
+            if (nuevoVideo != null) {
+                eliminarMediaTrasCommit(videoAnterior);
+            }
+            return toDetalle(guardado, false);
         } catch (RuntimeException e) {
             eliminarMediaNuevaSiFalla(nuevaImagen);
+            eliminarMediaNuevaSiFalla(nuevoVideo);
             throw e;
         }
     }
@@ -162,78 +165,6 @@ public class ServicioService implements GestionServicios {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         servicio.desactivar();
         servicios.save(servicio);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<MicroServicioResponse> listarMicroserviciosAdmin() {
-        return microservicios.findAll().stream()
-                .sorted(Comparator.comparingInt(MicroServicio::getOrden).thenComparing(MicroServicio::getNombre, String.CASE_INSENSITIVE_ORDER))
-                .map(this::toMicroServicioResponse)
-                .toList();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public MicroServicioResponse obtenerMicroservicio(UUID id) {
-        MicroServicio micro = microservicios.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Microservicio no encontrado"));
-        return toMicroServicioResponse(micro);
-    }
-
-    @Override
-    @Transactional
-    public MicroServicioResponse crearMicroservicio(MicroServicioRequest datos, byte[] video, String nombreVideo) {
-        if (video == null || video.length == 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El video es obligatorio");
-        }
-        String videoUrl = media.guardarVideo(video, nombreVideo);
-        try {
-            MicroServicio micro = new MicroServicio(
-                    datos.nombre().trim(),
-                    datos.descripcion().trim(),
-                    videoUrl,
-                    datos.orden() == null ? 0 : datos.orden(),
-                    datos.activo() == null || datos.activo());
-            return toMicroServicioResponse(microservicios.save(micro));
-        } catch (RuntimeException e) {
-            eliminarMediaNuevaSiFalla(videoUrl);
-            throw e;
-        }
-    }
-
-    @Override
-    @Transactional
-    public MicroServicioResponse actualizarMicroservicio(UUID id, MicroServicioRequest datos, byte[] video, String nombreVideo) {
-        MicroServicio micro = microservicios.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Microservicio no encontrado"));
-        String videoAnterior = micro.getVideoUrl();
-        String nuevoVideo = (video != null && video.length > 0) ? media.guardarVideo(video, nombreVideo) : null;
-        try {
-            micro.actualizar(
-                    datos.nombre().trim(),
-                    datos.descripcion().trim(),
-                    nuevoVideo != null ? nuevoVideo : videoAnterior,
-                    datos.orden() == null ? micro.getOrden() : datos.orden(),
-                    datos.activo() == null ? micro.isActivo() : datos.activo());
-            MicroServicio guardado = microservicios.save(micro);
-            if (nuevoVideo != null) {
-                eliminarMediaTrasCommit(videoAnterior);
-            }
-            return toMicroServicioResponse(guardado);
-        } catch (RuntimeException e) {
-            eliminarMediaNuevaSiFalla(nuevoVideo);
-            throw e;
-        }
-    }
-
-    @Override
-    @Transactional
-    public void desactivarMicroservicio(UUID id) {
-        MicroServicio micro = microservicios.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Microservicio no encontrado"));
-        micro.desactivar();
-        microservicios.save(micro);
     }
 
     @Override
@@ -269,17 +200,20 @@ public class ServicioService implements GestionServicios {
         }
     }
 
-    private Set<MicroServicio> resolverMicroservicios(List<UUID> ids) {
-        if (ids == null || ids.isEmpty()) {
-            return new LinkedHashSet<>();
+    private List<ServicioOpcion> crearOpciones(List<OpcionRequest> datos) {
+        if (datos == null) {
+            return new ArrayList<>();
         }
-        Set<MicroServicio> encontrados = new LinkedHashSet<>();
-        for (UUID id : ids) {
-            MicroServicio micro = microservicios.findById(id)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Microservicio no encontrado: " + id));
-            encontrados.add(micro);
+        List<ServicioOpcion> opciones = new ArrayList<>();
+        for (OpcionRequest opcion : datos) {
+            opciones.add(new ServicioOpcion(
+                    opcion.nombre().trim(),
+                    normalizarOpcional(opcion.descripcion()),
+                    normalizarOpcional(opcion.incluye()),
+                    opcion.orden() == null ? 0 : opcion.orden(),
+                    opcion.activo() == null || opcion.activo()));
         }
-        return encontrados;
+        return opciones;
     }
 
     private String guardarFotoSiPresente(byte[] archivo, String nombre) {
@@ -287,6 +221,13 @@ public class ServicioService implements GestionServicios {
             return null;
         }
         return media.guardarFoto(archivo, nombre);
+    }
+
+    private String guardarVideoSiPresente(byte[] archivo, String nombre) {
+        if (archivo == null || archivo.length == 0) {
+            return null;
+        }
+        return media.guardarVideo(archivo, nombre);
     }
 
     private void eliminarMediaNuevaSiFalla(String rutaNueva) {
@@ -328,18 +269,8 @@ public class ServicioService implements GestionServicios {
         return valor == null ? null : valor.trim();
     }
 
-    private ServicioDetalleResponse toDetalle(Servicio servicio, UUID id) {
-        List<Publicacion> pubs = publicaciones.findByServicioIdOrderByIdAsc(id);
-        String videoUrl = pubs.stream()
-                .filter(p -> p.getTipo() == TipoPublicacion.VIDEO)
-                .map(Publicacion::getUrl)
-                .findFirst()
-                .orElse(servicio.getImagenUrl());
-        List<MicroServicioResponse> tratamientos = servicio.getMicroservicios().stream()
-                .filter(MicroServicio::isActivo)
-                .sorted(Comparator.comparingInt(MicroServicio::getOrden))
-                .map(this::toMicroServicioResponse)
-                .toList();
+    private ServicioDetalleResponse toDetalle(Servicio servicio, boolean soloActivas) {
+        List<Publicacion> pubs = publicaciones.findByServicioIdOrderByIdAsc(servicio.getId());
         List<PublicacionResponse> publicacionesDto = pubs.stream()
                 .map(p -> new PublicacionResponse(p.getId(), p.getTipo(), p.getUrl(), p.getDescripcion()))
                 .toList();
@@ -347,20 +278,37 @@ public class ServicioService implements GestionServicios {
                 servicio.getId(),
                 servicio.getNombre(),
                 servicio.getDescripcion(),
-                servicio.getImagenUrl(),
-                videoUrl,
+                servicio.getIncluye(),
                 servicio.getPrecio(),
+                servicio.getImagenUrl(),
+                servicio.getVideoUrl(),
+                servicio.getOrden(),
                 servicio.isActivo(),
-                tratamientos,
+                toOpciones(servicio, soloActivas),
                 publicacionesDto);
     }
 
-    private MicroServicioResponse toMicroServicioResponse(MicroServicio m) {
-        return new MicroServicioResponse(m.getId(), m.getNombre(), m.getDescripcion(), m.getVideoUrl(), m.getOrden(), m.isActivo());
+    private List<OpcionResponse> toOpciones(Servicio servicio, boolean soloActivas) {
+        return servicio.getOpciones().stream()
+                .filter(o -> !soloActivas || o.isActivo())
+                .sorted(Comparator.comparingInt(ServicioOpcion::getOrden))
+                .map(o -> new OpcionResponse(o.getId(), o.getNombre(), o.getDescripcion(), o.getIncluye(),
+                        o.getOrden(), o.isActivo()))
+                .toList();
     }
 
-    private ServicioResumenResponse toServicioResumen(Servicio s) {
-        return new ServicioResumenResponse(s.getId(), s.getNombre(), s.getDescripcion(), s.getImagenUrl(), s.getPrecio(), s.isActivo());
+    private ServicioResumenResponse toServicioResumen(Servicio s, boolean soloActivas) {
+        return new ServicioResumenResponse(
+                s.getId(),
+                s.getNombre(),
+                s.getDescripcion(),
+                s.getIncluye(),
+                s.getPrecio(),
+                s.getImagenUrl(),
+                s.getVideoUrl(),
+                s.getOrden(),
+                s.isActivo(),
+                toOpciones(s, soloActivas));
     }
 
     private SobreMiResponse toSobreMiResponse(SobreMi s) {

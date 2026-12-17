@@ -11,9 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.melyfaciales.domain.MicroServicio;
 import com.melyfaciales.domain.Servicio;
-import com.melyfaciales.repository.MicroServicioRepository;
 import com.melyfaciales.repository.ServicioRepository;
 import com.melyfaciales.repository.SobreMiRepository;
 import java.math.BigDecimal;
@@ -27,8 +25,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -54,37 +52,39 @@ class CatalogoAdminTest {
     private ServicioRepository servicioRepository;
 
     @Autowired
-    private MicroServicioRepository microServicioRepository;
-
-    @Autowired
     private SobreMiRepository sobreMiRepository;
 
     @BeforeEach
     void limpiar() {
         servicioRepository.deleteAll();
-        microServicioRepository.deleteAll();
         sobreMiRepository.deleteAll();
     }
 
     @Test
-    void crearServicioComoAdminDevuelve201() throws Exception {
-        UUID microId = microServicioRepository.save(new MicroServicio("Limpieza", "desc", "videos/v.mp4", 1, true)).getId();
+    void crearServicioComoAdminDevuelve201ConVideoYOpciones() throws Exception {
         String datos = """
-                {"nombre":"Facial premium","descripcion":"Desc","precio":25.50,"activo":true,"microservicioIds":["%s"]}
-                """.formatted(microId);
+                {"nombre":"Facial premium","descripcion":"Desc","incluye":"Limpieza y masaje",
+                 "precio":25.50,"orden":1,"activo":true,
+                 "opciones":[{"nombre":"Limpieza","descripcion":"Suave","incluye":"Vapor","orden":0,"activo":true}]}
+                """;
 
-        String body = mockMvc.perform(multipart("/api/servicios")
+        MvcResult result = mockMvc.perform(multipart("/api/servicios")
                         .file(datosJson(datos))
                         .file(imagen("foto.png"))
+                        .file(video("demo.mp4"))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nombre").value("Facial premium"))
                 .andExpect(jsonPath("$.precio").value(25.50))
-                .andExpect(jsonPath("$.tratamientos[0].id").value(microId.toString()))
-                .andReturn().getResponse().getContentAsString();
+                .andExpect(jsonPath("$.incluye").value("Limpieza y masaje"))
+                .andExpect(jsonPath("$.videoUrl").isNotEmpty())
+                .andExpect(jsonPath("$.opciones[0].nombre").value("Limpieza"))
+                .andReturn();
 
+        String body = result.getResponse().getContentAsString();
         String id = JsonPath.read(body, "$.id");
+        assertThat(result.getResponse().getHeader("Location")).startsWith("/api/servicios/");
         assertThat(servicioRepository.findById(UUID.fromString(id))).isPresent();
     }
 
@@ -112,21 +112,32 @@ class CatalogoAdminTest {
     @Test
     void crearServicioInvalidoDevuelve400() throws Exception {
         mockMvc.perform(multipart("/api/servicios")
-                        .file(datosJson("{\"nombre\":\"\",\"precio\":10}"))
-                        .with(csrf())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void crearServicioSinPrecioDevuelve400Json() throws Exception {
-        mockMvc.perform(multipart("/api/servicios")
-                        .file(datosJson("{\"nombre\":\"Facial\"}"))
-                        .file(imagen("foto.png"))
+                        .file(datosJson("{\"nombre\":\"\"}"))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Datos inválidos"))
+                .andExpect(jsonPath("$.campos.nombre").exists());
+    }
+
+    @Test
+    void crearServicioSinPrecioEsValido() throws Exception {
+        mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson("{\"nombre\":\"Facial sin precio\"}"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.precio").doesNotExist())
+                .andExpect(jsonPath("$.nombre").value("Facial sin precio"));
+    }
+
+    @Test
+    void precioNegativoDevuelve400Json() throws Exception {
+        mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson("{\"nombre\":\"Facial\",\"precio\":-1}"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensaje").value("Datos inválidos"));
     }
 
@@ -152,18 +163,25 @@ class CatalogoAdminTest {
 
     @Test
     void actualizarYDesactivarServicioAfectaCatalogoPublico() throws Exception {
-        Servicio servicio = servicioRepository.save(new Servicio("Facial", "desc", "imagenes/antes.png", new BigDecimal("10.00"), true));
-        String datos = "{\"nombre\":\"Facial actualizado\",\"descripcion\":\"Nueva\",\"precio\":30.00,\"activo\":true}";
+        Servicio servicio = servicioRepository.save(new Servicio("Facial", "desc", null,
+                "fotos/antes.png", "videos/antes.mp4", new BigDecimal("10.00"), 1, true));
+        String datos = """
+                {"nombre":"Facial actualizado","descripcion":"Nueva","incluye":"Incluye nuevo",
+                 "precio":30.00,"orden":2,"activo":true,
+                 "opciones":[{"nombre":"Opción","orden":0,"activo":true}]}
+                """;
 
         mockMvc.perform(multipartPut("/api/servicios/{id}", servicio.getId())
                         .file(datosJson(datos))
                         .file(imagen("nueva.png"))
+                        .file(video("nuevo.mp4"))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Facial actualizado"))
                 .andExpect(jsonPath("$.precio").value(30.00))
-                .andExpect(jsonPath("$.activo").value(true));
+                .andExpect(jsonPath("$.activo").value(true))
+                .andExpect(jsonPath("$.opciones[0].nombre").value("Opción"));
 
         mockMvc.perform(delete("/api/servicios/{id}", servicio.getId())
                         .with(csrf())
@@ -172,7 +190,8 @@ class CatalogoAdminTest {
 
         mockMvc.perform(get("/api/servicios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.servicios[?(@.nombre=='Facial actualizado')]").isEmpty());
+                .andExpect(jsonPath("$.servicios[?(@.nombre=='Facial actualizado')]").isEmpty())
+                .andExpect(jsonPath("$.tratamientos").doesNotExist());
 
         mockMvc.perform(get("/api/admin/servicios").with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())
@@ -181,8 +200,25 @@ class CatalogoAdminTest {
     }
 
     @Test
+    void actualizarSinMediaConservaImagenYVideoPrevios() throws Exception {
+        Servicio servicio = servicioRepository.save(new Servicio("Facial", "desc", "incluye",
+                "fotos/antes.png", "videos/antes.mp4", new BigDecimal("10.00"), 0, true));
+
+        mockMvc.perform(multipartPut("/api/servicios/{id}", servicio.getId())
+                        .file(datosJson("{\"nombre\":\"Facial\",\"descripcion\":\"Nueva\",\"incluye\":\"incluye\"}"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imagenUrl").value("fotos/antes.png"))
+                .andExpect(jsonPath("$.videoUrl").value("videos/antes.mp4"))
+                .andExpect(jsonPath("$.incluye").value("incluye"))
+                .andExpect(jsonPath("$.activo").value(true));
+    }
+
+    @Test
     void detallePublicoNoExponeServicioDesactivado() throws Exception {
-        Servicio inactivo = servicioRepository.save(new Servicio("Oculto", "desc", null, null, false));
+        Servicio inactivo = servicioRepository.save(new Servicio("Oculto", "desc", null,
+                null, null, null, 0, false));
 
         mockMvc.perform(get("/api/servicios/{id}", inactivo.getId()))
                 .andExpect(status().isNotFound())
@@ -190,8 +226,26 @@ class CatalogoAdminTest {
     }
 
     @Test
+    void detallePublicoSoloMuestraOpcionesActivas() throws Exception {
+        Servicio servicio = new Servicio("Facial", "desc", "i", null, null, null, 0, true);
+        servicio.agregarOpcion(new com.melyfaciales.domain.ServicioOpcion("Visible", "d", "i", 1, true));
+        servicio.agregarOpcion(new com.melyfaciales.domain.ServicioOpcion("Oculta", "d", "i", 0, false));
+        UUID id = servicioRepository.save(servicio).getId();
+
+        mockMvc.perform(get("/api/servicios/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.opciones.length()").value(1))
+                .andExpect(jsonPath("$.opciones[0].nombre").value("Visible"));
+
+        mockMvc.perform(get("/api/admin/servicios/{id}", id).with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.opciones.length()").value(2));
+    }
+
+    @Test
     void detalleAdminPermiteVerServicioInactivoYSinPermisoDevuelve401o403() throws Exception {
-        Servicio inactivo = servicioRepository.save(new Servicio("Oculto", "desc", null, null, false));
+        Servicio inactivo = servicioRepository.save(new Servicio("Oculto", "desc", null,
+                null, null, null, 0, false));
 
         mockMvc.perform(get("/api/admin/servicios/{id}", inactivo.getId())
                         .with(user("mely").roles("ADMIN")))
@@ -214,7 +268,7 @@ class CatalogoAdminTest {
     @Test
     void actualizarYEliminarServicioInexistenteDevuelve404Json() throws Exception {
         UUID id = UUID.randomUUID();
-        String datos = "{\"nombre\":\"Facial\",\"descripcion\":\"nueva\",\"precio\":25.00,\"activo\":true}";
+        String datos = "{\"nombre\":\"Facial\",\"descripcion\":\"nueva\"}";
 
         mockMvc.perform(multipartPut("/api/servicios/{id}", id)
                         .file(datosJson(datos))
@@ -234,11 +288,11 @@ class CatalogoAdminTest {
 
     @Test
     void actualizarServicioOmitiendoActivoConservaEstadoPrevio() throws Exception {
-        Servicio existente = servicioRepository.save(new Servicio("Facial", "desc", null, new BigDecimal("10.00"), false));
-        String datos = "{\"nombre\":\"Facial renovado\",\"descripcion\":\"nueva\",\"precio\":25.00}";
+        Servicio existente = servicioRepository.save(new Servicio("Facial", "desc", null,
+                null, null, new BigDecimal("10.00"), 0, false));
 
         mockMvc.perform(multipartPut("/api/servicios/{id}", existente.getId())
-                        .file(datosJson(datos))
+                        .file(datosJson("{\"nombre\":\"Facial renovado\",\"descripcion\":\"nueva\"}"))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())
@@ -255,120 +309,9 @@ class CatalogoAdminTest {
     }
 
     @Test
-    void crearMicroservicioComoAdminDevuelve201() throws Exception {
-        String datos = "{\"nombre\":\"Limpieza\",\"descripcion\":\"Suave\",\"orden\":1,\"activo\":true}";
-        MvcResult result = mockMvc.perform(multipart("/api/microservicios")
-                        .file(datosJson(datos))
-                        .file(video("demo.mp4"))
-                        .with(csrf())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.nombre").value("Limpieza"))
-                .andExpect(jsonPath("$.activo").value(true))
-                .andReturn();
-        assertThat(result.getResponse().getHeader("Location")).startsWith("/api/admin/microservicios/");
-        assertThat(microServicioRepository.count()).isEqualTo(1);
-    }
-
-    @Test
-    void crearMicroservicioSinVideoDevuelve400() throws Exception {
-        String datos = "{\"nombre\":\"Limpieza\",\"descripcion\":\"Suave\",\"orden\":1,\"activo\":true}";
-        mockMvc.perform(multipart("/api/microservicios")
-                        .file(datosJson(datos))
-                        .with(csrf())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void obtenerMicroservicioPorIdDevuelveDetalleYErroresJson() throws Exception {
-        MicroServicio micro = microServicioRepository.save(new MicroServicio("Limpieza", "desc", "videos/v.mp4", 1, true));
-
-        mockMvc.perform(get("/api/admin/microservicios/{id}", micro.getId())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(micro.getId().toString()))
-                .andExpect(jsonPath("$.nombre").value("Limpieza"))
-                .andExpect(jsonPath("$.activo").value(true));
-
-        mockMvc.perform(get("/api/admin/microservicios/{id}", UUID.randomUUID())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isNotFound())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.mensaje").value("Microservicio no encontrado"));
-
-        mockMvc.perform(get("/api/admin/microservicios/{id}", micro.getId()))
-                .andExpect(status().isUnauthorized())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
-
-        mockMvc.perform(get("/api/admin/microservicios/{id}", micro.getId())
-                        .with(user("ana").roles("USER")))
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"));
-    }
-
-    @Test
-    void actualizarYDesactivarMicroservicioComoAdmin() throws Exception {
-        MicroServicio micro = microServicioRepository.save(new MicroServicio("Limpieza", "desc", "videos/antes.mp4", 1, true));
-        String datos = "{\"nombre\":\"Limpieza profunda\",\"descripcion\":\"Nueva\",\"orden\":2,\"activo\":true}";
-
-        mockMvc.perform(multipartPut("/api/microservicios/{id}", micro.getId())
-                        .file(datosJson(datos))
-                        .with(csrf())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nombre").value("Limpieza profunda"))
-                .andExpect(jsonPath("$.orden").value(2));
-
-        mockMvc.perform(delete("/api/microservicios/{id}", micro.getId())
-                        .with(csrf())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isNoContent());
-
-        MicroServicio guardado = microServicioRepository.findById(micro.getId()).orElseThrow();
-        assertThat(guardado.isActivo()).isFalse();
-    }
-
-    @Test
-    void actualizarYEliminarMicroservicioInexistenteDevuelve404Json() throws Exception {
-        UUID id = UUID.randomUUID();
-        String datos = "{\"nombre\":\"Micro\",\"descripcion\":\"desc\",\"orden\":1,\"activo\":true}";
-
-        mockMvc.perform(multipartPut("/api/microservicios/{id}", id)
-                        .file(datosJson(datos))
-                        .with(csrf())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isNotFound())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.mensaje").value("Microservicio no encontrado"));
-
-        mockMvc.perform(delete("/api/microservicios/{id}", id)
-                        .with(csrf())
-                        .with(user("mely").roles("ADMIN")))
-                .andExpect(status().isNotFound())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.mensaje").value("Microservicio no encontrado"));
-    }
-
-    @Test
-    void microservicioSinAuthDevuelve401Json() throws Exception {
-        mockMvc.perform(multipart("/api/microservicios")
-                        .file(datosJson("{\"nombre\":\"Limpieza\",\"descripcion\":\"Suave\",\"orden\":1}"))
-                        .file(video("demo.mp4"))
-                        .with(csrf()))
-                .andExpect(status().isUnauthorized())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
-    }
-
-    @Test
     void guardarSobreMiHaceUpsertYAdminPuedeLeer() throws Exception {
-        String datos = "{\"direccion\":\"Calle 1\",\"frase\":\"Belleza real\"}";
-
         mockMvc.perform(multipartPut("/api/sobre-mi")
-                        .file(datosJson(datos))
+                        .file(datosJson("{\"direccion\":\"Calle 1\",\"frase\":\"Belleza real\"}"))
                         .file(fotoSobreMi("sobre.png"))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
@@ -376,9 +319,8 @@ class CatalogoAdminTest {
                 .andExpect(jsonPath("$.direccion").value("Calle 1"))
                 .andExpect(jsonPath("$.frase").value("Belleza real"));
 
-        String datos2 = "{\"direccion\":\"Calle 2\",\"frase\":\"Nueva frase\"}";
         mockMvc.perform(multipartPut("/api/sobre-mi")
-                        .file(datosJson(datos2))
+                        .file(datosJson("{\"direccion\":\"Calle 2\",\"frase\":\"Nueva frase\"}"))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())

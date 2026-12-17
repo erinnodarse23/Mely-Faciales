@@ -11,15 +11,18 @@ import org.junit.jupiter.api.Test;
 class CatalogoDominioTest {
 
     @Test
-    void microServicioYSobreMiConservanDatos() {
-        MicroServicio micro = new MicroServicio("Limpieza", "Desc", "videos/m.mp4", 1, true);
+    void servicioConOpcionYSobreMiConservanDatos() {
+        Servicio servicio = new Servicio("Facial", "Desc", "Incluye", "img.jpg", "videos/m.mp4",
+                new BigDecimal("25.50"), 2, true);
+        servicio.agregarOpcion(new ServicioOpcion("Limpieza", "Desc", "Incluye", 1, true));
         SobreMi sobreMi = new SobreMi("Direccion", "Frase", "fotos/mely.jpg");
 
-        assertEquals("Limpieza", micro.getNombre());
-        assertEquals("Desc", micro.getDescripcion());
-        assertEquals("videos/m.mp4", micro.getVideoUrl());
-        assertEquals(1, micro.getOrden());
-        assertTrue(micro.isActivo());
+        assertEquals("Incluye", servicio.getIncluye());
+        assertEquals("videos/m.mp4", servicio.getVideoUrl());
+        assertEquals(2, servicio.getOrden());
+        assertEquals("Limpieza", servicio.getOpciones().getFirst().getNombre());
+        assertEquals(1, servicio.getOpciones().getFirst().getOrden());
+        assertTrue(servicio.getOpciones().getFirst().isActivo());
         assertEquals("Direccion", sobreMi.getDireccion());
         assertEquals("Frase", sobreMi.getFrase());
         assertEquals("fotos/mely.jpg", sobreMi.getFotoUrl());

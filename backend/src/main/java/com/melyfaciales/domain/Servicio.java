@@ -1,18 +1,18 @@
 package com.melyfaciales.domain;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -29,29 +29,44 @@ public class Servicio {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
+    @Column(name = "incluye", columnDefinition = "TEXT")
+    private String incluye;
+
     @Column(name = "imagen_url", columnDefinition = "TEXT")
     private String imagenUrl;
+
+    @Column(name = "video_url", columnDefinition = "TEXT")
+    private String videoUrl;
 
     @Column(name = "precio", precision = 10, scale = 2)
     private BigDecimal precio;
 
+    @Column(name = "orden", nullable = false)
+    private int orden;
+
     @Column(name = "activo", nullable = false)
     private boolean activo;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "servicio_microservicio",
-            joinColumns = @JoinColumn(name = "servicio_id"),
-            inverseJoinColumns = @JoinColumn(name = "microservicio_id"))
-    private Set<MicroServicio> microservicios = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "servicio", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("orden ASC")
+    private List<ServicioOpcion> opciones = new ArrayList<>();
 
     protected Servicio() {
     }
 
     public Servicio(String nombre, String descripcion, String imagenUrl, BigDecimal precio, boolean activo) {
+        this(nombre, descripcion, null, imagenUrl, null, precio, 0, activo);
+    }
+
+    public Servicio(String nombre, String descripcion, String incluye, String imagenUrl, String videoUrl,
+                    BigDecimal precio, int orden, boolean activo) {
         this.nombre = nombre;
         this.descripcion = descripcion;
+        this.incluye = incluye;
         this.imagenUrl = imagenUrl;
+        this.videoUrl = videoUrl;
         this.precio = precio;
+        this.orden = orden;
         this.activo = activo;
     }
 
@@ -62,19 +77,28 @@ public class Servicio {
         this.activo = activo;
     }
 
-    public void actualizar(String nombre, String descripcion, String imagenUrl, BigDecimal precio, boolean activo) {
+    public void actualizar(String nombre, String descripcion, String incluye, String imagenUrl, String videoUrl,
+                           BigDecimal precio, int orden, boolean activo) {
         this.nombre = nombre;
         this.descripcion = descripcion;
+        this.incluye = incluye;
         this.imagenUrl = imagenUrl;
+        this.videoUrl = videoUrl;
         this.precio = precio;
+        this.orden = orden;
         this.activo = activo;
     }
 
-    public void reemplazarMicroservicios(Set<MicroServicio> nuevos) {
-        this.microservicios.clear();
-        if (nuevos != null) {
-            this.microservicios.addAll(nuevos);
+    public void reemplazarOpciones(List<ServicioOpcion> nuevas) {
+        this.opciones.clear();
+        if (nuevas != null) {
+            nuevas.forEach(this::agregarOpcion);
         }
+    }
+
+    public void agregarOpcion(ServicioOpcion opcion) {
+        this.opciones.add(opcion);
+        opcion.setServicio(this);
     }
 
     public void desactivar() {
@@ -93,19 +117,31 @@ public class Servicio {
         return descripcion;
     }
 
+    public String getIncluye() {
+        return incluye;
+    }
+
     public String getImagenUrl() {
         return imagenUrl;
+    }
+
+    public String getVideoUrl() {
+        return videoUrl;
     }
 
     public BigDecimal getPrecio() {
         return precio;
     }
 
+    public int getOrden() {
+        return orden;
+    }
+
     public boolean isActivo() {
         return activo;
     }
 
-    public Set<MicroServicio> getMicroservicios() {
-        return microservicios;
+    public List<ServicioOpcion> getOpciones() {
+        return opciones;
     }
 }

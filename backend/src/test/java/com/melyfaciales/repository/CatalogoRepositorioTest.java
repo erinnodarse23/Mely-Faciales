@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.melyfaciales.domain.EstadoResena;
-import com.melyfaciales.domain.MicroServicio;
 import com.melyfaciales.domain.Resena;
 import com.melyfaciales.domain.Servicio;
+import com.melyfaciales.domain.ServicioOpcion;
 import com.melyfaciales.domain.SobreMi;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -31,41 +31,38 @@ class CatalogoRepositorioTest {
     private ServicioRepository servicios;
 
     @Autowired
-    private MicroServicioRepository microservicios;
-
-    @Autowired
     private SobreMiRepository sobreMi;
 
     @Autowired
     private ResenaRepository resenas;
 
     @Test
-    void listaMicroserviciosActivosPorOrden() {
-        em.persistAndFlush(new MicroServicio("B", "d", "v", 2, true));
-        em.persistAndFlush(new MicroServicio("A", "d", "v", 1, true));
-        em.persistAndFlush(new MicroServicio("X", "d", "v", 0, false));
+    void listaServiciosActivosPorOrden() {
+        em.persistAndFlush(new Servicio("B", "d", null, null, null, null, 2, true));
+        em.persistAndFlush(new Servicio("A", "d", null, null, null, null, 1, true));
+        em.persistAndFlush(new Servicio("X", "d", null, null, null, null, 0, false));
 
-        List<MicroServicio> activos = microservicios.findByActivoTrueOrderByOrdenAsc();
+        List<Servicio> activos = servicios.findByActivoTrueOrderByOrdenAsc();
 
-        assertEquals(List.of("A", "B"), activos.stream().map(MicroServicio::getNombre).toList());
+        assertEquals(List.of("A", "B"), activos.stream().map(Servicio::getNombre).toList());
     }
 
     @Test
-    void servicioCargaMicroserviciosPorRelacionNMA() {
-        MicroServicio m = em.persistAndFlush(new MicroServicio("Limpieza", "d", "v", 1, true));
-        Servicio s = new Servicio("Facial", "desc", null, new BigDecimal("10.00"), true);
-        s.getMicroservicios().add(m);
+    void servicioCargaOpcionesPorRelacionUnoAMuchos() {
+        Servicio s = new Servicio("Facial", "desc", null, null, null, null, 1, true);
+        s.agregarOpcion(new ServicioOpcion("Limpieza", "d", "i", 1, true));
         em.persistAndFlush(s);
         em.clear();
 
         Servicio encontrado = servicios.findById(s.getId()).orElseThrow();
-        assertEquals(1, encontrado.getMicroservicios().size());
+        assertEquals(1, encontrado.getOpciones().size());
+        assertEquals("Limpieza", encontrado.getOpciones().getFirst().getNombre());
     }
 
     @Test
     void obtieneSobreMiYPrecioServicio() {
         em.persistAndFlush(new SobreMi("Dir", "Frase", null));
-        Servicio s = em.persistAndFlush(new Servicio("Facial", "d", null, new BigDecimal("30.00"), true));
+        Servicio s = em.persistAndFlush(new Servicio("Facial", "d", null, null, null, new BigDecimal("30.00"), 0, true));
         em.clear();
 
         assertTrue(sobreMi.findFirstByOrderByIdAsc().isPresent());
@@ -74,7 +71,7 @@ class CatalogoRepositorioTest {
 
     @Test
     void listaResenasPublicadasPorFechaDesc() {
-        Servicio s = em.persistAndFlush(new Servicio("Facial", "d", null, null, true));
+        Servicio s = em.persistAndFlush(new Servicio("Facial", "d", null, null, null, null, 0, true));
         Resena vieja = new Resena(s, "A", 5, "c", null, EstadoResena.PUBLICADA);
         Resena nueva = new Resena(s, "B", 4, "c", null, EstadoResena.PUBLICADA);
         setFecha(vieja, Instant.parse("2026-12-01T10:00:00Z"));
@@ -90,7 +87,7 @@ class CatalogoRepositorioTest {
 
     @Test
     void sobreMiVacioYPrecioNuloSonValidos() {
-        Servicio s = em.persistAndFlush(new Servicio("Facial", "d", null, null, true));
+        Servicio s = em.persistAndFlush(new Servicio("Facial", "d", null, null, null, null, 0, true));
         em.clear();
 
         assertTrue(sobreMi.findFirstByOrderByIdAsc().isEmpty());
