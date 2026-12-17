@@ -35,7 +35,7 @@ a { color: var(--rosa-oscuro); }
 
 .site-header { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .8rem clamp(1rem, 5vw, 4rem); background: rgba(255, 250, 248, .93); backdrop-filter: blur(10px); border-bottom: 1px solid var(--borde); }
 .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: inherit; }
-.brand-mark { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--rosa-claro); color: var(--rosa-oscuro); font-family: 'Cormorant Garamond', serif; font-weight: 700; }
+.brand-mark { display: block; width: 2.2rem; height: 2.2rem; border-radius: 50%; object-fit: cover; background: var(--rosa-claro); }
 .brand-text { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 700; }
 .menu-principal { order: 3; width: 100%; }
 .menu-principal ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1rem; list-style: none; margin: 0; padding: 0; }

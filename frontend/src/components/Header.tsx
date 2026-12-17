@@ -11,7 +11,7 @@ export function Header() {
   return (
     <header className="site-header">
       <NavLink className="brand" to="/" aria-label="Mely Faciales, ir al inicio">
-        <span className="brand-mark" aria-hidden="true">M</span>
+        <img className="brand-mark" src="/logo.jpg" alt="" aria-hidden="true" />
         <span className="brand-text">Mely Faciales</span>
       </NavLink>
 

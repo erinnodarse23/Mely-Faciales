@@ -3,8 +3,8 @@ export function Hero() {
     <section className="hero" id="inicio">
       <div className="hero-copy">
         <p className="eyebrow">Rituales de belleza para ti</p>
-        <h1>Tu piel, tu momento Mely</h1>
-        <p className="hero-lead">Procedimientos faciales personalizados en un espacio pensado para relajarte, cuidarte y volver a brillar. Conoce mis servicios y lo que opinan mis clientas.</p>
+        <h1>Tu piel merece brillar, déjame ayudarte a revelar su belleza natural.</h1>
+        <p className="hero-lead">Conoce mis servicios, resultados y lo que opinan mis clientas.</p>
       </div>
       <div className="hero-art" aria-hidden="true">
         <div className="hero-circle">M</div>
