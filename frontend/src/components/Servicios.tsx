@@ -12,13 +12,11 @@ export function Servicios({ items, onAbrir }: Props) {
   return (
     <section className="section" id="servicios" aria-labelledby="servicios-titulo">
       <div className="servicios-hero">
-        <div className="servicios-hero-copy">
-          <p className="eyebrow">Lo que puedo hacer por ti</p>
-          <h2 id="servicios-titulo">Servicios</h2>
-          <p className="servicios-hero-lead">Conoce cada servicio, su video y lo que incluye.</p>
-        </div>
-        <div className="servicios-hero-media">
-          <img className="servicios-hero-image" src="/local.jpg" alt="Espacio de Mely Faciales" loading="lazy" />
+        <p className="eyebrow">Lo que puedo hacer por ti</p>
+        <h2 id="servicios-titulo">Servicios</h2>
+        <p className="servicios-hero-lead">Conoce cada servicio, su video y lo que incluye.</p>
+        <div className="servicios-hero-decor" aria-hidden="true">
+          <span>✦</span><span>✧</span><span>✦</span>
         </div>
       </div>
       {servicios.length === 0 ? (
