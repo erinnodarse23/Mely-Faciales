@@ -40,11 +40,14 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, String>> estado(ResponseStatusException ex) {
+    public ResponseEntity<Map<String, Object>> estado(ResponseStatusException ex) {
         String mensaje = ex.getReason() != null && !ex.getReason().isBlank()
                 ? ex.getReason()
                 : "Error de solicitud";
-        return ResponseEntity.status(ex.getStatusCode()).body(Map.of("mensaje", mensaje));
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
+        cuerpo.put("mensaje", mensaje);
+        cuerpo.put("campos", Map.of());
+        return ResponseEntity.status(ex.getStatusCode()).body(cuerpo);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

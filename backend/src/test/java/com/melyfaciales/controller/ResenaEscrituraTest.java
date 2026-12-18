@@ -17,8 +17,10 @@ import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.repository.AdministradoraRepository;
 import com.melyfaciales.repository.ResenaRepository;
 import com.melyfaciales.repository.ServicioRepository;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -48,6 +51,8 @@ class ResenaEscrituraTest {
     @Autowired
     private AdministradoraRepository administradoraRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private UUID servicioId;
 
@@ -64,33 +69,58 @@ class ResenaEscrituraTest {
 
     @Test
     void postValidoCreaResena() throws Exception {
-        MvcResult result = mockMvc.perform(multipart("/api/resenas")
-                        .file(datos("Ana", servicioId, 5, "Excelente", ""))
-                        .file(fotoValida())
-                        .with(csrf()))
-                .andExpect(status().isCreated())
-                .andReturn();
+        MvcResult result = publicarResena(1);
 
         String content = result.getResponse().getContentAsString();
         assertThat((String) JsonPath.read(content, "$.nombreClienta")).isEqualTo("Ana");
+        assertThat((String) JsonPath.read(content, "$.apellidoCliente")).isEqualTo("Ruiz");
         assertThat((String) JsonPath.read(content, "$.nombreServicio")).isEqualTo("Facial prueba");
-        assertThat((String) JsonPath.read(content, "$.fotoUrl")).isNotBlank();
-        assertThat(result.getResponse().getHeader("Location")).isEqualTo("/api/resenas/" + JsonPath.read(content, "$.id"));
+        List<String> urls = JsonPath.read(content, "$.fotoUrls");
+        assertThat(urls).hasSize(1);
+        assertThat(urls.get(0)).isNotBlank();
+        assertThat(result.getResponse().getHeader("Location"))
+                .isEqualTo("/api/resenas/" + JsonPath.read(content, "$.id"));
     }
 
     @Test
-    void postSinFotoDevuelve400() throws Exception {
-        mockMvc.perform(multipart("/api/resenas")
-                        .file(datos("Ana", servicioId, 5, "Excelente", ""))
-                        .with(csrf()))
-                .andExpect(status().isBadRequest());
+    void postSinFotoCreaResenaSinFotos() throws Exception {
+        MvcResult result = publicarResena(0);
+
+        List<String> urls = JsonPath.read(result.getResponse().getContentAsString(), "$.fotoUrls");
+        assertThat(urls).isEmpty();
+    }
+
+    @Test
+    void postHastaTresFotosCreaResena() throws Exception {
+        MvcResult result = publicarResena(3);
+
+        List<String> urls = JsonPath.read(result.getResponse().getContentAsString(), "$.fotoUrls");
+        assertThat(urls).hasSize(3);
+        assertThat(urls).allSatisfy(url -> assertThat(url).isNotBlank());
+    }
+
+    @Test
+    void postCuatroFotosDevuelve400() throws Exception {
+        var peticion = multipart("/api/resenas")
+                .file(datos("Ana", "Ruiz", servicioId, 5, "Excelente", ""));
+        for (int i = 0; i < 4; i++) {
+            peticion.file(fotoValida("foto" + i + ".png"));
+        }
+
+        mockMvc.perform(peticion.with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Máximo 3 fotos por reseña"))
+                .andExpect(jsonPath("$.campos").exists());
+        assertThat(resenaRepository.count()).isZero();
     }
 
     @Test
     void postFotoInvalidaDevuelve400() throws Exception {
-        MockMultipartFile fotoMala = new MockMultipartFile("foto", "foto.png", "image/png", "no-es-imagen".getBytes());
+        MockMultipartFile fotoMala = new MockMultipartFile("fotos", "foto.png", "image/png",
+                "no-es-imagen".getBytes(StandardCharsets.UTF_8));
         mockMvc.perform(multipart("/api/resenas")
-                        .file(datos("Ana", servicioId, 5, "Excelente", ""))
+                        .file(datos("Ana", "Ruiz", servicioId, 5, "Excelente", ""))
                         .file(fotoMala)
                         .with(csrf()))
                 .andExpect(status().isBadRequest());
@@ -99,8 +129,17 @@ class ResenaEscrituraTest {
     @Test
     void postDatosInvalidosDevuelve400() throws Exception {
         mockMvc.perform(multipart("/api/resenas")
-                        .file(datos("", servicioId, 6, "", ""))
-                        .file(fotoValida())
+                        .file(datos("", "", servicioId, 6, "", ""))
+                        .file(fotoValida("foto.png"))
+                        .with(csrf()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void postApellidoVacioDevuelve400() throws Exception {
+        mockMvc.perform(multipart("/api/resenas")
+                        .file(datos("Ana", "", servicioId, 5, "Excelente", ""))
+                        .file(fotoValida("foto.png"))
                         .with(csrf()))
                 .andExpect(status().isBadRequest());
     }
@@ -108,8 +147,8 @@ class ResenaEscrituraTest {
     @Test
     void postServicioInexistenteDevuelve404() throws Exception {
         mockMvc.perform(multipart("/api/resenas")
-                        .file(datos("Ana", UUID.randomUUID(), 5, "Excelente", ""))
-                        .file(fotoValida())
+                        .file(datos("Ana", "Ruiz", UUID.randomUUID(), 5, "Excelente", ""))
+                        .file(fotoValida("foto.png"))
                         .with(csrf()))
                 .andExpect(status().isNotFound());
     }
@@ -118,8 +157,8 @@ class ResenaEscrituraTest {
     void postServicioInactivoDevuelve404() throws Exception {
         Servicio inactivo = servicioRepository.save(new Servicio("Inactivo", "d", null, null, false));
         mockMvc.perform(multipart("/api/resenas")
-                        .file(datos("Ana", inactivo.getId(), 5, "Excelente", ""))
-                        .file(fotoValida())
+                        .file(datos("Ana", "Ruiz", inactivo.getId(), 5, "Excelente", ""))
+                        .file(fotoValida("foto.png"))
                         .with(csrf()))
                 .andExpect(status().isNotFound());
     }
@@ -127,16 +166,16 @@ class ResenaEscrituraTest {
     @Test
     void postSinCsrfDevuelve403() throws Exception {
         mockMvc.perform(multipart("/api/resenas")
-                        .file(datos("Ana", servicioId, 5, "Excelente", ""))
-                        .file(fotoValida()))
+                        .file(datos("Ana", "Ruiz", servicioId, 5, "Excelente", ""))
+                        .file(fotoValida("foto.png")))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void postConHoneypotDevuelve400YNoPersiste() throws Exception {
         mockMvc.perform(multipart("/api/resenas")
-                        .file(datos("Ana", servicioId, 5, "Excelente", "soy-bot"))
-                        .file(fotoValida())
+                        .file(datos("Ana", "Ruiz", servicioId, 5, "Excelente", "soy-bot"))
+                        .file(fotoValida("foto.png"))
                         .with(csrf()))
                 .andExpect(status().isBadRequest());
         assertThat(resenaRepository.count()).isZero();
@@ -144,7 +183,7 @@ class ResenaEscrituraTest {
 
     @Test
     void deleteSinAutenticacionDevuelve401Json() throws Exception {
-        UUID id = crearResena();
+        UUID id = crearResena(1);
         mockMvc.perform(delete("/api/resenas/{id}", id).with(csrf()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -154,7 +193,7 @@ class ResenaEscrituraTest {
 
     @Test
     void deleteConUsuarioNoAdminDevuelve403Json() throws Exception {
-        UUID id = crearResena();
+        UUID id = crearResena(1);
         mockMvc.perform(delete("/api/resenas/{id}", id)
                         .with(csrf())
                         .with(user("ana").roles("USER")))
@@ -165,13 +204,25 @@ class ResenaEscrituraTest {
     }
 
     @Test
-    void deleteConAdminEliminaYDevuelve204() throws Exception {
-        UUID id = crearResena();
+    void deleteConAdminEliminaFilasYArchivosYDevuelve204() throws Exception {
+        MvcResult creada = publicarResena(2);
+        String content = creada.getResponse().getContentAsString();
+        UUID id = UUID.fromString(JsonPath.read(content, "$.id"));
+        List<String> urls = JsonPath.read(content, "$.fotoUrls");
+        Integer filasAntes = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM resena_fotos WHERE resena_id = ?", Integer.class, id);
+        assertThat(filasAntes).isEqualTo(2);
+
         mockMvc.perform(delete("/api/resenas/{id}", id)
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isNoContent());
+
         assertThat(resenaRepository.existsById(id)).isFalse();
+        Integer filasDespues = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM resena_fotos WHERE resena_id = ?", Integer.class, id);
+        assertThat(filasDespues).isZero();
+        urls.forEach(url -> assertThat(Files.notExists(Path.of("target/test-media", url))).isTrue());
     }
 
     @Test
@@ -189,12 +240,14 @@ class ResenaEscrituraTest {
 
     @Test
     void getResenaPorIdPublicaDevuelveDetalleYInexistente404() throws Exception {
-        UUID id = crearResena();
+        UUID id = crearResena(1);
 
         mockMvc.perform(get("/api/resenas/{id}", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.nombreClienta").value("Ana"))
+                .andExpect(jsonPath("$.apellidoCliente").value("Ruiz"))
+                .andExpect(jsonPath("$.fotoUrls.length()").value(1))
                 .andExpect(jsonPath("$.nombreServicio").value("Facial prueba"));
 
         mockMvc.perform(get("/api/resenas/{id}", UUID.randomUUID()))
@@ -212,25 +265,33 @@ class ResenaEscrituraTest {
         assertThat((String) JsonPath.read(content, "$.token")).isNotBlank();
     }
 
-    private UUID crearResena() throws Exception {
-        MvcResult result = mockMvc.perform(multipart("/api/resenas")
-                        .file(datos("Ana", servicioId, 5, "Excelente", ""))
-                        .file(fotoValida())
-                        .with(csrf()))
+    private MvcResult publicarResena(int cantidadFotos) throws Exception {
+        var peticion = multipart("/api/resenas")
+                .file(datos("Ana", "Ruiz", servicioId, 5, "Excelente", ""));
+        for (int i = 0; i < cantidadFotos; i++) {
+            peticion.file(fotoValida("foto" + i + ".png"));
+        }
+        return mockMvc.perform(peticion.with(csrf()))
                 .andExpect(status().isCreated())
                 .andReturn();
-        return UUID.fromString(JsonPath.read(result.getResponse().getContentAsString(), "$.id"));
     }
 
-    private MockMultipartFile datos(String nombre, UUID servicio, int valoracion, String comentario, String honeypot) throws Exception {
-        String json = "{\"nombreClienta\":\"" + nombre + "\",\"servicioId\":\"" + servicio + "\",\"valoracion\":" + valoracion + ",\"comentario\":\"" + comentario + "\",\"honeypot\":\"" + honeypot + "\"}";
-        return new MockMultipartFile("datos", "", MediaType.APPLICATION_JSON_VALUE, json.getBytes());
+    private UUID crearResena(int cantidadFotos) throws Exception {
+        String content = publicarResena(cantidadFotos).getResponse().getContentAsString();
+        return UUID.fromString(JsonPath.read(content, "$.id"));
     }
 
-    private MockMultipartFile fotoValida() throws Exception {
+    private MockMultipartFile datos(String nombre, String apellido, UUID servicio, int valoracion,
+                                    String comentario, String honeypot) {
+        String json = "{\"nombreClienta\":\"" + nombre + "\",\"apellidoCliente\":\"" + apellido
+                + "\",\"servicioId\":\"" + servicio + "\",\"valoracion\":" + valoracion
+                + ",\"comentario\":\"" + comentario + "\",\"honeypot\":\"" + honeypot + "\"}";
+        return new MockMultipartFile("datos", "", MediaType.APPLICATION_JSON_VALUE,
+                json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private MockMultipartFile fotoValida(String nombre) throws Exception {
         byte[] png = Files.readAllBytes(Path.of("src/test/resources/fixtures/foto-prueba.png"));
-        return new MockMultipartFile("foto", "foto.png", "image/png", png);
+        return new MockMultipartFile("fotos", nombre, "image/png", png);
     }
-
-    record Datos(String nombreClienta, UUID servicioId, int valoracion, String comentario, String honeypot) {}
 }

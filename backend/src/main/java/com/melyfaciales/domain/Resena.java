@@ -1,5 +1,6 @@
 package com.melyfaciales.domain;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,8 +12,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -33,15 +39,15 @@ public class Resena {
     @Column(name = "nombre_clienta", length = 80, nullable = false)
     private String nombreClienta;
 
+    @Column(name = "apellido_clienta", length = 80, nullable = false)
+    private String apellidoCliente;
+
     @Column(name = "valoracion", nullable = false,
             columnDefinition = "INTEGER CHECK (valoracion BETWEEN 1 AND 5)")
     private int valoracion;
 
     @Column(name = "comentario", columnDefinition = "TEXT", nullable = false)
     private String comentario;
-
-    @Column(name = "foto_url", columnDefinition = "TEXT")
-    private String fotoUrl;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
@@ -52,23 +58,31 @@ public class Resena {
     @Column(name = "fecha", nullable = false)
     private Instant fecha;
 
+    @OneToMany(mappedBy = "resena", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("orden ASC")
+    private List<ResenaFoto> fotos = new ArrayList<>();
+
     protected Resena() {
     }
 
-    public Resena(Servicio servicio, String nombreClienta, int valoracion, String comentario,
-                  String fotoUrl, EstadoResena estado) {
+    public Resena(Servicio servicio, String nombreClienta, String apellidoCliente, int valoracion,
+                  String comentario, EstadoResena estado) {
         this.servicio = servicio;
         this.nombreClienta = nombreClienta;
+        this.apellidoCliente = apellidoCliente;
         this.valoracion = valoracion;
         this.comentario = comentario;
-        this.fotoUrl = fotoUrl;
         this.estado = estado;
         this.fecha = Instant.now();
     }
 
-    public void publicar(String fotoUrl) {
-        this.fotoUrl = fotoUrl;
+    public void publicar() {
         this.estado = EstadoResena.PUBLICADA;
+    }
+
+    public void agregarFoto(ResenaFoto foto) {
+        this.fotos.add(foto);
+        foto.setResena(this);
     }
 
     public UUID getId() {
@@ -83,6 +97,10 @@ public class Resena {
         return nombreClienta;
     }
 
+    public String getApellidoCliente() {
+        return apellidoCliente;
+    }
+
     public int getValoracion() {
         return valoracion;
     }
@@ -91,15 +109,22 @@ public class Resena {
         return comentario;
     }
 
-    public String getFotoUrl() {
-        return fotoUrl;
-    }
-
     public EstadoResena getEstado() {
         return estado;
     }
 
     public Instant getFecha() {
         return fecha;
+    }
+
+    public List<ResenaFoto> getFotos() {
+        return fotos;
+    }
+
+    public List<String> getFotoUrls() {
+        return fotos.stream()
+                .sorted(Comparator.comparingInt(ResenaFoto::getOrden))
+                .map(ResenaFoto::getUrl)
+                .toList();
     }
 }

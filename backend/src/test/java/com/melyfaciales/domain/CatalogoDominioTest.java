@@ -31,9 +31,10 @@ class CatalogoDominioTest {
     @Test
     void servicioConPrecioYResenaConFecha() {
         Servicio servicio = new Servicio("Facial", "Desc", "img.jpg", new BigDecimal("25.50"), true);
-        Resena resena = new Resena(servicio, "Clienta", 5, "Bien", "foto.jpg", EstadoResena.PUBLICADA);
+        Resena resena = new Resena(servicio, "Clienta", "García", 5, "Bien", EstadoResena.PUBLICADA);
 
         assertEquals(new BigDecimal("25.50"), servicio.getPrecio());
+        assertEquals("García", resena.getApellidoCliente());
         assertNotNull(resena.getFecha());
         assertTrue(!resena.getFecha().isAfter(Instant.now().plusSeconds(5)));
     }

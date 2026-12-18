@@ -120,8 +120,8 @@ class RepositoriosTest {
     @Test
     void deletingServicioWithResenasIsRejected() {
         Servicio conResenas = servicio("Con resenas", true);
-        resenas.saveAndFlush(new Resena(conResenas, "Clienta", 4,
-                "Comentario", null, EstadoResena.PUBLICADA));
+        resenas.saveAndFlush(new Resena(conResenas, "Clienta", "Ruiz", 4,
+                "Comentario", EstadoResena.PUBLICADA));
         em.clear();
 
         assertThrows(DataIntegrityViolationException.class, () -> {
@@ -135,9 +135,9 @@ class RepositoriosTest {
         Servicio servicio = servicio("Facial", true);
 
         Resena unaEstrella = resenas.saveAndFlush(
-                new Resena(servicio, "Clienta A", 1, "Comentario", null, EstadoResena.PUBLICADA));
+                new Resena(servicio, "Clienta A", "Ruiz", 1, "Comentario", EstadoResena.PUBLICADA));
         Resena cincoEstrellas = resenas.saveAndFlush(
-                new Resena(servicio, "Clienta B", 5, "Comentario", null, EstadoResena.PUBLICADA));
+                new Resena(servicio, "Clienta B", "Ruiz", 5, "Comentario", EstadoResena.PUBLICADA));
 
         assertEquals(1, unaEstrella.getValoracion());
         assertEquals(5, cincoEstrellas.getValoracion());
@@ -146,7 +146,7 @@ class RepositoriosTest {
     @Test
     void valoracionZeroIsRejected() {
         Servicio servicio = servicio("Facial", true);
-        Resena resena = new Resena(servicio, "Clienta", 0, "Comentario", null, EstadoResena.PUBLICADA);
+        Resena resena = new Resena(servicio, "Clienta", "Ruiz", 0, "Comentario", EstadoResena.PUBLICADA);
 
         assertThrows(DataIntegrityViolationException.class, () -> resenas.saveAndFlush(resena));
     }
@@ -154,7 +154,7 @@ class RepositoriosTest {
     @Test
     void valoracionSixIsRejected() {
         Servicio servicio = servicio("Facial", true);
-        Resena resena = new Resena(servicio, "Clienta", 6, "Comentario", null, EstadoResena.PUBLICADA);
+        Resena resena = new Resena(servicio, "Clienta", "Ruiz", 6, "Comentario", EstadoResena.PUBLICADA);
 
         assertThrows(DataIntegrityViolationException.class, () -> resenas.saveAndFlush(resena));
     }
@@ -164,16 +164,16 @@ class RepositoriosTest {
         Servicio servicio = servicio("Facial", true);
 
         assertThrows(DataIntegrityViolationException.class, () -> jdbcTemplate.update(
-                "insert into resenas (id, servicio_id, nombre_clienta, valoracion, comentario, estado) "
-                        + "values (?, ?, 'Clienta', 4, 'Comentario', 'PENDIENTE')",
+                "insert into resenas (id, servicio_id, nombre_clienta, apellido_clienta, valoracion, comentario, estado) "
+                        + "values (?, ?, 'Clienta', 'Ruiz', 4, 'Comentario', 'PENDIENTE')",
                 UUID.randomUUID(), servicio.getId()));
     }
 
     @Test
     void resenaWithMissingServicioIsRejected() {
         assertThrows(DataIntegrityViolationException.class, () -> jdbcTemplate.update(
-                "insert into resenas (id, servicio_id, nombre_clienta, valoracion, comentario, estado) "
-                        + "values (?, ?, 'Clienta', 4, 'Comentario', 'PUBLICADA')",
+                "insert into resenas (id, servicio_id, nombre_clienta, apellido_clienta, valoracion, comentario, estado) "
+                        + "values (?, ?, 'Clienta', 'Ruiz', 4, 'Comentario', 'PUBLICADA')",
                 UUID.randomUUID(), UUID.randomUUID()));
     }
 
@@ -188,9 +188,9 @@ class RepositoriosTest {
     @Test
     void findByUsuarioAndFindResenasPublicadasOrdenadasPorFecha() {
         Servicio servicio = servicio("Facial", true);
-        Resena a = new Resena(servicio, "A", 3, "c", null, EstadoResena.PUBLICADA);
-        Resena b = new Resena(servicio, "B", 4, "c", null, EstadoResena.PUBLICADA);
-        Resena c = new Resena(servicio, "C", 5, "c", null, EstadoResena.PUBLICADA);
+        Resena a = new Resena(servicio, "A", "Uno", 3, "c", EstadoResena.PUBLICADA);
+        Resena b = new Resena(servicio, "B", "Dos", 4, "c", EstadoResena.PUBLICADA);
+        Resena c = new Resena(servicio, "C", "Tres", 5, "c", EstadoResena.PUBLICADA);
         setFecha(a, java.time.Instant.parse("2026-12-01T10:00:00Z"));
         setFecha(b, java.time.Instant.parse("2026-12-03T10:00:00Z"));
         setFecha(c, java.time.Instant.parse("2026-12-02T10:00:00Z"));

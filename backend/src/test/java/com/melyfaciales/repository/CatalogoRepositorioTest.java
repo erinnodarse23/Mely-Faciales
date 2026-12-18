@@ -72,8 +72,8 @@ class CatalogoRepositorioTest {
     @Test
     void listaResenasPublicadasPorFechaDesc() {
         Servicio s = em.persistAndFlush(new Servicio("Facial", "d", null, null, null, null, 0, true));
-        Resena vieja = new Resena(s, "A", 5, "c", null, EstadoResena.PUBLICADA);
-        Resena nueva = new Resena(s, "B", 4, "c", null, EstadoResena.PUBLICADA);
+        Resena vieja = new Resena(s, "A", "Uno", 5, "c", EstadoResena.PUBLICADA);
+        Resena nueva = new Resena(s, "B", "Dos", 4, "c", EstadoResena.PUBLICADA);
         setFecha(vieja, Instant.parse("2026-12-01T10:00:00Z"));
         setFecha(nueva, Instant.parse("2026-12-02T10:00:00Z"));
         em.persist(vieja);

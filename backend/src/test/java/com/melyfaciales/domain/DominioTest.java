@@ -1,11 +1,11 @@
 package com.melyfaciales.domain;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class DominioTest {
 
@@ -14,23 +14,23 @@ class DominioTest {
     }
 
     @Test
-    void publicarAsignaFotoYEstado() {
-        Resena resena = new Resena(servicio(), "Clienta", 5, "Excelente", null, null);
+    void publicarAsignaEstado() {
+        Resena resena = new Resena(servicio(), "Clienta", "López", 5, "Excelente", null);
 
-        resena.publicar("fotos/resena.jpg");
+        resena.publicar();
 
-        assertEquals("fotos/resena.jpg", resena.getFotoUrl());
         assertEquals(EstadoResena.PUBLICADA, resena.getEstado());
     }
 
     @Test
-    void publicarSinFotoDejaFotoNulaYPublica() {
-        Resena resena = new Resena(servicio(), "Clienta", 4, "Muy bien", "fotos/vieja.jpg", null);
+    void agregarFotosConservaElOrden() {
+        Resena resena = new Resena(servicio(), "Clienta", "López", 4, "Muy bien", EstadoResena.PUBLICADA);
 
-        resena.publicar(null);
+        resena.agregarFoto(new ResenaFoto("fotos/2.png", 1));
+        resena.agregarFoto(new ResenaFoto("fotos/1.png", 0));
 
-        assertNull(resena.getFotoUrl());
-        assertEquals(EstadoResena.PUBLICADA, resena.getEstado());
+        assertEquals(List.of("fotos/1.png", "fotos/2.png"), resena.getFotoUrls());
+        assertEquals("López", resena.getApellidoCliente());
     }
 
     @Test

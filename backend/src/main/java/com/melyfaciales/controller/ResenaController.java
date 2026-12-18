@@ -6,6 +6,7 @@ import com.melyfaciales.service.GestionResenas;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.MediaType;
@@ -42,9 +43,19 @@ public class ResenaController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResenaResponse> publicar(
             @RequestPart("datos") @Valid CrearResenaRequest datos,
-            @RequestPart("foto") MultipartFile foto) throws IOException {
-        byte[] contenido = foto.getBytes();
-        ResenaResponse creada = resenas.publicar(datos, contenido, foto.getOriginalFilename());
+            @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos) throws IOException {
+        List<byte[]> contenidos = new ArrayList<>();
+        List<String> nombres = new ArrayList<>();
+        if (fotos != null) {
+            for (MultipartFile foto : fotos) {
+                if (foto == null) {
+                    continue;
+                }
+                contenidos.add(foto.getBytes());
+                nombres.add(foto.getOriginalFilename());
+            }
+        }
+        ResenaResponse creada = resenas.publicar(datos, contenidos, nombres);
         return ResponseEntity.created(URI.create("/api/resenas/" + creada.id())).body(creada);
     }
 
