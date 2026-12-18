@@ -126,7 +126,7 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
       {formularioAbierto && (
         <div className="formulario-resena">
           <h3>Déjame tu reseña</h3>
-          <p>Tu foto y tu opinión alegran mi día. La publicaré después de revisarla.</p>
+          <p>Tu foto y tu opinión alegran mi día.</p>
           <form onSubmit={enviar} noValidate>
             <div className="campo">
               <label htmlFor="nombre-clienta">Nombre</label>
