@@ -35,7 +35,7 @@ class ResenaServiceTest {
         MediaStorage media = mock(MediaStorage.class);
         Servicio s = new Servicio("Facial", "d", null, null, true);
         Resena r = new Resena(s, "Ana", "Ruiz", 5, "Bien", EstadoResena.PUBLICADA);
-        r.agregarFoto(new ResenaFoto("fotos/1.png", 0));
+        r.agregarFoto(new ResenaFoto("/media/fotos/1.png", 0));
         when(repo.findByEstadoOrderByFechaDescIdDesc(EstadoResena.PUBLICADA)).thenReturn(List.of(r));
 
         List<ResenaResponse> dtos = new ResenaService(repo, servicios, media).listarPublicadas();
@@ -43,7 +43,7 @@ class ResenaServiceTest {
         assertEquals(1, dtos.size());
         assertEquals("Ana", dtos.get(0).nombreClienta());
         assertEquals("Ruiz", dtos.get(0).apellidoCliente());
-        assertEquals(List.of("fotos/1.png"), dtos.get(0).fotoUrls());
+        assertEquals(List.of("/media/fotos/1.png"), dtos.get(0).fotoUrls());
         assertEquals("Facial", dtos.get(0).nombreServicio());
     }
 
@@ -63,7 +63,7 @@ class ResenaServiceTest {
         UUID servicioId = UUID.randomUUID();
         Servicio s = new Servicio("Facial", "d", null, null, true);
         when(servicios.findById(servicioId)).thenReturn(Optional.of(s));
-        when(media.guardarFoto(any(), any())).thenReturn("fotos/1.png", "fotos/2.png");
+        when(media.guardarFoto(any(), any())).thenReturn("/media/fotos/1.png", "/media/fotos/2.png");
         when(repo.save(any(Resena.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", servicioId, 5, "Excelente", "");
@@ -75,7 +75,7 @@ class ResenaServiceTest {
         assertEquals("Ana", dto.nombreClienta());
         assertEquals("Ruiz", dto.apellidoCliente());
         assertEquals("Facial", dto.nombreServicio());
-        assertEquals(List.of("fotos/1.png", "fotos/2.png"), dto.fotoUrls());
+        assertEquals(List.of("/media/fotos/1.png", "/media/fotos/2.png"), dto.fotoUrls());
         verify(media, times(2)).guardarFoto(any(), any());
         verify(repo).save(any(Resena.class));
     }
@@ -136,15 +136,15 @@ class ResenaServiceTest {
         MediaStorage media = mock(MediaStorage.class);
         Servicio s = new Servicio("Facial", "d", null, null, true);
         Resena r = new Resena(s, "Ana", "Ruiz", 5, "Bien", EstadoResena.PUBLICADA);
-        r.agregarFoto(new ResenaFoto("fotos/1.png", 0));
-        r.agregarFoto(new ResenaFoto("fotos/2.png", 1));
+        r.agregarFoto(new ResenaFoto("/media/fotos/1.png", 0));
+        r.agregarFoto(new ResenaFoto("/media/fotos/2.png", 1));
         UUID id = UUID.randomUUID();
         when(repo.findById(id)).thenReturn(Optional.of(r));
 
         new ResenaService(repo, servicios, media).eliminar(id);
 
         verify(repo).delete(r);
-        verify(media).eliminar("fotos/1.png");
-        verify(media).eliminar("fotos/2.png");
+        verify(media).eliminar("/media/fotos/1.png");
+        verify(media).eliminar("/media/fotos/2.png");
     }
 }

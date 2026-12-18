@@ -17,6 +17,7 @@ public class DiscoMediaStorage implements MediaStorage {
     public static final int MAX_FOTO = 5 * 1024 * 1024;
     public static final int MAX_VIDEO = 20 * 1024 * 1024;
 
+    private static final String PREFIJO_PUBLICO = "/media/";
     private static final String FOTOS = "fotos";
     private static final String VIDEOS = "videos";
     private static final Set<String> EXTENSIONES_FOTO = Set.of(".jpg", ".jpeg", ".png");
@@ -143,7 +144,7 @@ public class DiscoMediaStorage implements MediaStorage {
             Files.createDirectories(destinoCarpeta);
             String nombre = UUID.randomUUID() + "_" + nombreSeguro(nombreArchivo);
             Files.write(destinoCarpeta.resolve(nombre), contenido);
-            return subcarpeta + "/" + nombre;
+            return PREFIJO_PUBLICO + subcarpeta + "/" + nombre;
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo guardar el medio", e);
         }
@@ -170,6 +171,9 @@ public class DiscoMediaStorage implements MediaStorage {
             return;
         }
         String relativa = url.replace('\\', '/');
+        if (relativa.startsWith(PREFIJO_PUBLICO)) {
+            relativa = relativa.substring(PREFIJO_PUBLICO.length());
+        }
         Path objetivo = directorio.resolve(relativa).normalize();
         Path fotos = directorio.resolve(FOTOS);
         Path videos = directorio.resolve(VIDEOS);

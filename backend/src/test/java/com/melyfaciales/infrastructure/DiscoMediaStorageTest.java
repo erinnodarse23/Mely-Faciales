@@ -47,13 +47,16 @@ class DiscoMediaStorageTest {
         storage = new DiscoMediaStorage(temporal.toString());
     }
 
-    @Test
-    void guardarFotoCreatesRelativeUrlAndFile() throws IOException {
-        String url = storage.guardarFoto(JPEG, "foto.jpg");
-        Path archivo = temporal.resolve(url);
+    private Path archivo(String url) {
+        return temporal.resolve(url.replaceFirst("^/media/", ""));
+    }
 
-        assertTrue(url.startsWith("fotos/"));
-        assertFalse(Path.of(url).isAbsolute());
+    @Test
+    void guardarFotoCreaUrlPublicaYArchivo() throws IOException {
+        String url = storage.guardarFoto(JPEG, "foto.jpg");
+        Path archivo = archivo(url);
+
+        assertTrue(url.startsWith("/media/fotos/"));
         assertFalse(url.contains(".."));
         assertTrue(Files.exists(archivo));
         assertArrayEquals(JPEG, Files.readAllBytes(archivo));
@@ -61,12 +64,11 @@ class DiscoMediaStorageTest {
     }
 
     @Test
-    void guardarVideoCreatesRelativeUrlAndFile() throws IOException {
+    void guardarVideoCreaUrlPublicaYArchivo() throws IOException {
         String url = storage.guardarVideo(MP4, "clip.mp4");
-        Path archivo = temporal.resolve(url);
+        Path archivo = archivo(url);
 
-        assertTrue(url.startsWith("videos/"));
-        assertFalse(Path.of(url).isAbsolute());
+        assertTrue(url.startsWith("/media/videos/"));
         assertFalse(url.contains(".."));
         assertTrue(Files.exists(archivo));
         assertArrayEquals(MP4, Files.readAllBytes(archivo));
@@ -76,7 +78,7 @@ class DiscoMediaStorageTest {
     @Test
     void eliminarRemovesStoredFile() {
         String url = storage.guardarFoto(PNG, "borrar.png");
-        Path archivo = temporal.resolve(url);
+        Path archivo = archivo(url);
         assertTrue(Files.exists(archivo));
 
         storage.eliminar(url);
@@ -85,10 +87,24 @@ class DiscoMediaStorageTest {
     }
 
     @Test
+    void eliminarAceptaUrlsPublicasYRelativas() throws IOException {
+        String publica = storage.guardarFoto(PNG, "publica.png");
+        String relativa = storage.guardarFoto(PNG, "relativa.png");
+        Path archivoPublica = archivo(publica);
+        Path archivoRelativa = temporal.resolve(relativa.replaceFirst("^/media/", ""));
+
+        storage.eliminar(publica);
+        storage.eliminar(relativa.replaceFirst("^/media/", ""));
+
+        assertFalse(Files.exists(archivoPublica));
+        assertFalse(Files.exists(archivoRelativa));
+    }
+
+    @Test
     void guardarFotoSanitizesTraversalName() {
         String url = storage.guardarFoto(PNG, "../malicioso.png");
         String nombre = Path.of(url).getFileName().toString();
-        Path archivo = temporal.resolve(url).normalize();
+        Path archivo = archivo(url).normalize();
 
         assertFalse(url.contains(".."));
         assertTrue(nombre.matches("[A-Za-z0-9_-]+\\.png"));
@@ -142,7 +158,7 @@ class DiscoMediaStorageTest {
     void guardarFotoAceptaExactamenteCincoMB() throws IOException {
         byte[] contenido = Arrays.copyOf(JPEG, 5 * 1024 * 1024);
         String url = storage.guardarFoto(contenido, "foto.jpg");
-        assertEquals(5 * 1024 * 1024, Files.size(temporal.resolve(url)));
+        assertEquals(5 * 1024 * 1024, Files.size(archivo(url)));
     }
 
     @Test
@@ -164,6 +180,8 @@ class DiscoMediaStorageTest {
         storage.eliminar("fotos");
         storage.eliminar(".");
         storage.eliminar("../fuera");
+        storage.eliminar("/media/fotos");
+        storage.eliminar("/media/../fuera");
         storage.eliminar(null);
         storage.eliminar("   ");
         assertTrue(Files.exists(temporal.resolve("fotos")));
@@ -177,6 +195,8 @@ class DiscoMediaStorageTest {
 
         storage.eliminar("fotos/../raiz.png");
         storage.eliminar("videos/../raiz.png");
+        storage.eliminar("/media/fotos/../raiz.png");
+        storage.eliminar("/media/videos/../raiz.png");
 
         assertTrue(Files.exists(raiz));
     }
@@ -184,7 +204,7 @@ class DiscoMediaStorageTest {
     @Test
     void guardarFotoTruncaNombreMuyLargo() throws IOException {
         String url = storage.guardarFoto(PNG, "a".repeat(300) + ".png");
-        Path archivo = temporal.resolve(url);
+        Path archivo = archivo(url);
 
         assertTrue(Files.exists(archivo));
         assertTrue(archivo.getFileName().toString().length() <= 125);
@@ -202,7 +222,7 @@ class DiscoMediaStorageTest {
     void guardarVideoAceptaMp4ConCajaFreeAntesDeFtyp() {
         String url = storage.guardarVideo(MP4_CON_FREE, "clip.mp4");
 
-        assertTrue(url.startsWith("videos/"));
+        assertTrue(url.startsWith("/media/videos/"));
     }
 
     @Test

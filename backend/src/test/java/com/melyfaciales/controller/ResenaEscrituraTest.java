@@ -77,7 +77,7 @@ class ResenaEscrituraTest {
         assertThat((String) JsonPath.read(content, "$.nombreServicio")).isEqualTo("Facial prueba");
         List<String> urls = JsonPath.read(content, "$.fotoUrls");
         assertThat(urls).hasSize(1);
-        assertThat(urls.get(0)).isNotBlank();
+        assertThat(urls.get(0)).startsWith("/media/fotos/");
         assertThat(result.getResponse().getHeader("Location"))
                 .isEqualTo("/api/resenas/" + JsonPath.read(content, "$.id"));
     }
@@ -96,7 +96,7 @@ class ResenaEscrituraTest {
 
         List<String> urls = JsonPath.read(result.getResponse().getContentAsString(), "$.fotoUrls");
         assertThat(urls).hasSize(3);
-        assertThat(urls).allSatisfy(url -> assertThat(url).isNotBlank());
+        assertThat(urls).allSatisfy(url -> assertThat(url).startsWith("/media/fotos/"));
     }
 
     @Test
@@ -222,7 +222,8 @@ class ResenaEscrituraTest {
         Integer filasDespues = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM resena_fotos WHERE resena_id = ?", Integer.class, id);
         assertThat(filasDespues).isZero();
-        urls.forEach(url -> assertThat(Files.notExists(Path.of("target/test-media", url))).isTrue());
+        urls.forEach(url -> assertThat(Files.notExists(
+                Path.of("target/test-media", url.replaceFirst("^/media/", "")))).isTrue());
     }
 
     @Test
