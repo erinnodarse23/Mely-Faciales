@@ -34,9 +34,10 @@ export interface ServicioDetalle extends ServicioResumen {
 export interface Resena {
   id: string;
   nombreClienta: string;
+  apellidoCliente: string;
   valoracion: number;
   comentario: string;
-  fotoUrl: string | null;
+  fotoUrls: string[];
   fecha: string;
   nombreServicio: string;
 }

@@ -66,9 +66,10 @@ const detalle: ServicioDetalle = {
 const resena: Resena = {
   id: 'r1',
   nombreClienta: 'Ana',
+  apellidoCliente: 'Ruiz',
   valoracion: 5,
   comentario: 'Muy buena experiencia',
-  fotoUrl: null,
+  fotoUrls: [],
   fecha: '2026-12-01T12:00:00Z',
   nombreServicio: 'Facial completo',
 };
@@ -90,6 +91,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   Element.prototype.scrollIntoView = vi.fn();
   URL.createObjectURL = vi.fn(() => 'blob:foto');
+  URL.revokeObjectURL = vi.fn();
   vi.mocked(getServicios).mockResolvedValue(serviciosVacios);
   vi.mocked(getResenas).mockResolvedValue([]);
   vi.mocked(getServicio).mockResolvedValue(detalle);
@@ -205,31 +207,89 @@ describe('SPA pública de Mely Faciales', () => {
     expect(await screen.findByRole('heading', { name: 'Reseñas' })).toBeInTheDocument();
     expect(screen.getByText('Muy buena experiencia')).toBeInTheDocument();
     expect(screen.queryByLabelText('Nombre')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Apellidos')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Publicar reseña' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Agregar reseña' }));
     expect(await screen.findByLabelText('Nombre')).toBeInTheDocument();
+    expect(screen.getByLabelText('Apellidos')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Fotos/)).toBeInTheDocument();
     expect(screen.getByLabelText('Servicio')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Déjame tu reseña' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Publicar reseña' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Contáctame/ })).toHaveLength(1);
   });
 
-  it('tras publicar una reseña muestra éxito y vuelve a ocultar el formulario', async () => {
+  it('tras publicar una reseña sin fotos muestra éxito y vuelve a ocultar el formulario', async () => {
     vi.mocked(getResenas).mockResolvedValue([resena]);
     vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/resenas');
 
     fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
+    fireEvent.change(screen.getByLabelText('Apellidos'), { target: { value: 'Ruiz' } });
     fireEvent.change(screen.getByLabelText('Servicio'), { target: { value: 'serv-1' } });
     fireEvent.change(screen.getByLabelText('Comentario'), { target: { value: 'Excelente' } });
-    fireEvent.change(screen.getByLabelText('Foto'), { target: { files: [new File(['x'], 'foto.jpg', { type: 'image/jpeg' })] } });
     fireEvent.click(screen.getByRole('button', { name: 'Publicar reseña' }));
 
-    expect(await screen.findByText('¡Gracias! Tu reseña quedó pendiente de publicación.')).toBeInTheDocument();
+    expect(await screen.findByText('¡Gracias! Tu reseña ya está publicada.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Publicar reseña' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Agregar reseña' })).toBeInTheDocument();
     expect(crearResena).toHaveBeenCalledTimes(1);
+    expect(crearResena).toHaveBeenCalledWith(expect.objectContaining({
+      nombreClienta: 'Ana',
+      apellidoCliente: 'Ruiz',
+      fotos: [],
+    }));
+  });
+
+  it('muestra nombre y apellidos juntos y el carrusel avanza por tarjeta', async () => {
+    vi.mocked(getResenas).mockResolvedValue([{
+      ...resena,
+      fotoUrls: ['fotos/1.png', 'fotos/2.png', 'fotos/3.png'],
+    }]);
+    renderEn('/resenas');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    expect(within(tarjeta).getByRole('heading', { name: 'Ana Ruiz' })).toBeInTheDocument();
+    expect(within(tarjeta).getByRole('img', { name: 'Foto 1 de 3 de la reseña de Ana Ruiz' })).toBeInTheDocument();
+    expect(within(tarjeta).getByText('1/3')).toBeInTheDocument();
+
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Foto siguiente' }));
+    expect(within(tarjeta).getByRole('img', { name: 'Foto 2 de 3 de la reseña de Ana Ruiz' })).toBeInTheDocument();
+    expect(within(tarjeta).getByText('2/3')).toBeInTheDocument();
+
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Foto anterior' }));
+    expect(within(tarjeta).getByText('1/3')).toBeInTheDocument();
+  });
+
+  it('no muestra controles de carrusel cuando la reseña tiene una sola foto', async () => {
+    vi.mocked(getResenas).mockResolvedValue([{ ...resena, fotoUrls: ['fotos/1.png'] }]);
+    renderEn('/resenas');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    expect(within(tarjeta).getByRole('img', { name: 'Foto 1 de 1 de la reseña de Ana Ruiz' })).toBeInTheDocument();
+    expect(within(tarjeta).queryByRole('button', { name: 'Foto anterior' })).not.toBeInTheDocument();
+    expect(within(tarjeta).queryByRole('button', { name: 'Foto siguiente' })).not.toBeInTheDocument();
+    expect(within(tarjeta).queryByText('1/1')).not.toBeInTheDocument();
+  });
+
+  it('rechaza en la interfaz más de tres fotos', async () => {
+    vi.mocked(getResenas).mockResolvedValue([resena]);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
+    renderEn('/resenas');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
+    fireEvent.change(screen.getByLabelText('Apellidos'), { target: { value: 'Ruiz' } });
+    fireEvent.change(screen.getByLabelText('Servicio'), { target: { value: 'serv-1' } });
+    fireEvent.change(screen.getByLabelText('Comentario'), { target: { value: 'Excelente' } });
+    const archivos = Array.from({ length: 4 }, (_, i) =>
+      new File(['x'], `foto${i}.jpg`, { type: 'image/jpeg' }));
+    fireEvent.change(screen.getByLabelText(/Fotos/), { target: { files: archivos } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publicar reseña' }));
+
+    expect(await screen.findByText('Máximo 3 fotos por reseña.')).toBeInTheDocument();
+    expect(crearResena).not.toHaveBeenCalled();
   });
 });

@@ -63,11 +63,12 @@ async function csrfToken(): Promise<string> {
 
 export interface CrearResenaPayload {
   nombreClienta: string;
+  apellidoCliente: string;
   servicioId: string;
   valoracion: number;
   comentario: string;
   honeypot: string;
-  foto: File;
+  fotos: File[];
 }
 
 export async function crearResena(payload: CrearResenaPayload): Promise<Resena> {
@@ -75,13 +76,14 @@ export async function crearResena(payload: CrearResenaPayload): Promise<Resena> 
   const form = new FormData();
   const datos = {
     nombreClienta: payload.nombreClienta,
+    apellidoCliente: payload.apellidoCliente,
     servicioId: payload.servicioId,
     valoracion: payload.valoracion,
     comentario: payload.comentario,
     honeypot: payload.honeypot,
   };
   form.append('datos', new Blob([JSON.stringify(datos)], { type: 'application/json' }));
-  form.append('foto', payload.foto);
+  payload.fotos.forEach((foto) => form.append('fotos', foto));
 
   return request<Resena>('/api/resenas', {
     method: 'POST',

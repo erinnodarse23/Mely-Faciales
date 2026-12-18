@@ -25,10 +25,21 @@ describe('cliente API', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'r1' }), { status: 201 }));
     vi.stubGlobal('fetch', fetchMock);
     const foto = new File(['x'], 'foto.jpg', { type: 'image/jpeg' });
-    await crearResena({ nombreClienta: 'Ana', servicioId: 'serv-1', valoracion: 5, comentario: 'Excelente', honeypot: '', foto });
+    await crearResena({
+      nombreClienta: 'Ana',
+      apellidoCliente: 'Ruiz',
+      servicioId: 'serv-1',
+      valoracion: 5,
+      comentario: 'Excelente',
+      honeypot: '',
+      fotos: [foto],
+    });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[0][0]).toBe('/api/csrf');
     expect(fetchMock.mock.calls[1][0]).toBe('/api/resenas');
     expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'POST', headers: { 'X-XSRF-TOKEN': 'abc123' } });
+    const cuerpo = fetchMock.mock.calls[1][1].body as FormData;
+    expect(cuerpo.getAll('fotos')).toHaveLength(1);
+    expect(cuerpo.getAll('foto')).toHaveLength(0);
   });
 });

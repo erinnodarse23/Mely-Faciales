@@ -118,7 +118,11 @@ a { color: var(--rosa-oscuro); }
 .opcion-card h5::before, .opcion-card h5::after { content: "✿"; color: var(--rosa); font-size: .8em; flex: none; }
 .opcion-descripcion { color: var(--texto-suave); font-size: .92rem; margin: 0; }
 .modal .btn-primary { margin-top: 1rem; }
-.resena-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.resena-fotos { position: relative; background: var(--rosa-claro); }
+.resena-foto-actual { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.resena-controles { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .6rem; pointer-events: none; }
+.resena-controles .btn-round { pointer-events: auto; box-shadow: 0 2px 10px rgba(74, 47, 53, .25); }
+.resena-contador { pointer-events: auto; align-self: flex-end; margin-bottom: .15rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(88, 54, 61, .82); color: #fffaf8; font-size: .8rem; font-weight: 700; letter-spacing: .05em; }
 .estrellas { color: var(--rosa); letter-spacing: .15em; margin: 0; }
 .resena-meta { font-size: .82rem; color: var(--texto-suave); margin: 0; }
 
@@ -133,7 +137,13 @@ a { color: var(--rosa-oscuro); }
 .contador { font-size: .8rem; color: var(--texto-suave); text-align: right; margin: 0; }
 .valoracion-opciones { display: flex; gap: .5rem; flex-wrap: wrap; }
 .valoracion-opcion { display: flex; align-items: center; gap: .25rem; padding: .35rem .6rem; border: 1px solid var(--borde); border-radius: .6rem; }
-.foto-preview { max-height: 10rem; border-radius: .7rem; object-fit: contain; }
+.foto-previews { display: flex; flex-wrap: wrap; gap: .5rem; }
+.foto-preview { width: calc(33.333% - .34rem); max-height: 8rem; border-radius: .7rem; object-fit: cover; }
+@media (max-width: 640px) {
+  .foto-preview { width: calc(50% - .25rem); }
+  .resena-controles .btn-round { width: 2.2rem; height: 2.2rem; font-size: 1.25rem; }
+  .resena-contador { font-size: .75rem; }
+}
 .honeypot { position: absolute; left: -9999px; }
 .error-box, .success-box { padding: .8rem 1rem; border-radius: .7rem; margin: 1rem 0; }
 .error-box { background: #fdeaea; color: #842c2c; }
