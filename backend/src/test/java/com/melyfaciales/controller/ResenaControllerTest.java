@@ -31,14 +31,18 @@ class ResenaControllerTest {
     void listaResenas() throws Exception {
         when(resenas.listarPublicadas()).thenReturn(List.of(
                 new ResenaResponse(UUID.randomUUID(), "Ana", "Ruiz", List.of("/media/fotos/1.png"), 5,
-                        "Bien", Instant.parse("2026-12-01T10:00:00Z"), "Facial")));
+                        "Bien", Instant.parse("2026-12-01T10:00:00Z"), "Facial",
+                        List.of("Facial", "Masajes"), List.of("Manual"))));
 
         mockMvc.perform(get("/api/resenas"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].nombreClienta").value("Ana"))
                 .andExpect(jsonPath("$[0].apellidoCliente").value("Ruiz"))
                 .andExpect(jsonPath("$[0].fotoUrls[0]").value("/media/fotos/1.png"))
-                .andExpect(jsonPath("$[0].nombreServicio").value("Facial"));
+                .andExpect(jsonPath("$[0].nombreServicio").value("Facial"))
+                .andExpect(jsonPath("$[0].servicios[0]").value("Facial"))
+                .andExpect(jsonPath("$[0].servicios[1]").value("Masajes"))
+                .andExpect(jsonPath("$[0].opciones[0]").value("Manual"));
     }
 
     @Test

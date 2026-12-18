@@ -4,13 +4,19 @@ import com.melyfaciales.domain.EstadoResena;
 import com.melyfaciales.domain.Resena;
 import com.melyfaciales.domain.ResenaFoto;
 import com.melyfaciales.domain.Servicio;
+import com.melyfaciales.domain.ServicioOpcion;
 import com.melyfaciales.dto.request.CrearResenaRequest;
 import com.melyfaciales.dto.response.ResenaResponse;
 import com.melyfaciales.infrastructure.MediaStorage;
 import com.melyfaciales.repository.ResenaRepository;
+import com.melyfaciales.repository.ServicioOpcionRepository;
 import com.melyfaciales.repository.ServicioRepository;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,11 +32,14 @@ public class ResenaService implements GestionResenas {
 
     private final ResenaRepository resenas;
     private final ServicioRepository servicios;
+    private final ServicioOpcionRepository opciones;
     private final MediaStorage media;
 
-    public ResenaService(ResenaRepository resenas, ServicioRepository servicios, MediaStorage media) {
+    public ResenaService(ResenaRepository resenas, ServicioRepository servicios,
+                         ServicioOpcionRepository opciones, MediaStorage media) {
         this.resenas = resenas;
         this.servicios = servicios;
+        this.opciones = opciones;
         this.media = media;
     }
 
@@ -63,22 +72,71 @@ public class ResenaService implements GestionResenas {
         if (fotos.size() > MAX_FOTOS) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Máximo 3 fotos por reseña");
         }
-        Servicio servicio = servicios.findById(datos.servicioId())
-                .filter(Servicio::isActivo)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no disponible"));
+
+        List<UUID> idsServicios = datos.servicioIds() == null
+                ? List.of()
+                : datos.servicioIds().stream().filter(Objects::nonNull).distinct().toList();
+        if (idsServicios.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona al menos un servicio");
+        }
+        List<UUID> idsOpciones = datos.opcionIds() == null
+                ? List.of()
+                : datos.opcionIds().stream().filter(Objects::nonNull).distinct().toList();
+
+        Map<UUID, Servicio> seleccionados = new LinkedHashMap<>();
+        for (UUID id : idsServicios) {
+            Servicio servicio = servicios.findById(id)
+                    .filter(Servicio::isActivo)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no disponible"));
+            seleccionados.put(id, servicio);
+        }
+
+        List<ServicioOpcion> elegidas = idsOpciones.isEmpty()
+                ? List.of()
+                : opciones.findAllById(idsOpciones);
+        if (elegidas.size() != idsOpciones.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Alguna opción no está disponible");
+        }
+        for (ServicioOpcion opcion : elegidas) {
+            Servicio servicio = opcion.getServicio();
+            if (!opcion.isActivo() || servicio == null || !seleccionados.containsKey(servicio.getId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Las opciones deben pertenecer a los servicios seleccionados");
+            }
+        }
+
+        for (Servicio servicio : seleccionados.values()) {
+            boolean requiereOpcion = servicio.getOpciones().stream().anyMatch(ServicioOpcion::isActivo);
+            boolean tieneOpcion = elegidas.stream()
+                    .anyMatch(opcion -> opcion.getServicio() != null
+                            && servicio.getId().equals(opcion.getServicio().getId()));
+            if (requiereOpcion && !tieneOpcion) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Selecciona una opción para " + servicio.getNombre());
+            }
+        }
 
         List<String> urlsGuardadas = new ArrayList<>();
         try {
             for (int i = 0; i < fotos.size(); i++) {
                 urlsGuardadas.add(media.guardarFoto(fotos.get(i), nombresArchivo.get(i)));
             }
+            Servicio principal = seleccionados.values().stream()
+                    .min(Comparator.comparing(Servicio::getNombre))
+                    .orElseThrow();
             Resena resena = new Resena(
-                    servicio,
+                    principal,
                     datos.nombreClienta().trim(),
                     datos.apellidoCliente().trim(),
                     datos.valoracion(),
                     datos.comentario().trim(),
                     EstadoResena.PUBLICADA);
+            for (Servicio servicio : seleccionados.values()) {
+                resena.agregarServicio(servicio);
+            }
+            for (ServicioOpcion opcion : elegidas) {
+                resena.agregarOpcion(opcion);
+            }
             for (int i = 0; i < urlsGuardadas.size(); i++) {
                 resena.agregarFoto(new ResenaFoto(urlsGuardadas.get(i), i));
             }
@@ -110,6 +168,11 @@ public class ResenaService implements GestionResenas {
     }
 
     private ResenaResponse toResponse(Resena r) {
+        List<String> servicios = r.getServicios();
+        List<String> opciones = r.getOpciones();
+        String nombreServicio = servicios.isEmpty()
+                ? (r.getServicio() == null ? null : r.getServicio().getNombre())
+                : servicios.get(0);
         return new ResenaResponse(
                 r.getId(),
                 r.getNombreClienta(),
@@ -118,7 +181,9 @@ public class ResenaService implements GestionResenas {
                 r.getValoracion(),
                 r.getComentario(),
                 r.getFecha(),
-                r.getServicio().getNombre());
+                nombreServicio,
+                servicios,
+                opciones);
     }
 
     private void eliminarArchivoBestEffort(String ruta) {

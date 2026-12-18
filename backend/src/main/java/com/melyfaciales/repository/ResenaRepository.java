@@ -9,6 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ResenaRepository extends JpaRepository<Resena, UUID> {
 
-    @EntityGraph(attributePaths = {"servicio", "fotos"})
+    @EntityGraph(attributePaths = {"servicio", "fotos", "servicios", "opciones"})
     List<Resena> findByEstadoOrderByFechaDescIdDesc(EstadoResena estado);
 }

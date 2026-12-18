@@ -12,5 +12,7 @@ public record ResenaResponse(
         int valoracion,
         String comentario,
         Instant fecha,
-        String nombreServicio) {
+        String nombreServicio,
+        List<String> servicios,
+        List<String> opciones) {
 }

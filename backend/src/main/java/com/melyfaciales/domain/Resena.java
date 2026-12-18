@@ -18,7 +18,9 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -62,6 +64,12 @@ public class Resena {
     @OrderBy("orden ASC")
     private List<ResenaFoto> fotos = new ArrayList<>();
 
+    @OneToMany(mappedBy = "resena", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Set<ResenaServicio> servicios = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "resena", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Set<ResenaOpcion> opciones = new LinkedHashSet<>();
+
     protected Resena() {
     }
 
@@ -83,6 +91,14 @@ public class Resena {
     public void agregarFoto(ResenaFoto foto) {
         this.fotos.add(foto);
         foto.setResena(this);
+    }
+
+    public void agregarServicio(Servicio servicio) {
+        this.servicios.add(new ResenaServicio(this, servicio));
+    }
+
+    public void agregarOpcion(ServicioOpcion opcion) {
+        this.opciones.add(new ResenaOpcion(this, opcion));
     }
 
     public UUID getId() {
@@ -125,6 +141,21 @@ public class Resena {
         return fotos.stream()
                 .sorted(Comparator.comparingInt(ResenaFoto::getOrden))
                 .map(ResenaFoto::getUrl)
+                .toList();
+    }
+
+    public List<String> getServicios() {
+        return servicios.stream()
+                .map(relacion -> relacion.getServicio().getNombre())
+                .sorted()
+                .toList();
+    }
+
+    public List<String> getOpciones() {
+        return opciones.stream()
+                .map(relacion -> relacion.getOpcion().getNombre())
+                .distinct()
+                .sorted()
                 .toList();
     }
 }

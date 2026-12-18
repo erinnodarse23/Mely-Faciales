@@ -14,6 +14,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.melyfaciales.domain.Administradora;
 import com.melyfaciales.domain.Rol;
 import com.melyfaciales.domain.Servicio;
+import com.melyfaciales.domain.ServicioOpcion;
 import com.melyfaciales.repository.AdministradoraRepository;
 import com.melyfaciales.repository.ResenaRepository;
 import com.melyfaciales.repository.ServicioRepository;
@@ -55,6 +56,8 @@ class ResenaEscrituraTest {
     private JdbcTemplate jdbcTemplate;
 
     private UUID servicioId;
+    private UUID servicioConOpcionesId;
+    private UUID opcionId;
 
     @BeforeEach
     void setUp() {
@@ -62,6 +65,11 @@ class ResenaEscrituraTest {
         servicioRepository.deleteAll();
         Servicio servicio = new Servicio("Facial prueba", "desc", "img.jpg", null, true);
         servicioId = servicioRepository.save(servicio).getId();
+        Servicio conOpciones = new Servicio("Tratamientos Extra", "desc", null, null, true);
+        conOpciones.agregarOpcion(new ServicioOpcion("Piel grasa", "desc", null, 0, true));
+        servicioRepository.saveAndFlush(conOpciones);
+        servicioConOpcionesId = conOpciones.getId();
+        opcionId = conOpciones.getOpciones().get(0).getId();
         if (administradoraRepository.findByUsuario("mely").isEmpty()) {
             administradoraRepository.save(new Administradora("mely", "Mely", Rol.ADMIN));
         }
@@ -78,6 +86,8 @@ class ResenaEscrituraTest {
         List<String> urls = JsonPath.read(content, "$.fotoUrls");
         assertThat(urls).hasSize(1);
         assertThat(urls.get(0)).startsWith("/media/fotos/");
+        assertThat(JsonPath.<List<String>>read(content, "$.servicios")).containsExactly("Facial prueba");
+        assertThat(JsonPath.<List<String>>read(content, "$.opciones")).isEmpty();
         assertThat(result.getResponse().getHeader("Location"))
                 .isEqualTo("/api/resenas/" + JsonPath.read(content, "$.id"));
     }
@@ -97,6 +107,49 @@ class ResenaEscrituraTest {
         List<String> urls = JsonPath.read(result.getResponse().getContentAsString(), "$.fotoUrls");
         assertThat(urls).hasSize(3);
         assertThat(urls).allSatisfy(url -> assertThat(url).startsWith("/media/fotos/"));
+    }
+
+    @Test
+    void postVariosServiciosYOpcionesGuardaRelaciones() throws Exception {
+        MvcResult result = mockMvc.perform(multipart("/api/resenas")
+                        .file(datos("Ana", "Ruiz", List.of(servicioId, servicioConOpcionesId),
+                                List.of(opcionId), 5, "Excelente", ""))
+                        .file(fotoValida("foto.png"))
+                        .with(csrf()))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String content = result.getResponse().getContentAsString();
+        assertThat(JsonPath.<List<String>>read(content, "$.servicios"))
+                .containsExactly("Facial prueba", "Tratamientos Extra");
+        assertThat(JsonPath.<List<String>>read(content, "$.opciones")).containsExactly("Piel grasa");
+        UUID id = UUID.fromString(JsonPath.read(content, "$.id"));
+        Integer filasServicios = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM resena_servicios WHERE resena_id = ?", Integer.class, id);
+        Integer filasOpciones = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM resena_opciones WHERE resena_id = ?", Integer.class, id);
+        assertThat(filasServicios).isEqualTo(2);
+        assertThat(filasOpciones).isEqualTo(1);
+    }
+
+    @Test
+    void postServicioConOpcionesSinOpcionDevuelve400() throws Exception {
+        mockMvc.perform(multipart("/api/resenas")
+                        .file(datos("Ana", "Ruiz", List.of(servicioConOpcionesId), List.of(),
+                                5, "Excelente", ""))
+                        .with(csrf()))
+                .andExpect(status().isBadRequest());
+        assertThat(resenaRepository.count()).isZero();
+    }
+
+    @Test
+    void postOpcionDeServicioNoSeleccionadoDevuelve400() throws Exception {
+        mockMvc.perform(multipart("/api/resenas")
+                        .file(datos("Ana", "Ruiz", List.of(servicioId), List.of(opcionId),
+                                5, "Excelente", ""))
+                        .with(csrf()))
+                .andExpect(status().isBadRequest());
+        assertThat(resenaRepository.count()).isZero();
     }
 
     @Test
@@ -284,11 +337,22 @@ class ResenaEscrituraTest {
 
     private MockMultipartFile datos(String nombre, String apellido, UUID servicio, int valoracion,
                                     String comentario, String honeypot) {
+        return datos(nombre, apellido, List.of(servicio), List.of(), valoracion, comentario, honeypot);
+    }
+
+    private MockMultipartFile datos(String nombre, String apellido, List<UUID> servicios, List<UUID> opciones,
+                                    int valoracion, String comentario, String honeypot) {
         String json = "{\"nombreClienta\":\"" + nombre + "\",\"apellidoCliente\":\"" + apellido
-                + "\",\"servicioId\":\"" + servicio + "\",\"valoracion\":" + valoracion
+                + "\",\"servicioIds\":" + uuids(servicios)
+                + ",\"opcionIds\":" + uuids(opciones)
+                + ",\"valoracion\":" + valoracion
                 + ",\"comentario\":\"" + comentario + "\",\"honeypot\":\"" + honeypot + "\"}";
         return new MockMultipartFile("datos", "", MediaType.APPLICATION_JSON_VALUE,
                 json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String uuids(List<UUID> ids) {
+        return ids.stream().map(id -> "\"" + id + "\"").collect(java.util.stream.Collectors.joining(",", "[", "]"));
     }
 
     private MockMultipartFile fotoValida(String nombre) throws Exception {
