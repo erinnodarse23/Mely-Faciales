@@ -72,6 +72,8 @@ const resena: Resena = {
   fotoUrls: [],
   fecha: '2026-12-01T12:00:00Z',
   nombreServicio: 'Facial completo',
+  servicios: ['Facial completo'],
+  opciones: [],
 };
 
 function Ubicacion() {
@@ -108,7 +110,7 @@ describe('SPA pública de Mely Faciales', () => {
     expect(screen.getByText('Santa Cruz del Norte, Mayabeque')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Servicios' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Reseñas' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Ver detalle' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ver más/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Agregar reseña' })).not.toBeInTheDocument();
     expect(getServicios).not.toHaveBeenCalled();
     expect(getResenas).not.toHaveBeenCalled();
@@ -145,7 +147,7 @@ describe('SPA pública de Mely Faciales', () => {
     expect(within(tarjetas[1]).getByRole('heading', { name: 'Facial completo' })).toBeInTheDocument();
 
     const facial = tarjetas[1];
-    expect(within(facial).getByRole('button', { name: 'Ver detalle de Facial completo' })).toBeInTheDocument();
+    expect(within(facial).getByRole('button', { name: 'Ver más de Facial completo' })).toBeInTheDocument();
     expect(within(facial).getByText(/25/)).toBeInTheDocument();
     expect(within(facial).getAllByRole('heading', { name: 'Incluye' })).toHaveLength(2);
     expect(within(facial).getAllByText('Limpieza')).toHaveLength(2);
@@ -177,7 +179,7 @@ describe('SPA pública de Mely Faciales', () => {
     vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/servicios');
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Ver detalle de Facial completo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver más de Facial completo' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Facial completo' })).toBeInTheDocument();
     expect(within(dialog).getByLabelText('Video de Facial completo')).toBeInTheDocument();
@@ -202,6 +204,7 @@ describe('SPA pública de Mely Faciales', () => {
 
   it('en /resenas el formulario aparece solo tras hacer clic en Agregar reseña', async () => {
     vi.mocked(getResenas).mockResolvedValue([resena]);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/resenas');
 
     expect(await screen.findByRole('heading', { name: 'Reseñas' })).toBeInTheDocument();
@@ -214,7 +217,12 @@ describe('SPA pública de Mely Faciales', () => {
     expect(await screen.findByLabelText('Nombre')).toBeInTheDocument();
     expect(screen.getByLabelText('Apellidos')).toBeInTheDocument();
     expect(screen.getByLabelText(/Fotos/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Servicio')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Facial completo' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Masajes faciales' })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Manual' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Facial completo' }));
+    expect(screen.getByRole('checkbox', { name: 'Manual' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Alta frecuencia' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Déjame tu reseña' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Publicar reseña' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Contáctame/ })).toHaveLength(1);
@@ -228,7 +236,8 @@ describe('SPA pública de Mely Faciales', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
     fireEvent.change(screen.getByLabelText('Apellidos'), { target: { value: 'Ruiz' } });
-    fireEvent.change(screen.getByLabelText('Servicio'), { target: { value: 'serv-1' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Facial completo' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Manual' }));
     fireEvent.change(screen.getByLabelText('Comentario'), { target: { value: 'Excelente' } });
     fireEvent.click(screen.getByRole('button', { name: 'Publicar reseña' }));
 
@@ -239,6 +248,8 @@ describe('SPA pública de Mely Faciales', () => {
     expect(crearResena).toHaveBeenCalledWith(expect.objectContaining({
       nombreClienta: 'Ana',
       apellidoCliente: 'Ruiz',
+      servicioIds: ['serv-1'],
+      opcionIds: ['op-1'],
       fotos: [],
     }));
   });
@@ -246,7 +257,7 @@ describe('SPA pública de Mely Faciales', () => {
   it('muestra nombre y apellidos juntos y el carrusel avanza por tarjeta', async () => {
     vi.mocked(getResenas).mockResolvedValue([{
       ...resena,
-      fotoUrls: ['fotos/1.png', 'fotos/2.png', 'fotos/3.png'],
+      fotoUrls: ['/media/fotos/1.png', '/media/fotos/2.png', '/media/fotos/3.png'],
     }]);
     renderEn('/resenas');
 
@@ -264,7 +275,7 @@ describe('SPA pública de Mely Faciales', () => {
   });
 
   it('no muestra controles de carrusel cuando la reseña tiene una sola foto', async () => {
-    vi.mocked(getResenas).mockResolvedValue([{ ...resena, fotoUrls: ['fotos/1.png'] }]);
+    vi.mocked(getResenas).mockResolvedValue([{ ...resena, fotoUrls: ['/media/fotos/1.png'] }]);
     renderEn('/resenas');
 
     const tarjeta = (await screen.findAllByRole('article'))[0];
@@ -282,7 +293,8 @@ describe('SPA pública de Mely Faciales', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
     fireEvent.change(screen.getByLabelText('Apellidos'), { target: { value: 'Ruiz' } });
-    fireEvent.change(screen.getByLabelText('Servicio'), { target: { value: 'serv-1' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Facial completo' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Manual' }));
     fireEvent.change(screen.getByLabelText('Comentario'), { target: { value: 'Excelente' } });
     const archivos = Array.from({ length: 4 }, (_, i) =>
       new File(['x'], `foto${i}.jpg`, { type: 'image/jpeg' }));
@@ -291,5 +303,45 @@ describe('SPA pública de Mely Faciales', () => {
 
     expect(await screen.findByText('Máximo 3 fotos por reseña.')).toBeInTheDocument();
     expect(crearResena).not.toHaveBeenCalled();
+  });
+
+  it('muestra servicios y opciones en la reseña antes de la fecha', async () => {
+    vi.mocked(getResenas).mockResolvedValue([{
+      ...resena,
+      servicios: ['Facial completo', 'Masajes faciales'],
+      opciones: ['Manual', 'Alta frecuencia'],
+    }]);
+    renderEn('/resenas');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    expect(within(tarjeta).getByText(/Facial completo · Masajes faciales · Manual · Alta frecuencia ·/))
+      .toBeInTheDocument();
+  });
+
+  it('admite varios servicios y exige opción para quien la requiere', async () => {
+    vi.mocked(getResenas).mockResolvedValue([]);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
+    renderEn('/resenas');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
+    fireEvent.change(screen.getByLabelText('Apellidos'), { target: { value: 'Ruiz' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Facial completo' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Masajes faciales' }));
+    fireEvent.change(screen.getByLabelText('Comentario'), { target: { value: 'Excelente' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publicar reseña' }));
+
+    expect(await screen.findByText('Selecciona una opción para cada servicio que la requiera.'))
+      .toBeInTheDocument();
+    expect(crearResena).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Manual' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publicar reseña' }));
+
+    await waitFor(() => expect(crearResena).toHaveBeenCalledTimes(1));
+    expect(crearResena).toHaveBeenCalledWith(expect.objectContaining({
+      servicioIds: ['serv-1', 'serv-2'],
+      opcionIds: ['op-1'],
+    }));
   });
 });

@@ -64,7 +64,8 @@ async function csrfToken(): Promise<string> {
 export interface CrearResenaPayload {
   nombreClienta: string;
   apellidoCliente: string;
-  servicioId: string;
+  servicioIds: string[];
+  opcionIds: string[];
   valoracion: number;
   comentario: string;
   honeypot: string;
@@ -77,7 +78,8 @@ export async function crearResena(payload: CrearResenaPayload): Promise<Resena> 
   const datos = {
     nombreClienta: payload.nombreClienta,
     apellidoCliente: payload.apellidoCliente,
-    servicioId: payload.servicioId,
+    servicioIds: payload.servicioIds,
+    opcionIds: payload.opcionIds,
     valoracion: payload.valoracion,
     comentario: payload.comentario,
     honeypot: payload.honeypot,

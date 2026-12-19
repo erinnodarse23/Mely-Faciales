@@ -32,9 +32,9 @@ export function Servicios({ items, onAbrir }: Props) {
                   type="button"
                   className="btn btn-outline btn-small"
                   onClick={() => onAbrir(servicio.id)}
-                  aria-label={`Ver detalle de ${servicio.nombre}`}
+                  aria-label={`Ver más de ${servicio.nombre}`}
                 >
-                  Ver detalle
+                  Ver más
                 </button>
               </div>
             </article>

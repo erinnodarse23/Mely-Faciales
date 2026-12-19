@@ -25,7 +25,8 @@ const estadoInicial: Estado = { cargando: false, exito: null, error: null, campo
 export function Resenas({ items, servicios, onPublicada }: Props) {
   const [nombre, setNombre] = useState('');
   const [apellido, setApellido] = useState('');
-  const [servicioId, setServicioId] = useState('');
+  const [servicioIds, setServicioIds] = useState<string[]>([]);
+  const [opcionIds, setOpcionIds] = useState<string[]>([]);
   const [valoracion, setValoracion] = useState(5);
   const [comentario, setComentario] = useState('');
   const [fotos, setFotos] = useState<File[]>([]);
@@ -47,16 +48,31 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
     previewsRef.current = [];
   }, []);
 
+  const seleccionados = useMemo(
+    () => servicios.filter((servicio) => servicioIds.includes(servicio.id)),
+    [servicios, servicioIds],
+  );
+
   const errores = useMemo(() => {
     const e: Record<string, string> = {};
     if (nombre.trim().length < 2) e.nombre = 'Escribe tu nombre (al menos 2 caracteres).';
     if (apellido.trim().length < 2) e.apellido = 'Escribe tus apellidos (al menos 2 caracteres).';
-    if (!servicioId) e.servicioId = 'Selecciona un servicio.';
+    if (servicioIds.length === 0) e.servicioIds = 'Selecciona al menos un servicio.';
+    const permitidas = new Set(
+      seleccionados.flatMap((servicio) => servicio.opciones.filter((opcion) => opcion.activo)
+        .map((opcion) => opcion.id)),
+    );
+    if (opcionIds.some((id) => !permitidas.has(id))) {
+      e.opcionIds = 'Las opciones deben pertenecer a los servicios seleccionados.';
+    } else if (seleccionados.some((servicio) => servicio.opciones.some((opcion) => opcion.activo)
+      && !opcionIds.some((id) => servicio.opciones.some((opcion) => opcion.id === id && opcion.activo)))) {
+      e.opcionIds = 'Selecciona una opción para cada servicio que la requiera.';
+    }
     if (!comentario.trim()) e.comentario = 'Escribe tu comentario.';
     if (comentario.length > LIMITE) e.comentario = `Máximo ${LIMITE} caracteres.`;
     if (fotos.length > MAX_FOTOS) e.fotos = 'Máximo 3 fotos por reseña.';
     return e;
-  }, [nombre, apellido, servicioId, comentario, fotos.length]);
+  }, [nombre, apellido, servicioIds, opcionIds, seleccionados, comentario, fotos.length]);
 
   const valido = Object.keys(errores).length === 0;
 
@@ -72,7 +88,8 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
   const limpiarCampos = () => {
     setNombre('');
     setApellido('');
-    setServicioId('');
+    setServicioIds([]);
+    setOpcionIds([]);
     setValoracion(5);
     setComentario('');
     liberarPreviews();
@@ -91,6 +108,20 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
     setFormularioAbierto(false);
   };
 
+  const alternarServicio = (id: string, marcado: boolean) => {
+    const proximos = marcado ? [...servicioIds, id] : servicioIds.filter((actual) => actual !== id);
+    setServicioIds(proximos);
+    const permitidas = new Set(
+      servicios.filter((servicio) => proximos.includes(servicio.id))
+        .flatMap((servicio) => servicio.opciones.map((opcion) => opcion.id)),
+    );
+    setOpcionIds((prev) => prev.filter((opcionId) => permitidas.has(opcionId)));
+  };
+
+  const alternarOpcion = (id: string, marcado: boolean) => {
+    setOpcionIds((prev) => marcado ? [...prev, id] : prev.filter((actual) => actual !== id));
+  };
+
   const enviar = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setEstado({ ...estadoInicial, error: valido ? null : 'Revisa los campos marcados.' });
@@ -100,7 +131,8 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
       await crearResena({
         nombreClienta: nombre.trim(),
         apellidoCliente: apellido.trim(),
-        servicioId,
+        servicioIds,
+        opcionIds,
         valoracion,
         comentario: comentario.trim(),
         honeypot,
@@ -129,9 +161,14 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
 
   return (
     <section className="section section-soft" id="resenas" aria-labelledby="resenas-titulo">
-      <div className="section-heading">
-        <p className="eyebrow">Lo que dice quienes me acompañan</p>
-        <h2 id="resenas-titulo">Reseñas</h2>
+      <div className="resenas-cabecera">
+        <div className="section-heading">
+          <p className="eyebrow">Lo que dice quienes me acompañan</p>
+          <h2 id="resenas-titulo">Reseñas</h2>
+        </div>
+        {!formularioAbierto && (
+          <button type="button" className="btn btn-primary" onClick={abrirFormulario}>Agregar reseña</button>
+        )}
       </div>
 
       {items.length === 0 ? (
@@ -142,6 +179,8 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
             const totalFotos = resena.fotoUrls.length;
             const indice = Math.min(indices[resena.id] ?? 0, Math.max(totalFotos - 1, 0));
             const nombreCompleto = `${resena.nombreClienta} ${resena.apellidoCliente}`.trim();
+            const serviciosTexto = (resena.servicios?.length ? resena.servicios : [resena.nombreServicio]).join(' · ');
+            const meta = [serviciosTexto, ...(resena.opciones ?? []), formatoFecha(resena.fecha)].filter(Boolean);
             return (
               <article className="resena-card" key={resena.id}>
                 {totalFotos > 0 && (
@@ -165,18 +204,12 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
                 <div className="resena-body">
                   <p className="estrellas" aria-label={`${resena.valoracion} de 5 estrellas`}>{'★'.repeat(resena.valoracion)}{'☆'.repeat(5 - resena.valoracion)}</p>
                   <h3>{nombreCompleto}</h3>
-                  <p className="resena-meta">{resena.nombreServicio} · {formatoFecha(resena.fecha)}</p>
+                  <p className="resena-meta">{meta.join(' · ')}</p>
                   <p>{resena.comentario}</p>
                 </div>
               </article>
             );
           })}
-        </div>
-      )}
-
-      {!formularioAbierto && (
-        <div className="accion-resena">
-          <button type="button" className="btn btn-primary" onClick={abrirFormulario}>Agregar reseña</button>
         </div>
       )}
 
@@ -197,14 +230,42 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
               <input id="apellidos-clienta" value={apellido} onChange={(e) => setApellido(e.target.value)} aria-invalid={Boolean(errores.apellido || estado.campos.apellido)} aria-describedby="error-apellido" />
               {(errores.apellido || estado.campos.apellido) && <p className="campo-error" id="error-apellido" role="alert">{errores.apellido || estado.campos.apellido}</p>}
             </div>
-            <div className="campo">
-              <label htmlFor="servicio-resena">Servicio</label>
-              <select id="servicio-resena" value={servicioId} onChange={(e) => setServicioId(e.target.value)} aria-invalid={Boolean(errores.servicioId || estado.campos.servicioId)} aria-describedby="error-servicio">
-                <option value="">Selecciona un servicio</option>
-                {servicios.map((servicio) => <option value={servicio.id} key={servicio.id}>{servicio.nombre}</option>)}
-              </select>
-              {(errores.servicioId || estado.campos.servicioId) && <p className="campo-error" id="error-servicio" role="alert">{errores.servicioId || estado.campos.servicioId}</p>}
-            </div>
+            <fieldset className="campo" aria-describedby="error-servicio">
+              <legend>Servicios</legend>
+              <div className="lista-servicios-resena">
+                {servicios.map((servicio) => (
+                  <label key={servicio.id} className="servicio-resena-opcion">
+                    <input
+                      type="checkbox"
+                      checked={servicioIds.includes(servicio.id)}
+                      onChange={(e) => alternarServicio(servicio.id, e.target.checked)}
+                      aria-invalid={Boolean(errores.servicioIds || estado.campos.servicioIds)}
+                    />
+                    <span>{servicio.nombre}</span>
+                  </label>
+                ))}
+              </div>
+              {(errores.servicioIds || estado.campos.servicioIds) && <p className="campo-error" id="error-servicio" role="alert">{errores.servicioIds || estado.campos.servicioIds}</p>}
+            </fieldset>
+            {seleccionados.filter((servicio) => servicio.opciones.some((opcion) => opcion.activo)).map((servicio) => (
+              <fieldset className="campo grupo-opciones-resena" key={`opciones-${servicio.id}`} aria-describedby="error-opciones">
+                <legend>Opciones de {servicio.nombre}</legend>
+                <div className="lista-opciones-resena">
+                  {servicio.opciones.filter((opcion) => opcion.activo).map((opcion) => (
+                    <label key={opcion.id} className="opcion-resena">
+                      <input
+                        type="checkbox"
+                        checked={opcionIds.includes(opcion.id)}
+                        onChange={(e) => alternarOpcion(opcion.id, e.target.checked)}
+                        aria-invalid={Boolean(errores.opcionIds || estado.campos.opcionIds)}
+                      />
+                      <span>{opcion.nombre}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+            {(errores.opcionIds || estado.campos.opcionIds) && <p className="campo-error" id="error-opciones" role="alert">{errores.opcionIds || estado.campos.opcionIds}</p>}
             <fieldset className="campo">
               <legend>Valoración</legend>
               <div className="valoracion-opciones">

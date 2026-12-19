@@ -89,7 +89,7 @@ a { color: var(--rosa-oscuro); }
 
 .grid-servicios, .grid-resenas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
 .resena-card { background: #fff; border: 1px solid var(--borde); border-radius: 1.25rem; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(157, 79, 87, .06); }
-.servicio-card { position: relative; overflow: hidden; display: flex; flex-direction: column; background: #fffdfc; border: 1px solid var(--borde); border-top: 3px solid var(--rosa); border-radius: 1.25rem; box-shadow: 0 6px 18px rgba(157, 79, 87, .06); transition: transform .18s ease, box-shadow .18s ease; }
+.servicio-card { position: relative; overflow: hidden; display: flex; flex-direction: column; height: 22rem; background: #fffdfc; border: 1px solid var(--borde); border-top: 3px solid var(--rosa); border-radius: 1.25rem; box-shadow: 0 6px 18px rgba(157, 79, 87, .06); transition: transform .18s ease, box-shadow .18s ease; }
 .servicio-card::before { content: ''; position: absolute; top: -3.5rem; right: -3.5rem; width: 10rem; height: 10rem; border-radius: 50%; background: radial-gradient(circle, rgba(246, 223, 224, .85), rgba(201, 120, 124, .08) 65%, transparent 72%); pointer-events: none; }
 .servicio-card > * { position: relative; z-index: 1; }
 .servicio-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(157, 79, 87, .14); }
@@ -99,9 +99,12 @@ a { color: var(--rosa-oscuro); }
 #detalle-titulo { display: flex; align-items: center; justify-content: center; gap: .55rem; text-align: center; }
 #detalle-titulo::before, #detalle-titulo::after { content: "✿"; color: var(--rosa); font-size: .85em; flex: none; }
 .servicio-body, .resena-body { padding: 1.25rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.servicio-body { position: relative; min-height: 0; overflow: hidden; }
+.servicio-body::after { content: ''; position: absolute; inset: auto 0 0; height: 2.5rem; background: linear-gradient(to bottom, rgba(255, 253, 252, 0), #fffdfc); pointer-events: none; }
+.servicio-body .servicio-descripcion, .servicio-body .opcion-descripcion { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .precio { color: var(--rosa-oscuro); font-weight: 700; font-size: 1.1rem; margin: 0; }
 .servicio-descripcion, .resena-body > p:last-child { color: var(--texto-suave); }
-.servicio-accion { padding: 0 1.25rem 1.25rem; }
+.servicio-accion { padding: 0 1.25rem 1.25rem; margin-top: auto; }
 .servicio-accion .btn { align-self: flex-start; }
 .servicio-video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--rosa-claro); border-radius: .75rem; }
 .bloque-incluye h4, .opciones-servicio h4, .opcion-card h5 { font-family: 'Nunito Sans', system-ui, sans-serif; color: var(--rosa-oscuro); font-size: .95rem; margin: .6rem 0 .35rem; }
@@ -126,8 +129,13 @@ a { color: var(--rosa-oscuro); }
 .estrellas { color: var(--rosa); letter-spacing: .15em; margin: 0; }
 .resena-meta { font-size: .82rem; color: var(--texto-suave); margin: 0; }
 
+.resenas-cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.resenas-cabecera .section-heading { margin-bottom: 0; }
 .formulario-resena { max-width: 38rem; margin: 2.5rem auto 0; padding: 1.5rem; background: #fff; border: 1px solid var(--borde); border-radius: 1.25rem; }
-.accion-resena { margin: 2rem 0 1rem; }
+.lista-servicios-resena, .lista-opciones-resena { display: grid; gap: .4rem; }
+.servicio-resena-opcion, .opcion-resena { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+.grupo-opciones-resena { border: 1px solid var(--borde); border-radius: .7rem; padding: .75rem; }
+.campo input[type='checkbox'] { width: 1.1rem; height: 1.1rem; accent-color: var(--rosa); flex: none; }
 .acciones-formulario { display: flex; flex-wrap: wrap; gap: .75rem; }
 .campo { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; border: 0; padding: 0; }
 .campo label, .campo legend { font-weight: 700; }
@@ -140,6 +148,7 @@ a { color: var(--rosa-oscuro); }
 .foto-previews { display: flex; flex-wrap: wrap; gap: .5rem; }
 .foto-preview { width: calc(33.333% - .34rem); max-height: 8rem; border-radius: .7rem; object-fit: cover; }
 @media (max-width: 640px) {
+  .servicio-card { height: 21rem; }
   .foto-preview { width: calc(50% - .25rem); }
   .resena-controles .btn-round { width: 2.2rem; height: 2.2rem; font-size: 1.25rem; }
   .resena-contador { font-size: .75rem; }

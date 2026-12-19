@@ -40,6 +40,8 @@ export interface Resena {
   fotoUrls: string[];
   fecha: string;
   nombreServicio: string;
+  servicios: string[];
+  opciones: string[];
 }
 
 export interface ApiErrorBody {

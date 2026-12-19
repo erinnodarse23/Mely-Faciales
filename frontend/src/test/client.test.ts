@@ -28,7 +28,8 @@ describe('cliente API', () => {
     await crearResena({
       nombreClienta: 'Ana',
       apellidoCliente: 'Ruiz',
-      servicioId: 'serv-1',
+      servicioIds: ['serv-1', 'serv-2'],
+      opcionIds: ['op-1'],
       valoracion: 5,
       comentario: 'Excelente',
       honeypot: '',
@@ -41,5 +42,10 @@ describe('cliente API', () => {
     const cuerpo = fetchMock.mock.calls[1][1].body as FormData;
     expect(cuerpo.getAll('fotos')).toHaveLength(1);
     expect(cuerpo.getAll('foto')).toHaveLength(0);
+    const datos = JSON.parse(await (cuerpo.get('datos') as Blob).text());
+    expect(datos).toMatchObject({
+      servicioIds: ['serv-1', 'serv-2'],
+      opcionIds: ['op-1'],
+    });
   });
 });
