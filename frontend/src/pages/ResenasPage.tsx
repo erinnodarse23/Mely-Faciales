@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getAdminSesion, getResenas, getServicios } from '../api/client';
+import { useAdminSesion } from '../admin/AdminSesion';
+import { getResenas, getServicios } from '../api/client';
 import type { Resena, ServicioResumen } from '../api/types';
 import { ErrorBloque } from '../components/ErrorBloque';
 import { Resenas } from '../components/Resenas';
@@ -7,12 +8,12 @@ import { Resenas } from '../components/Resenas';
 type ModoCarga = 'inicial' | 'actualizar';
 
 export function ResenasPage() {
+  const { esAdmin } = useAdminSesion();
   const [resenas, setResenas] = useState<Resena[] | null>(null);
   const [servicios, setServicios] = useState<ServicioResumen[] | null>(null);
   const [cargando, setCargando] = useState(true);
   const [actualizando, setActualizando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [esAdmin, setEsAdmin] = useState(false);
 
   const cargar = useCallback((modo: ModoCarga = 'inicial') => {
     if (modo === 'inicial') setCargando(true);
@@ -37,12 +38,6 @@ export function ResenasPage() {
   }, []);
 
   useEffect(() => { cargar(); }, [cargar]);
-
-  useEffect(() => {
-    getAdminSesion()
-      .then((sesion) => setEsAdmin(Boolean(sesion.autenticada)))
-      .catch(() => setEsAdmin(false));
-  }, []);
 
   const hayDatos = Boolean(resenas && servicios);
 

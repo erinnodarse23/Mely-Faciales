@@ -84,7 +84,9 @@ export function ContenidoServicio({ servicio, idBase, mostrarImagen = false }: P
           />
         )}
 
-        <Incluye texto={servicio.incluye} idBase={idBase} />
+        {servicio.incluye && opciones.length === 0 && (
+          <Incluye texto={servicio.incluye} idBase={idBase} />
+        )}
 
         {opciones.length > 0 && (
           <section className="opciones-servicio" aria-labelledby={`${idBase}-opciones-titulo`}>

@@ -3,9 +3,15 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../App';
 import {
+  actualizarServicio,
+  cerrarSesion,
   crearResena,
+  crearServicio,
+  desactivarServicio,
   editarResena,
   eliminarResena,
+  getAdminServicio,
+  getAdminServicios,
   getAdminSesion,
   getResenas,
   getServicio,
@@ -18,6 +24,12 @@ vi.mock('../api/client', () => ({
   getResenas: vi.fn(),
   getServicio: vi.fn(),
   getAdminSesion: vi.fn(),
+  cerrarSesion: vi.fn(),
+  getAdminServicios: vi.fn(),
+  getAdminServicio: vi.fn(),
+  crearServicio: vi.fn(),
+  actualizarServicio: vi.fn(),
+  desactivarServicio: vi.fn(),
   crearResena: vi.fn(),
   editarResena: vi.fn(),
   eliminarResena: vi.fn(),
@@ -131,6 +143,12 @@ beforeEach(() => {
   vi.mocked(getResenas).mockResolvedValue([]);
   vi.mocked(getServicio).mockResolvedValue(detalle);
   vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: false });
+  vi.mocked(cerrarSesion).mockResolvedValue(undefined);
+  vi.mocked(getAdminServicios).mockResolvedValue(serviciosConDatos);
+  vi.mocked(getAdminServicio).mockResolvedValue(detalle);
+  vi.mocked(crearServicio).mockResolvedValue(detalle);
+  vi.mocked(actualizarServicio).mockResolvedValue(detalle);
+  vi.mocked(desactivarServicio).mockResolvedValue(undefined);
   vi.mocked(crearResena).mockResolvedValue(resenaCreada);
   vi.mocked(editarResena).mockResolvedValue(resena);
   vi.mocked(eliminarResena).mockResolvedValue(undefined);
@@ -185,10 +203,10 @@ describe('SPA pública de Mely Faciales', () => {
     const facial = tarjetas[1];
     expect(within(facial).getByRole('button', { name: 'Ver más de Facial completo' })).toBeInTheDocument();
     expect(within(facial).getByText(/25/)).toBeInTheDocument();
-    expect(within(facial).getAllByRole('heading', { name: 'Incluye' })).toHaveLength(2);
-    expect(within(facial).getAllByText('Limpieza')).toHaveLength(2);
-    expect(within(facial).getByText('Hidratación')).toBeInTheDocument();
-    expect(within(facial).getAllByText('Mascarilla')).toHaveLength(2);
+    expect(within(facial).getAllByRole('heading', { name: 'Incluye' })).toHaveLength(1);
+    expect(within(facial).getAllByText('Limpieza')).toHaveLength(1);
+    expect(within(facial).queryByText('Hidratación')).not.toBeInTheDocument();
+    expect(within(facial).getByText('Mascarilla')).toBeInTheDocument();
     expect(within(facial).getByLabelText('Video de Facial completo')).toHaveAttribute('src', 'videos/facial.mp4');
     expect(within(facial).getByRole('heading', { name: 'Opciones' })).toBeInTheDocument();
     expect(within(facial).getByRole('heading', { name: 'Manual' })).toBeInTheDocument();
@@ -502,5 +520,189 @@ describe('SPA pública de Mely Faciales', () => {
       expect(localStorage.getItem('mely.ediciones.resenas')).toBe('{}');
       expect(screen.queryByRole('button', { name: /Editar reseña/ })).not.toBeInTheDocument();
     });
+  });
+
+  it('muestra modo edición y cierra la sesión admin', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    renderEn('/resenas');
+
+    expect(await screen.findByText('Modo edición')).toBeInTheDocument();
+    const ubicacion = screen.getByTestId('ubicacion');
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    await waitFor(() => expect(cerrarSesion).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(ubicacion).toHaveTextContent('/'));
+    expect(screen.queryByText('Modo edición')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument();
+  });
+
+  it('el admin puede agregar, editar y desactivar servicios', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    renderEn('/servicios');
+
+    expect(await screen.findByRole('button', { name: 'Agregar servicio' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar servicio' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText('Nombre'), { target: { value: 'Facial nuevo' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Crear servicio' }));
+
+    await waitFor(() => expect(crearServicio).toHaveBeenCalledTimes(1));
+    expect(crearServicio).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Facial nuevo' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Editar' }));
+    await waitFor(() => expect(getAdminServicio).toHaveBeenCalledWith('serv-2'));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Desactivar' }));
+    await waitFor(() => expect(desactivarServicio).toHaveBeenCalledWith('serv-2'));
+    confirmar.mockRestore();
+  });
+
+  it('el formulario admin distingue el incluye del servicio del de cada opción', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Editar' }));
+    await waitFor(() => expect(getAdminServicio).toHaveBeenCalledWith('serv-2'));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(await within(dialog).findByLabelText('Incluye de opción 1')).toHaveValue('Limpieza\nMascarilla');
+    expect(within(dialog).queryByLabelText('Incluye del servicio')).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Servicio común' }));
+    const incluyeServicio = within(dialog).getByLabelText('Incluye del servicio');
+    expect(incluyeServicio).toHaveValue('Limpieza\nHidratación\nMascarilla');
+    expect(within(dialog).queryByLabelText('Incluye de opción 1')).not.toBeInTheDocument();
+
+    fireEvent.change(incluyeServicio, { target: { value: 'Incluye servicio nuevo' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(actualizarServicio).toHaveBeenCalledTimes(1));
+    expect(actualizarServicio).toHaveBeenCalledWith('serv-1', expect.objectContaining({
+      incluye: 'Incluye servicio nuevo',
+      opciones: [],
+    }));
+    confirmar.mockRestore();
+  });
+
+  it('el selector de tipo decide qué incluye se edita al crear', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    renderEn('/servicios');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar servicio' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByRole('radio', { name: 'Servicio común' })).toBeChecked();
+    expect(within(dialog).getByLabelText('Incluye del servicio')).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Incluye de opción 1')).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Servicio con opciones' }));
+    expect(within(dialog).queryByLabelText('Incluye del servicio')).not.toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Incluye de opción 1')).toBeInTheDocument();
+
+    fireEvent.change(within(dialog).getByLabelText('Nombre'), { target: { value: 'Tratamientos extra' } });
+    fireEvent.change(within(dialog).getByLabelText('Nombre de opción 1'), { target: { value: 'Manual' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Crear servicio' }));
+
+    await waitFor(() => expect(crearServicio).toHaveBeenCalledTimes(1));
+    expect(crearServicio).toHaveBeenCalledWith(expect.objectContaining({
+      incluye: null,
+      opciones: expect.arrayContaining([expect.objectContaining({ nombre: 'Manual' })]),
+    }));
+  });
+
+  it('conserva las opciones desactivadas y con id al cambiar el tipo al editar', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByLabelText('Incluye de opción 1');
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Servicio común' }));
+    expect(within(dialog).queryByLabelText('Incluye de opción 1')).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Servicio con opciones' }));
+    expect(confirmar).toHaveBeenCalledTimes(2);
+    expect(within(dialog).getAllByText('Desactivada')).toHaveLength(2);
+    fireEvent.change(within(dialog).getByLabelText('Nombre de opción 3'), { target: { value: 'Nueva opción' } });
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(actualizarServicio).toHaveBeenCalledTimes(1));
+    expect(actualizarServicio).toHaveBeenCalledWith('serv-1', expect.objectContaining({
+      incluye: null,
+      opciones: expect.arrayContaining([
+        expect.objectContaining({ id: 'op-1', nombre: 'Manual', activo: false }),
+        expect.objectContaining({ id: 'op-2', nombre: 'Alta frecuencia', activo: false }),
+        expect.objectContaining({ nombre: 'Nueva opción', activo: true }),
+      ]),
+    }));
+    confirmar.mockRestore();
+  });
+
+  it('no cambia el tipo al cancelar la confirmación', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByLabelText('Incluye de opción 1');
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Servicio común' }));
+
+    expect(confirmar).toHaveBeenCalledTimes(1);
+    expect(within(dialog).getByRole('radio', { name: 'Servicio con opciones' })).toBeChecked();
+    expect(within(dialog).getByLabelText('Incluye de opción 1')).toBeInTheDocument();
+    confirmar.mockRestore();
+  });
+
+  it('quitar una opción existente la envía desactivada con su id', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog');
+
+    const quitar = await within(dialog).findAllByRole('button', { name: 'Quitar opción' });
+    fireEvent.click(quitar[0]);
+    expect(within(dialog).getAllByText('Desactivada')).toHaveLength(1);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(actualizarServicio).toHaveBeenCalledTimes(1));
+    expect(actualizarServicio).toHaveBeenCalledWith('serv-1', expect.objectContaining({
+      opciones: expect.arrayContaining([
+        expect.objectContaining({ id: 'op-1', nombre: 'Manual', activo: false }),
+        expect.objectContaining({ id: 'op-2', nombre: 'Alta frecuencia', activo: true }),
+      ]),
+    }));
+  });
+
+  it('exige al menos una opción activa en servicios con opciones', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog');
+
+    (await within(dialog).findAllByRole('checkbox', { name: 'Activa' }))
+      .forEach((casilla) => fireEvent.click(casilla));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByText('Debe haber al menos una opción activa.')).toBeInTheDocument();
+    expect(actualizarServicio).not.toHaveBeenCalled();
   });
 });

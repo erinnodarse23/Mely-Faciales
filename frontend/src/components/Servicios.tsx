@@ -3,10 +3,14 @@ import { ContenidoServicio } from './ContenidoServicio';
 
 interface Props {
   items: ServicioResumen[];
+  esAdmin?: boolean;
   onAbrir: (id: string) => void;
+  onCrear?: () => void;
+  onEditar?: (id: string) => void;
+  onDesactivar?: (id: string) => void;
 }
 
-export function Servicios({ items, onAbrir }: Props) {
+export function Servicios({ items, esAdmin = false, onAbrir, onCrear, onEditar, onDesactivar }: Props) {
   const servicios = [...items].sort((a, b) => a.orden - b.orden);
 
   return (
@@ -18,6 +22,11 @@ export function Servicios({ items, onAbrir }: Props) {
         <div className="servicios-hero-decor" aria-hidden="true">
           <span>✦</span><span>✧</span><span>✦</span>
         </div>
+        {esAdmin && (
+          <div className="servicios-admin-barra">
+            <button type="button" className="btn btn-primary btn-small" onClick={onCrear}>Agregar servicio</button>
+          </div>
+        )}
       </div>
       {servicios.length === 0 ? (
         <p className="empty-state">Los servicios aparecerán aquí en cuanto estén disponibles.</p>
@@ -36,6 +45,16 @@ export function Servicios({ items, onAbrir }: Props) {
                 >
                   Ver más
                 </button>
+                {esAdmin && (
+                  <>
+                    <button type="button" className="btn btn-outline btn-small" onClick={() => onEditar?.(servicio.id)}>
+                      Editar
+                    </button>
+                    <button type="button" className="btn btn-outline btn-small btn-peligro" onClick={() => onDesactivar?.(servicio.id)}>
+                      Desactivar
+                    </button>
+                  </>
+                )}
               </div>
             </article>
           ))}

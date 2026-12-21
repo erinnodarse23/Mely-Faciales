@@ -1,4 +1,7 @@
-import { NavLink } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAdminSesion } from '../admin/AdminSesion';
+import { cerrarSesion } from '../api/client';
 import { INSTAGRAM_URL, whatsappUrl } from '../config';
 
 const enlaces = [
@@ -8,6 +11,22 @@ const enlaces = [
 ];
 
 export function Header() {
+  const navigate = useNavigate();
+  const { esAdmin, marcarCerrada } = useAdminSesion();
+  const [saliendo, setSaliendo] = useState(false);
+
+  const salir = async () => {
+    setSaliendo(true);
+    try {
+      await cerrarSesion();
+    } catch {
+      // Si la sesión ya no existe, igual limpiamos el estado local.
+    } finally {
+      marcarCerrada();
+      setSaliendo(false);
+      navigate('/');
+    }
+  };
   return (
     <header className="site-header">
       <NavLink className="brand" to="/" aria-label="Mely Faciales, ir al inicio">
@@ -32,6 +51,14 @@ export function Header() {
       </nav>
 
       <div className="header-contacto">
+        {esAdmin && (
+          <div className="admin-barra" aria-label="Sesión de administración">
+            <span className="admin-badge">Modo edición</span>
+            <button type="button" className="btn btn-outline btn-small" onClick={() => void salir()} disabled={saliendo}>
+              {saliendo ? 'Saliendo…' : 'Cerrar sesión'}
+            </button>
+          </div>
+        )}
         <a
           className="icono-instagram"
           href={INSTAGRAM_URL}

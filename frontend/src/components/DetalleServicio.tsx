@@ -7,11 +7,14 @@ interface Props {
   servicio: ServicioDetalle | null;
   cargando: boolean;
   error: string | null;
+  esAdmin?: boolean;
   onCerrar: () => void;
   onReintentar: () => void;
+  onEditar?: (id: string) => void;
+  onDesactivar?: (id: string) => void;
 }
 
-export function DetalleServicio({ servicio, cargando, error, onCerrar, onReintentar }: Props) {
+export function DetalleServicio({ servicio, cargando, error, esAdmin = false, onCerrar, onReintentar, onEditar, onDesactivar }: Props) {
   const cerrarRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -40,9 +43,17 @@ export function DetalleServicio({ servicio, cargando, error, onCerrar, onReinten
             <p className="eyebrow">Servicio</p>
             <h2 id="detalle-titulo">{servicio.nombre}</h2>
             <ContenidoServicio servicio={servicio} idBase={`detalle-${servicio.id}`} mostrarImagen />
-            <a className="btn btn-primary" href={whatsappUrl(servicio.nombre)} target="_blank" rel="noreferrer">
-              Consultar por WhatsApp
-            </a>
+            <div className="servicio-accion">
+              <a className="btn btn-primary" href={whatsappUrl(servicio.nombre)} target="_blank" rel="noreferrer">
+                Consultar por WhatsApp
+              </a>
+              {esAdmin && (
+                <>
+                  <button type="button" className="btn btn-outline btn-small" onClick={() => onEditar?.(servicio.id)}>Editar</button>
+                  <button type="button" className="btn btn-outline btn-small btn-peligro" onClick={() => onDesactivar?.(servicio.id)}>Desactivar</button>
+                </>
+              )}
+            </div>
           </>
         )}
       </section>

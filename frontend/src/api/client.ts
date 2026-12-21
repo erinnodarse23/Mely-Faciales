@@ -141,6 +141,95 @@ export async function eliminarResena(id: string): Promise<void> {
   });
 }
 
+export const getAdminServicios = (): Promise<ServicioResumen[]> =>
+  request<ServicioResumen[]>('/api/admin/servicios', { credentials: 'same-origin' });
+
+export const getAdminServicio = (id: string): Promise<ServicioDetalle> =>
+  request<ServicioDetalle>(`/api/admin/servicios/${encodeURIComponent(id)}`, { credentials: 'same-origin' });
+
+export interface ServicioOpcionPayload {
+  id?: string;
+  nombre: string;
+  descripcion?: string | null;
+  incluye?: string | null;
+  orden?: number;
+  activo: boolean;
+}
+
+export interface ServicioPayload {
+  nombre: string;
+  descripcion?: string | null;
+  incluye?: string | null;
+  precio: number | null;
+  orden: number;
+  activo: boolean;
+  opciones: ServicioOpcionPayload[];
+  imagen?: File | null;
+  video?: File | null;
+  fotos?: File[];
+  reemplazarFotos?: boolean;
+}
+
+function appendServicioForm(form: FormData, payload: ServicioPayload): void {
+  const datos = {
+    nombre: payload.nombre,
+    descripcion: payload.descripcion ?? null,
+    incluye: payload.incluye ?? null,
+    precio: payload.precio,
+    orden: payload.orden,
+    activo: payload.activo,
+    opciones: payload.opciones,
+  };
+  form.append('datos', new Blob([JSON.stringify(datos)], { type: 'application/json' }));
+  if (payload.imagen) form.append('imagen', payload.imagen);
+  if (payload.video) form.append('video', payload.video);
+  if (payload.fotos?.length) {
+    payload.fotos.forEach((foto) => form.append('fotos', foto));
+  }
+}
+
+export async function crearServicio(payload: ServicioPayload): Promise<ServicioDetalle> {
+  const token = await csrfToken();
+  const form = new FormData();
+  appendServicioForm(form, payload);
+  return request<ServicioDetalle>('/api/servicios', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+    body: form,
+  });
+}
+
+export async function actualizarServicio(id: string, payload: ServicioPayload): Promise<ServicioDetalle> {
+  const token = await csrfToken();
+  const form = new FormData();
+  appendServicioForm(form, payload);
+  return request<ServicioDetalle>(`/api/servicios/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+    body: form,
+  });
+}
+
+export async function desactivarServicio(id: string): Promise<void> {
+  const token = await csrfToken();
+  await request<void>(`/api/servicios/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+  });
+}
+
 export async function getAdminSesion(): Promise<SesionAdmin> {
   return request<SesionAdmin>('/api/admin/sesion', { credentials: 'same-origin' });
+}
+
+export async function cerrarSesion(): Promise<void> {
+  const token = await csrfToken();
+  await request<void>('/salir', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+  });
 }
