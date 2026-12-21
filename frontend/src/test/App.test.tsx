@@ -605,6 +605,7 @@ describe('SPA pública de Mely Faciales', () => {
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Servicio con opciones' }));
     expect(within(dialog).queryByLabelText('Incluye del servicio')).not.toBeInTheDocument();
     expect(within(dialog).getByLabelText('Incluye de opción 1')).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Orden')).not.toBeInTheDocument();
 
     fireEvent.change(within(dialog).getByLabelText('Nombre'), { target: { value: 'Tratamientos extra' } });
     fireEvent.change(within(dialog).getByLabelText('Nombre de opción 1'), { target: { value: 'Manual' } });
@@ -613,7 +614,9 @@ describe('SPA pública de Mely Faciales', () => {
     await waitFor(() => expect(crearServicio).toHaveBeenCalledTimes(1));
     expect(crearServicio).toHaveBeenCalledWith(expect.objectContaining({
       incluye: null,
-      opciones: expect.arrayContaining([expect.objectContaining({ nombre: 'Manual' })]),
+      opciones: expect.arrayContaining([
+        expect.objectContaining({ nombre: 'Manual', orden: expect.any(Number) }),
+      ]),
     }));
   });
 

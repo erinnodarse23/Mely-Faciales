@@ -247,17 +247,10 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
                       <textarea id={`opcion-incluye-${i}`} rows={2} value={opcion.incluye}
                                 onChange={(e) => setOpcion(i, { incluye: e.target.value })} />
                     </div>
-                    <div className="campo-grid">
-                      <div className="campo">
-                        <label htmlFor={`opcion-orden-${i}`}>Orden</label>
-                        <input id={`opcion-orden-${i}`} type="number" min="0" max="9999" value={opcion.orden}
-                               onChange={(e) => setOpcion(i, { orden: e.target.value })} />
-                      </div>
-                      <label className="reemplazar-fotos">
-                        <input type="checkbox" checked={opcion.activo} onChange={(e) => setOpcion(i, { activo: e.target.checked })} />
-                        <span>Activa</span>
-                      </label>
-                    </div>
+                    <label className="reemplazar-fotos">
+                      <input type="checkbox" checked={opcion.activo} onChange={(e) => setOpcion(i, { activo: e.target.checked })} />
+                      <span>Activa</span>
+                    </label>
                     {!opcion.activo && <p className="contador">Desactivada</p>}
                     <button type="button" className="btn btn-outline btn-small" onClick={() => quitarOpcion(i)}>
                       Quitar opción
