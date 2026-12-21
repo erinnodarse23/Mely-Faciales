@@ -134,7 +134,9 @@ a { color: var(--rosa-oscuro); }
 .estrellas { color: var(--rosa); letter-spacing: .15em; margin: 0; }
 .resena-meta { font-size: .82rem; color: var(--texto-suave); margin: 0; }
 .resena-acciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.edicion-contador { font-size: .82rem; opacity: .85; }
 .btn-peligro { color: #8c2f39; border-color: #c98e96; }
+.reemplazar-fotos { display: flex; align-items: center; gap: .5rem; margin: .5rem 0; font-size: .9rem; }
 
 .resenas-cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
 .resenas-cabecera .section-heading { margin-bottom: 0; }

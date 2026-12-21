@@ -2,8 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../App';
-import { crearResena, eliminarResena, getAdminSesion, getResenas, getServicio, getServicios } from '../api/client';
-import type { Resena, ServicioDetalle, ServicioResumen } from '../api/types';
+import {
+  crearResena,
+  editarResena,
+  eliminarResena,
+  getAdminSesion,
+  getResenas,
+  getServicio,
+  getServicios,
+} from '../api/client';
+import type { Resena, ResenaCreada, ServicioDetalle, ServicioResumen } from '../api/types';
 
 vi.mock('../api/client', () => ({
   getServicios: vi.fn(),
@@ -11,6 +19,7 @@ vi.mock('../api/client', () => ({
   getServicio: vi.fn(),
   getAdminSesion: vi.fn(),
   crearResena: vi.fn(),
+  editarResena: vi.fn(),
   eliminarResena: vi.fn(),
 }));
 
@@ -100,9 +109,21 @@ const renderEn = (ruta: string) => render(
   </MemoryRouter>,
 );
 
+const resenaEditable: Resena = {
+  ...resena,
+  opciones: ['Manual'],
+};
+
+const resenaCreada: ResenaCreada = {
+  ...resena,
+  edicionToken: 'token-de-edicion',
+  editableHasta: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+};
+
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
+  localStorage.clear();
   Element.prototype.scrollIntoView = vi.fn();
   URL.createObjectURL = vi.fn(() => 'blob:foto');
   URL.revokeObjectURL = vi.fn();
@@ -110,7 +131,8 @@ beforeEach(() => {
   vi.mocked(getResenas).mockResolvedValue([]);
   vi.mocked(getServicio).mockResolvedValue(detalle);
   vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: false });
-  vi.mocked(crearResena).mockResolvedValue(resena);
+  vi.mocked(crearResena).mockResolvedValue(resenaCreada);
+  vi.mocked(editarResena).mockResolvedValue(resena);
   vi.mocked(eliminarResena).mockResolvedValue(undefined);
 });
 
@@ -410,5 +432,75 @@ describe('SPA pública de Mely Faciales', () => {
 
     expect(eliminarResena).not.toHaveBeenCalled();
     confirmar.mockRestore();
+  });
+
+  it('ofrece editar solo durante la ventana de cinco minutos y precarga todos los campos', async () => {
+    vi.mocked(getResenas).mockResolvedValue([resenaEditable]);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
+    localStorage.setItem('mely.ediciones.resenas', JSON.stringify({
+      r1: { token: 'token-de-edicion', editableHasta: Date.now() + 4 * 60 * 1000 },
+    }));
+    renderEn('/resenas');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Editar reseña/ })).toBeInTheDocument());
+
+    const tarjeta = screen.getAllByRole('article')[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: /Editar reseña/ }));
+    expect(await screen.findByRole('heading', { name: 'Edita tu reseña' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Ana');
+    expect(screen.getByLabelText('Apellidos')).toHaveValue('Ruiz');
+    expect(screen.getByLabelText('Comentario')).toHaveValue('Muy buena experiencia');
+    expect(screen.getByRole('checkbox', { name: 'Facial completo' })).toBeChecked();
+
+    fireEvent.change(screen.getByLabelText('Comentario'), { target: { value: 'Excelente, repetiré' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(editarResena).toHaveBeenCalledTimes(1));
+    expect(editarResena).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'r1',
+      tokenEdicion: 'token-de-edicion',
+      nombreClienta: 'Ana',
+      apellidoCliente: 'Ruiz',
+      comentario: 'Excelente, repetiré',
+      servicioIds: ['serv-1'],
+      opcionIds: ['op-1'],
+      reemplazarFotos: false,
+    }));
+  });
+
+  it('retira la opción de editar cuando la ventana ya expiró', async () => {
+    vi.mocked(getResenas).mockResolvedValue([resena]);
+    localStorage.setItem('mely.ediciones.resenas', JSON.stringify({
+      r1: { token: 'token-de-edicion', editableHasta: Date.now() - 1000 },
+    }));
+    renderEn('/resenas');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Editar reseña/ })).not.toBeInTheDocument());
+  });
+
+  it('descarta el token cuando el servidor lo rechaza', async () => {
+    vi.mocked(getResenas).mockResolvedValue([resenaEditable]);
+    vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
+    const error = Object.assign(new Error('Token de edición inválido'), { status: 403 });
+    vi.mocked(editarResena).mockRejectedValue(error);
+    localStorage.setItem('mely.ediciones.resenas', JSON.stringify({
+      r1: { token: 'token-invalido', editableHasta: Date.now() + 4 * 60 * 1000 },
+    }));
+    renderEn('/resenas');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar reseña' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Editar reseña/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Token de edición inválido');
+    await waitFor(() => {
+      expect(localStorage.getItem('mely.ediciones.resenas')).toBe('{}');
+      expect(screen.queryByRole('button', { name: /Editar reseña/ })).not.toBeInTheDocument();
+    });
   });
 });

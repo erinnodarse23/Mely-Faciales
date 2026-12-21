@@ -45,6 +45,11 @@ export interface Resena {
   opciones: string[];
 }
 
+export interface ResenaCreada extends Resena {
+  edicionToken: string;
+  editableHasta: string;
+}
+
 export interface SesionAdmin {
   autenticada: boolean;
 }

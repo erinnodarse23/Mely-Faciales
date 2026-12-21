@@ -1,4 +1,11 @@
-import type { ApiErrorBody, Resena, SesionAdmin, ServicioDetalle, ServicioResumen } from './types';
+import type {
+  ApiErrorBody,
+  Resena,
+  ResenaCreada,
+  SesionAdmin,
+  ServicioDetalle,
+  ServicioResumen,
+} from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -72,7 +79,7 @@ export interface CrearResenaPayload {
   fotos: File[];
 }
 
-export async function crearResena(payload: CrearResenaPayload): Promise<Resena> {
+export async function crearResena(payload: CrearResenaPayload): Promise<ResenaCreada> {
   const token = await csrfToken();
   const form = new FormData();
   const datos = {
@@ -87,8 +94,38 @@ export async function crearResena(payload: CrearResenaPayload): Promise<Resena> 
   form.append('datos', new Blob([JSON.stringify(datos)], { type: 'application/json' }));
   payload.fotos.forEach((foto) => form.append('fotos', foto));
 
-  return request<Resena>('/api/resenas', {
+  return request<ResenaCreada>('/api/resenas', {
     method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+    body: form,
+  });
+}
+
+export interface EditarResenaPayload extends Omit<CrearResenaPayload, 'honeypot'> {
+  id: string;
+  tokenEdicion: string;
+  reemplazarFotos: boolean;
+}
+
+export async function editarResena(payload: EditarResenaPayload): Promise<Resena> {
+  const token = await csrfToken();
+  const form = new FormData();
+  const datos = {
+    nombreClienta: payload.nombreClienta,
+    apellidoCliente: payload.apellidoCliente,
+    servicioIds: payload.servicioIds,
+    opcionIds: payload.opcionIds,
+    valoracion: payload.valoracion,
+    comentario: payload.comentario,
+    tokenEdicion: payload.tokenEdicion,
+    reemplazarFotos: payload.reemplazarFotos,
+  };
+  form.append('datos', new Blob([JSON.stringify(datos)], { type: 'application/json' }));
+  payload.fotos.forEach((foto) => form.append('fotos', foto));
+
+  return request<Resena>(`/api/resenas/${encodeURIComponent(payload.id)}`, {
+    method: 'PUT',
     credentials: 'same-origin',
     headers: { 'X-XSRF-TOKEN': token },
     body: form,

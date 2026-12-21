@@ -15,5 +15,7 @@ public interface ResenaRepository extends JpaRepository<Resena, UUID> {
 
     boolean existsByEstadoAndHuellaPersona(EstadoResena estado, String huellaPersona);
 
+    boolean existsByEstadoAndHuellaPersonaAndIdNot(EstadoResena estado, String huellaPersona, UUID id);
+
     long countByIpEnvioAndFechaAfter(String ipEnvio, Instant fecha);
 }

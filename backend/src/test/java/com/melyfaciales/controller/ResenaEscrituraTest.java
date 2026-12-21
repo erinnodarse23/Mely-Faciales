@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
@@ -319,6 +320,57 @@ class ResenaEscrituraTest {
         assertThat((String) JsonPath.read(content, "$.token")).isNotBlank();
     }
 
+    @Test
+    void postDevuelveTokenDeEdicionPeroLaListaNoLoExpone() throws Exception {
+        MvcResult creada = publicarResena(1);
+        String contenido = creada.getResponse().getContentAsString();
+        assertThat((String) JsonPath.read(contenido, "$.edicionToken")).isNotBlank();
+        assertThat((String) JsonPath.read(contenido, "$.editableHasta")).isNotBlank();
+
+        mockMvc.perform(get("/api/resenas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].edicionToken").doesNotExist())
+                .andExpect(jsonPath("$[0].tokenEdicionHash").doesNotExist());
+    }
+
+    @Test
+    void putConTokenValidoEditaTodosLosCampos() throws Exception {
+        String contenido = publicarResena(1).getResponse().getContentAsString();
+        UUID id = UUID.fromString(JsonPath.read(contenido, "$.id"));
+        String token = JsonPath.read(contenido, "$.edicionToken");
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/resenas/{id}", id)
+                        .file(datosEdicion("Ana Maria", "Ruiz", List.of(servicioId), List.of(),
+                                4, "Comentario actualizado", token, false))
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id.toString()))
+                .andExpect(jsonPath("$.nombreClienta").value("Ana Maria"))
+                .andExpect(jsonPath("$.apellidoCliente").value("Ruiz"))
+                .andExpect(jsonPath("$.valoracion").value(4))
+                .andExpect(jsonPath("$.comentario").value("Comentario actualizado"))
+                .andExpect(jsonPath("$.fotoUrls.length()").value(1));
+    }
+
+    @Test
+    void putRechazaTokenInvalidoYObligatorio() throws Exception {
+        String contenido = publicarResena(0).getResponse().getContentAsString();
+        UUID id = UUID.fromString(JsonPath.read(contenido, "$.id"));
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/resenas/{id}", id)
+                        .file(datosEdicion("Ana", "Ruiz", List.of(servicioId), List.of(),
+                                5, "Otro comentario", "", false))
+                        .with(csrf()))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/resenas/{id}", id)
+                        .file(datosEdicion("Ana", "Ruiz", List.of(servicioId), List.of(),
+                                5, "Otro comentario", "token-incorrecto", false))
+                        .with(csrf()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.mensaje").value("Token de edición inválido"));
+    }
+
     private MvcResult publicarResena(int cantidadFotos) throws Exception {
         var peticion = multipart("/api/resenas")
                 .file(datos("Ana", "Ruiz", servicioId, 5, "Excelente", ""));
@@ -347,6 +399,20 @@ class ResenaEscrituraTest {
                 + ",\"opcionIds\":" + uuids(opciones)
                 + ",\"valoracion\":" + valoracion
                 + ",\"comentario\":\"" + comentario + "\",\"honeypot\":\"" + honeypot + "\"}";
+        return new MockMultipartFile("datos", "", MediaType.APPLICATION_JSON_VALUE,
+                json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private MockMultipartFile datosEdicion(String nombre, String apellido, List<UUID> servicios,
+                                           List<UUID> opciones, int valoracion, String comentario,
+                                           String tokenEdicion, boolean reemplazarFotos) {
+        String json = "{\"nombreClienta\":\"" + nombre + "\",\"apellidoCliente\":\"" + apellido
+                + "\",\"servicioIds\":" + uuids(servicios)
+                + ",\"opcionIds\":" + uuids(opciones)
+                + ",\"valoracion\":" + valoracion
+                + ",\"comentario\":\"" + comentario + "\""
+                + ",\"tokenEdicion\":\"" + tokenEdicion + "\""
+                + ",\"reemplazarFotos\":" + reemplazarFotos + "}";
         return new MockMultipartFile("datos", "", MediaType.APPLICATION_JSON_VALUE,
                 json.getBytes(StandardCharsets.UTF_8));
     }

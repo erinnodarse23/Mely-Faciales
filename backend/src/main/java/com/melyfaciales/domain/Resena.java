@@ -66,6 +66,12 @@ public class Resena {
     @Column(name = "huella_persona", length = 64)
     private String huellaPersona;
 
+    @Column(name = "editable_hasta")
+    private Instant editableHasta;
+
+    @Column(name = "token_edicion_hash", length = 64)
+    private String tokenEdicionHash;
+
     @OneToMany(mappedBy = "resena", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("orden ASC")
     private List<ResenaFoto> fotos = new ArrayList<>();
@@ -97,6 +103,34 @@ public class Resena {
     public void registrarEnvio(String ipEnvio, String huellaPersona) {
         this.ipEnvio = ipEnvio;
         this.huellaPersona = huellaPersona;
+    }
+
+    public void configurarEdicion(Instant editableHasta, String tokenEdicionHash) {
+        this.editableHasta = editableHasta;
+        this.tokenEdicionHash = tokenEdicionHash;
+    }
+
+    public boolean esEditableEn(Instant momento) {
+        return editableHasta != null && !momento.isAfter(editableHasta);
+    }
+
+    public void actualizarContenido(Servicio principal, String nombreClienta, String apellidoCliente,
+                                    int valoracion, String comentario,
+                                    List<Servicio> servicios, List<ServicioOpcion> opciones) {
+        this.servicio = principal;
+        this.nombreClienta = nombreClienta;
+        this.apellidoCliente = apellidoCliente;
+        this.valoracion = valoracion;
+        this.comentario = comentario;
+        this.servicios.clear();
+        servicios.forEach(this::agregarServicio);
+        this.opciones.clear();
+        opciones.forEach(this::agregarOpcion);
+    }
+
+    public void reemplazarFotos(List<ResenaFoto> fotosNuevas) {
+        this.fotos.clear();
+        fotosNuevas.forEach(this::agregarFoto);
     }
 
     public void agregarFoto(ResenaFoto foto) {
@@ -150,6 +184,14 @@ public class Resena {
 
     public String getHuellaPersona() {
         return huellaPersona;
+    }
+
+    public Instant getEditableHasta() {
+        return editableHasta;
+    }
+
+    public String getTokenEdicionHash() {
+        return tokenEdicionHash;
     }
 
     public List<ResenaFoto> getFotos() {

@@ -1,12 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { crearResena, eliminarResena } from '../api/client';
+import { crearResena, editarResena, eliminarResena } from '../api/client';
 import type { Resena, ServicioResumen } from '../api/types';
 import { formatoFecha } from '../utils/formato';
 
 const LIMITE = 500;
 const MAX_FOTOS = 3;
 const NOMBRE_REGEX = /^[\p{L}]+(?:[ '\-][\p{L}]+)*$/u;
+const CLAVE_EDICIONES = 'mely.ediciones.resenas';
+
+interface EdicionGuardada {
+  token: string;
+  editableHasta: number;
+}
+
+type Ediciones = Record<string, EdicionGuardada>;
 
 interface Props {
   items: Resena[];
@@ -24,6 +32,30 @@ interface Estado {
 
 const estadoInicial: Estado = { cargando: false, exito: null, error: null, campos: {} };
 
+function leerEdiciones(): Ediciones {
+  try {
+    const crudo = localStorage.getItem(CLAVE_EDICIONES);
+    if (!crudo) return {};
+    const datos = JSON.parse(crudo) as Ediciones;
+    return datos && typeof datos === 'object' ? datos : {};
+  } catch {
+    return {};
+  }
+}
+
+function guardarEdiciones(datos: Ediciones): void {
+  try {
+    localStorage.setItem(CLAVE_EDICIONES, JSON.stringify(datos));
+  } catch {
+    // almacenamiento no disponible: la edición no podrá ofrecerse en este navegador
+  }
+}
+
+function tiempoRestante(milisegundos: number): string {
+  const segundos = Math.max(0, Math.ceil(milisegundos / 1000));
+  return `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
+}
+
 export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Props) {
   const [nombre, setNombre] = useState('');
   const [apellido, setApellido] = useState('');
@@ -33,10 +65,14 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
   const [comentario, setComentario] = useState('');
   const [fotos, setFotos] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [reemplazarFotos, setReemplazarFotos] = useState(false);
   const [indices, setIndices] = useState<Record<string, number>>({});
   const [honeypot, setHoneypot] = useState('');
   const [estado, setEstado] = useState<Estado>(estadoInicial);
   const [formularioAbierto, setFormularioAbierto] = useState(false);
+  const [resenaEditando, setResenaEditando] = useState<Resena | null>(null);
+  const [ediciones, setEdiciones] = useState<Ediciones>(() => leerEdiciones());
+  const [ahora, setAhora] = useState(() => Date.now());
   const [errorAdmin, setErrorAdmin] = useState<string | null>(null);
   const [eliminandoId, setEliminandoId] = useState<string | null>(null);
   const previewsRef = useRef<string[]>([]);
@@ -74,6 +110,21 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
       }
     };
   }, [estado.exito]);
+
+  useEffect(() => {
+    const temporizador = window.setInterval(() => {
+      const momento = Date.now();
+      setAhora(momento);
+      const vigentes = Object.fromEntries(
+        Object.entries(leerEdiciones()).filter(([, datos]) => datos.editableHasta > momento),
+      );
+      if (Object.keys(vigentes).length !== Object.keys(ediciones).length) {
+        guardarEdiciones(vigentes);
+        setEdiciones(vigentes);
+      }
+    }, 1000);
+    return () => window.clearInterval(temporizador);
+  }, [ediciones]);
 
   const seleccionados = useMemo(
     () => servicios.filter((servicio) => servicioIds.includes(servicio.id)),
@@ -131,17 +182,27 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
     setComentario('');
     liberarPreviews();
     setFotos([]);
+    setReemplazarFotos(false);
     setHoneypot('');
   };
 
   const abrirFormulario = () => {
     setEstado(estadoInicial);
+    setResenaEditando(null);
+    limpiarCampos();
     setFormularioAbierto(true);
   };
 
   const cerrarFormulario = () => {
     setEstado(estadoInicial);
     limpiarCampos();
+    setResenaEditando(null);
+    setFormularioAbierto(false);
+  };
+
+  const cerrarTrasGuardar = () => {
+    limpiarCampos();
+    setResenaEditando(null);
     setFormularioAbierto(false);
   };
 
@@ -167,12 +228,56 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
     setOpcionIds((prev) => marcado ? [...prev, id] : prev.filter((actual) => actual !== id));
   };
 
+  const abrirEdicion = (resena: Resena) => {
+    const datos = ediciones[resena.id];
+    if (!datos || datos.editableHasta <= Date.now()) {
+      const vigentes = { ...ediciones };
+      delete vigentes[resena.id];
+      guardarEdiciones(vigentes);
+      setEdiciones(vigentes);
+      setErrorAdmin('El tiempo para editar esa reseña ha terminado.');
+      return;
+    }
+    const nombresServicios = new Set(resena.servicios?.length ? resena.servicios : [resena.nombreServicio]);
+    const idsServicios = servicios
+      .filter((servicio) => nombresServicios.has(servicio.nombre))
+      .map((servicio) => servicio.id);
+    const nombresOpciones = new Set(resena.opciones ?? []);
+    const idsOpciones = servicios
+      .filter((servicio) => idsServicios.includes(servicio.id))
+      .flatMap((servicio) => servicio.opciones
+        .filter((opcion) => nombresOpciones.has(opcion.nombre))
+        .map((opcion) => opcion.id));
+
+    setEstado(estadoInicial);
+    setErrorAdmin(null);
+    setNombre(resena.nombreClienta);
+    setApellido(resena.apellidoCliente);
+    setServicioIds(idsServicios);
+    setOpcionIds(idsOpciones);
+    setValoracion(resena.valoracion);
+    setComentario(resena.comentario);
+    liberarPreviews();
+    setFotos([]);
+    setReemplazarFotos(false);
+    setResenaEditando(resena);
+    setFormularioAbierto(true);
+  };
+
+  const descartarEdicion = (id: string) => {
+    const vigentes = { ...ediciones };
+    delete vigentes[id];
+    guardarEdiciones(vigentes);
+    setEdiciones(vigentes);
+  };
+
   const eliminar = async (resena: Resena) => {
     if (!window.confirm('¿Eliminar esta reseña? Esta acción no se puede deshacer.')) return;
     setErrorAdmin(null);
     setEliminandoId(resena.id);
     try {
       await eliminarResena(resena.id);
+      descartarEdicion(resena.id);
       onPublicada();
     } catch (error) {
       setErrorAdmin((error as Error).message || 'No se pudo eliminar la reseña.');
@@ -187,7 +292,31 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
     if (!valido) return;
     setEstado({ ...estadoInicial, cargando: true });
     try {
-      await crearResena({
+      if (resenaEditando) {
+        const datosEdicion = ediciones[resenaEditando.id];
+        if (!datosEdicion || datosEdicion.editableHasta <= Date.now()) {
+          descartarEdicion(resenaEditando.id);
+          throw new Error('El tiempo para editar la reseña ha terminado.');
+        }
+        await editarResena({
+          id: resenaEditando.id,
+          nombreClienta: nombre.trim(),
+          apellidoCliente: apellido.trim(),
+          servicioIds,
+          opcionIds,
+          valoracion,
+          comentario: comentario.trim(),
+          tokenEdicion: datosEdicion.token,
+          reemplazarFotos,
+          fotos,
+        });
+        setEstado({ ...estadoInicial, exito: 'Tu reseña se actualizó correctamente.' });
+        cerrarTrasGuardar();
+        onPublicada();
+        return;
+      }
+
+      const creada = await crearResena({
         nombreClienta: nombre.trim(),
         apellidoCliente: apellido.trim(),
         servicioIds,
@@ -197,15 +326,23 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
         honeypot,
         fotos,
       });
+      if (creada.edicionToken && creada.editableHasta) {
+        const vigentes = { ...leerEdiciones(), [creada.id]: {
+          token: creada.edicionToken,
+          editableHasta: new Date(creada.editableHasta).getTime(),
+        } };
+        guardarEdiciones(vigentes);
+        setEdiciones(vigentes);
+      }
       setEstado({ ...estadoInicial, exito: '¡Gracias! Tu reseña ya está publicada.' });
-      limpiarCampos();
-      setFormularioAbierto(false);
+      cerrarTrasGuardar();
       onPublicada();
     } catch (error) {
-      const apiError = error as { message?: string; campos?: Record<string, string> };
+      const apiError = error as { message?: string; status?: number; campos?: Record<string, string> };
+      if (resenaEditando && apiError.status === 403) descartarEdicion(resenaEditando.id);
       setEstado({
         ...estadoInicial,
-        error: apiError.message || 'No se pudo publicar la reseña. Inténtalo de nuevo.',
+        error: apiError.message || 'No se pudo guardar la reseña. Inténtalo de nuevo.',
         campos: apiError.campos ?? {},
       });
     }
@@ -242,6 +379,8 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
             const nombreCompleto = `${resena.nombreClienta} ${resena.apellidoCliente}`.trim();
             const serviciosTexto = (resena.servicios?.length ? resena.servicios : [resena.nombreServicio]).join(' · ');
             const meta = [serviciosTexto, ...(resena.opciones ?? []), formatoFecha(resena.fecha)].filter(Boolean);
+            const edicion = ediciones[resena.id];
+            const restante = edicion ? edicion.editableHasta - ahora : 0;
             return (
               <article className="resena-card" key={resena.id}>
                 {totalFotos > 0 && (
@@ -267,12 +406,19 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
                   <h3>{nombreCompleto}</h3>
                   <p className="resena-meta">{meta.join(' · ')}</p>
                   <p>{resena.comentario}</p>
-                  {esAdmin && (
+                  {(edicion || esAdmin) && (
                     <div className="resena-acciones">
-                      <button type="button" className="btn btn-outline btn-peligro" disabled={eliminandoId === resena.id}
-                              onClick={() => eliminar(resena)}>
-                        {eliminandoId === resena.id ? 'Eliminando…' : 'Eliminar'}
-                      </button>
+                      {edicion && restante > 0 && (
+                        <button type="button" className="btn btn-outline" onClick={() => abrirEdicion(resena)}>
+                          Editar reseña <span className="edicion-contador" aria-live="off">({tiempoRestante(restante)})</span>
+                        </button>
+                      )}
+                      {esAdmin && (
+                        <button type="button" className="btn btn-outline btn-peligro" disabled={eliminandoId === resena.id}
+                                onClick={() => eliminar(resena)}>
+                          {eliminandoId === resena.id ? 'Eliminando…' : 'Eliminar'}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -294,8 +440,10 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
           <section className="modal modal-formulario" role="dialog" aria-modal="true" aria-labelledby="formulario-resena-titulo">
             <button ref={cerrarRef} type="button" className="btn modal-close" onClick={cerrarFormulario} aria-label="Cerrar formulario">×</button>
             <div className="formulario-resena">
-              <h3 id="formulario-resena-titulo">Déjame tu reseña</h3>
-              <p>Tu foto y tu opinión alegran mi día.</p>
+              <h3 id="formulario-resena-titulo">{resenaEditando ? 'Edita tu reseña' : 'Déjame tu reseña'}</h3>
+              <p>{resenaEditando
+                ? 'Puedes actualizar todos los detalles durante unos minutos después de publicarla.'
+                : 'Tu foto y tu opinión alegran mi día.'}</p>
               <form onSubmit={enviar} noValidate>
                 <div className="campo">
                   <label htmlFor="nombre-clienta">Nombre</label>
@@ -361,7 +509,20 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
                   {(errores.comentario || estado.campos.comentario) && <p className="campo-error" id="error-comentario" role="alert">{errores.comentario || estado.campos.comentario}</p>}
                 </div>
                 <div className="campo">
-                  <label htmlFor="fotos">Fotos (opcional, hasta 3)</label>
+                  <label htmlFor="fotos">{resenaEditando ? 'Nuevas fotos' : 'Fotos (opcional, hasta 3)'}</label>
+                  {resenaEditando?.fotoUrls.length ? (
+                    <div className="foto-previews">
+                      {resenaEditando.fotoUrls.map((url, indice) => (
+                        <img src={url} alt={`Foto actual ${indice + 1}`} className="foto-preview" key={url} />
+                      ))}
+                    </div>
+                  ) : null}
+                  {resenaEditando && (
+                    <label className="reemplazar-fotos">
+                      <input type="checkbox" checked={reemplazarFotos} onChange={(e) => setReemplazarFotos(e.target.checked)} />
+                      <span>Reemplazar las fotos actuales</span>
+                    </label>
+                  )}
                   <input id="fotos" type="file" multiple accept="image/*" onChange={(e) => seleccionarFotos(e.target.files)} aria-invalid={Boolean(errores.fotos || estado.campos.fotos)} aria-describedby="error-fotos" />
                   {previews.length > 0 && (
                     <div className="foto-previews">
@@ -372,14 +533,18 @@ export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Prop
                   )}
                   {(errores.fotos || estado.campos.fotos) && <p className="campo-error" id="error-fotos" role="alert">{errores.fotos || estado.campos.fotos}</p>}
                 </div>
-                <div className="honeypot" aria-hidden="true">
-                  <label htmlFor="honeypot">No llenar</label>
-                  <input id="honeypot" type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
-                </div>
+                {!resenaEditando && (
+                  <div className="honeypot" aria-hidden="true">
+                    <label htmlFor="honeypot">No llenar</label>
+                    <input id="honeypot" type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+                  </div>
+                )}
                 {estado.error && <p className="error-box" role="alert">{estado.error}</p>}
                 <div className="acciones-formulario">
                   <button type="submit" className="btn btn-primary" disabled={estado.cargando}>
-                    {estado.cargando ? 'Publicando…' : 'Publicar reseña'}
+                    {estado.cargando
+                      ? (resenaEditando ? 'Guardando…' : 'Publicando…')
+                      : (resenaEditando ? 'Guardar cambios' : 'Publicar reseña')}
                   </button>
                   <button type="button" className="btn btn-outline" onClick={cerrarFormulario}>Cancelar</button>
                 </div>

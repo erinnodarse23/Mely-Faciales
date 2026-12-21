@@ -30,5 +30,5 @@ public record CrearResenaRequest(
         @NotBlank(message = "El comentario es obligatorio")
         @Size(min = 1, max = 2000, message = "El comentario no debe superar 2000 caracteres")
         String comentario,
-        String honeypot) {
+        String honeypot) implements DatosResena {
 }
