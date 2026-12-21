@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ServicioResumen } from '../api/types';
 import { formatoPrecio } from '../utils/formato';
 
@@ -26,20 +27,53 @@ export function Incluye({ texto, idBase }: { texto: string | null; idBase: strin
 }
 
 export function ContenidoServicio({ servicio, idBase, mostrarImagen = false }: Props) {
+  const [indiceFoto, setIndiceFoto] = useState(0);
   const precio = formatoPrecio(servicio.precio);
   const opciones = [...servicio.opciones].sort((a, b) => a.orden - b.orden);
+  const fotos = mostrarImagen
+    ? (servicio.fotoUrls?.length ? servicio.fotoUrls : servicio.imagenUrl ? [servicio.imagenUrl] : []).slice(0, 3)
+    : [];
+  const indice = Math.min(indiceFoto, Math.max(fotos.length - 1, 0));
 
   return (
     <>
-      {mostrarImagen && servicio.imagenUrl && (
-        <img src={servicio.imagenUrl} alt="" className="servicio-imagen" />
+      {fotos.length === 1 && (
+        <img src={fotos[0]} alt={`Foto 1 de 1 de ${servicio.nombre}`} className="servicio-imagen" />
+      )}
+      {fotos.length > 1 && (
+        <div className="servicio-fotos">
+          <img
+            src={fotos[indice]}
+            alt={`Foto ${indice + 1} de ${fotos.length} de ${servicio.nombre}`}
+            className="servicio-imagen"
+          />
+          <div className="servicio-controles">
+            <button
+              type="button"
+              className="btn-round"
+              aria-label="Foto anterior"
+              onClick={() => setIndiceFoto((actual) => (actual + fotos.length - 1) % fotos.length)}
+            >
+              ‹
+            </button>
+            <span className="servicio-contador" aria-live="polite">{indice + 1}/{fotos.length}</span>
+            <button
+              type="button"
+              className="btn-round"
+              aria-label="Foto siguiente"
+              onClick={() => setIndiceFoto((actual) => (actual + 1) % fotos.length)}
+            >
+              ›
+            </button>
+          </div>
+        </div>
       )}
 
       <div className="servicio-body">
         {precio !== null && <p className="precio">{precio}</p>}
         {servicio.descripcion && <p className="servicio-descripcion">{servicio.descripcion}</p>}
 
-        {servicio.videoUrl && (
+        {servicio.videoUrl && fotos.length === 0 && (
           <video
             className="servicio-video"
             src={servicio.videoUrl}

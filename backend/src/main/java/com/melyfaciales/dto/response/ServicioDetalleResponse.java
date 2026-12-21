@@ -15,5 +15,6 @@ public record ServicioDetalleResponse(
         int orden,
         boolean activo,
         List<OpcionResponse> opciones,
-        List<PublicacionResponse> publicaciones) {
+        List<PublicacionResponse> publicaciones,
+        List<String> fotoUrls) {
 }

@@ -2,6 +2,7 @@ package com.melyfaciales.service;
 
 import com.melyfaciales.domain.Publicacion;
 import com.melyfaciales.domain.Servicio;
+import com.melyfaciales.domain.ServicioFoto;
 import com.melyfaciales.domain.ServicioOpcion;
 import com.melyfaciales.dto.request.OpcionRequest;
 import com.melyfaciales.dto.request.ServicioRequest;
@@ -29,6 +30,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ServicioService implements GestionServicios {
 
     private static final Logger log = LoggerFactory.getLogger(ServicioService.class);
+    private static final int MAX_FOTOS_SERVICIO = 3;
 
     private final ServicioRepository servicios;
     private final PublicacionRepository publicaciones;
@@ -82,24 +84,32 @@ public class ServicioService implements GestionServicios {
     @Override
     @Transactional
     public ServicioDetalleResponse crearServicio(ServicioRequest datos, byte[] imagen, String nombreImagen,
-                                                  byte[] video, String nombreVideo) {
-        String imagenUrl = guardarFotoSiPresente(imagen, nombreImagen);
-        String videoUrl = guardarVideoSiPresente(video, nombreVideo);
+                                                  byte[] video, String nombreVideo,
+                                                  List<byte[]> fotos, List<String> nombresFotos) {
+        List<FotoNueva> fotosNuevas = fotosNuevas(imagen, nombreImagen, fotos, nombresFotos);
+        validarMediosNuevos(fotosNuevas, video);
+        List<String> urlsFotos = new ArrayList<>();
+        String videoUrl = null;
         try {
+            for (FotoNueva foto : fotosNuevas) {
+                urlsFotos.add(media.guardarFoto(foto.contenido(), foto.nombre()));
+            }
+            videoUrl = guardarVideoSiPresente(video, nombreVideo);
             Servicio servicio = new Servicio(
                     datos.nombre().trim(),
                     normalizarOpcional(datos.descripcion()),
                     normalizarOpcional(datos.incluye()),
-                    imagenUrl,
+                    urlsFotos.isEmpty() ? null : urlsFotos.get(0),
                     videoUrl,
                     datos.precio(),
                     datos.orden() == null ? 0 : datos.orden(),
                     datos.activo() == null || datos.activo());
+            agregarFotos(servicio, urlsFotos);
             servicio.reemplazarOpciones(crearOpciones(datos.opciones()));
             Servicio guardado = servicios.save(servicio);
             return toDetalle(guardado, false);
         } catch (RuntimeException e) {
-            eliminarMediaNuevaSiFalla(imagenUrl);
+            urlsFotos.forEach(this::eliminarMediaNuevaSiFalla);
             eliminarMediaNuevaSiFalla(videoUrl);
             throw e;
         }
@@ -108,20 +118,43 @@ public class ServicioService implements GestionServicios {
     @Override
     @Transactional
     public ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen,
-                                                       byte[] video, String nombreVideo) {
+                                                       byte[] video, String nombreVideo,
+                                                       List<byte[]> fotos, List<String> nombresFotos) {
         Servicio servicio = servicios.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
-        String imagenAnterior = servicio.getImagenUrl();
+        List<FotoNueva> fotosNuevas = fotosNuevas(imagen, nombreImagen, fotos, nombresFotos);
+        validarMediosNuevos(fotosNuevas, video);
+        boolean reemplazaFotos = !fotosNuevas.isEmpty();
+        boolean reemplazaVideo = video != null && video.length > 0;
+        List<String> fotosAnteriores = servicio.getFotoUrls();
         String videoAnterior = servicio.getVideoUrl();
-        String nuevaImagen = guardarFotoSiPresente(imagen, nombreImagen);
-        String nuevoVideo = guardarVideoSiPresente(video, nombreVideo);
+        List<String> urlsFotosNuevas = new ArrayList<>();
+        String nuevoVideo = null;
         try {
+            for (FotoNueva foto : fotosNuevas) {
+                urlsFotosNuevas.add(media.guardarFoto(foto.contenido(), foto.nombre()));
+            }
+            if (reemplazaVideo) {
+                nuevoVideo = media.guardarVideo(video, nombreVideo);
+            }
+            String imagenFinal = servicio.getImagenUrl();
+            String videoFinal = videoAnterior;
+            if (reemplazaFotos) {
+                servicio.limpiarFotos();
+                agregarFotos(servicio, urlsFotosNuevas);
+                imagenFinal = urlsFotosNuevas.get(0);
+                videoFinal = null;
+            } else if (reemplazaVideo) {
+                servicio.limpiarFotos();
+                imagenFinal = null;
+                videoFinal = nuevoVideo;
+            }
             servicio.actualizar(
                     datos.nombre().trim(),
                     normalizarOpcional(datos.descripcion()),
                     normalizarOpcional(datos.incluye()),
-                    nuevaImagen != null ? nuevaImagen : imagenAnterior,
-                    nuevoVideo != null ? nuevoVideo : videoAnterior,
+                    imagenFinal,
+                    videoFinal,
                     datos.precio(),
                     datos.orden() == null ? servicio.getOrden() : datos.orden(),
                     datos.activo() == null ? servicio.isActivo() : datos.activo());
@@ -129,15 +162,15 @@ public class ServicioService implements GestionServicios {
                 servicio.reemplazarOpciones(crearOpciones(datos.opciones()));
             }
             Servicio guardado = servicios.save(servicio);
-            if (nuevaImagen != null) {
-                eliminarMediaTrasCommit(imagenAnterior);
-            }
-            if (nuevoVideo != null) {
-                eliminarMediaTrasCommit(videoAnterior);
+            if (reemplazaFotos || reemplazaVideo) {
+                fotosAnteriores.forEach(this::eliminarMediaTrasCommit);
+                if (videoAnterior != null) {
+                    eliminarMediaTrasCommit(videoAnterior);
+                }
             }
             return toDetalle(guardado, false);
         } catch (RuntimeException e) {
-            eliminarMediaNuevaSiFalla(nuevaImagen);
+            urlsFotosNuevas.forEach(this::eliminarMediaNuevaSiFalla);
             eliminarMediaNuevaSiFalla(nuevoVideo);
             throw e;
         }
@@ -152,12 +185,61 @@ public class ServicioService implements GestionServicios {
         servicios.save(servicio);
     }
 
+    private record FotoNueva(byte[] contenido, String nombre) {
+    }
+
+    private List<FotoNueva> fotosNuevas(byte[] imagen, String nombreImagen,
+                                       List<byte[]> fotos, List<String> nombresFotos) {
+        List<FotoNueva> resultado = new ArrayList<>();
+        if (fotos != null && !fotos.isEmpty()) {
+            for (int i = 0; i < fotos.size(); i++) {
+                byte[] contenido = fotos.get(i);
+                if (contenido == null || contenido.length == 0) {
+                    continue;
+                }
+                resultado.add(new FotoNueva(contenido, nombreFoto(nombresFotos, i)));
+            }
+        } else if (imagen != null && imagen.length > 0) {
+            resultado.add(new FotoNueva(imagen, nombreImagen));
+        }
+        if (resultado.size() > MAX_FOTOS_SERVICIO) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Máximo 3 fotos por servicio");
+        }
+        return resultado;
+    }
+
+    private void validarMediosNuevos(List<FotoNueva> fotos, byte[] video) {
+        if (!fotos.isEmpty() && video != null && video.length > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El servicio puede tener video o fotos, no ambos");
+        }
+    }
+
+    private String nombreFoto(List<String> nombresFotos, int indice) {
+        if (nombresFotos != null && indice < nombresFotos.size()) {
+            String nombre = nombresFotos.get(indice);
+            if (nombre != null && !nombre.isBlank()) {
+                return nombre;
+            }
+        }
+        return "foto-" + (indice + 1) + ".jpg";
+    }
+
+    private void agregarFotos(Servicio servicio, List<String> urls) {
+        for (int i = 0; i < urls.size(); i++) {
+            servicio.agregarFoto(new ServicioFoto(urls.get(i), i));
+        }
+    }
+
     private List<ServicioOpcion> crearOpciones(List<OpcionRequest> datos) {
         if (datos == null) {
             return new ArrayList<>();
         }
         List<ServicioOpcion> opciones = new ArrayList<>();
         for (OpcionRequest opcion : datos) {
+            if (opcion == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La opción es inválida");
+            }
             opciones.add(new ServicioOpcion(
                     opcion.nombre().trim(),
                     normalizarOpcional(opcion.descripcion()),
@@ -237,7 +319,8 @@ public class ServicioService implements GestionServicios {
                 servicio.getOrden(),
                 servicio.isActivo(),
                 toOpciones(servicio, soloActivas),
-                publicacionesDto);
+                publicacionesDto,
+                servicio.getFotoUrls());
     }
 
     private List<OpcionResponse> toOpciones(Servicio servicio, boolean soloActivas) {
@@ -260,7 +343,8 @@ public class ServicioService implements GestionServicios {
                 s.getVideoUrl(),
                 s.getOrden(),
                 s.isActivo(),
-                toOpciones(s, soloActivas));
+                toOpciones(s, soloActivas),
+                s.getFotoUrls());
     }
 
 }

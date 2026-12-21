@@ -17,10 +17,12 @@ public interface GestionServicios {
     List<ServicioResumenResponse> listarServiciosAdmin();
 
     ServicioDetalleResponse crearServicio(ServicioRequest datos, byte[] imagen, String nombreImagen,
-                                          byte[] video, String nombreVideo);
+                                          byte[] video, String nombreVideo,
+                                          List<byte[]> fotos, List<String> nombresFotos);
 
     ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen,
-                                               byte[] video, String nombreVideo);
+                                               byte[] video, String nombreVideo,
+                                               List<byte[]> fotos, List<String> nombresFotos);
 
     void desactivarServicio(UUID id);
 }

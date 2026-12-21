@@ -65,7 +65,6 @@ class CatalogoAdminTest {
 
         MvcResult result = mockMvc.perform(multipart("/api/servicios")
                         .file(datosJson(datos))
-                        .file(imagen("foto.png"))
                         .file(video("demo.mp4"))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
@@ -81,6 +80,53 @@ class CatalogoAdminTest {
         String id = JsonPath.read(body, "$.id");
         assertThat(result.getResponse().getHeader("Location")).startsWith("/api/servicios/");
         assertThat(servicioRepository.findById(UUID.fromString(id))).isPresent();
+    }
+
+    @Test
+    void crearServicioConFotosDevuelveFotoUrls() throws Exception {
+        String datos = "{\"nombre\":\"Facial con fotos\",\"precio\":20}";
+
+        MvcResult result = mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson(datos))
+                        .file(foto("fotos", "uno.png"))
+                        .file(foto("fotos", "dos.png"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fotoUrls.length()").value(2))
+                .andExpect(jsonPath("$.imagenUrl").isNotEmpty())
+                .andExpect(jsonPath("$.videoUrl").doesNotExist())
+                .andReturn();
+
+        String id = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+        assertThat(servicioRepository.findById(UUID.fromString(id))).isPresent();
+    }
+
+    @Test
+    void crearServicioConMasDeTresFotosDevuelve400() throws Exception {
+        var peticion = multipart("/api/servicios")
+                .file(datosJson("{\"nombre\":\"Facial\",\"precio\":10}"))
+                .with(csrf())
+                .with(user("mely").roles("ADMIN"));
+        for (int i = 1; i <= 4; i++) {
+            peticion.file(foto("fotos", "foto" + i + ".png"));
+        }
+
+        mockMvc.perform(peticion)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("Máximo 3 fotos por servicio"));
+    }
+
+    @Test
+    void crearServicioConFotosYVideoDevuelve400() throws Exception {
+        mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson("{\"nombre\":\"Facial\",\"precio\":10}"))
+                        .file(foto("fotos", "uno.png"))
+                        .file(video("demo.mp4"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("El servicio puede tener video o fotos, no ambos"));
     }
 
     @Test
@@ -168,7 +214,6 @@ class CatalogoAdminTest {
 
         mockMvc.perform(multipartPut("/api/servicios/{id}", servicio.getId())
                         .file(datosJson(datos))
-                        .file(imagen("nueva.png"))
                         .file(video("nuevo.mp4"))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
@@ -309,7 +354,11 @@ class CatalogoAdminTest {
     }
 
     private MockMultipartFile imagen(String nombre) throws Exception {
-        return new MockMultipartFile("imagen", nombre, "image/png", fotoPng());
+        return foto("imagen", nombre);
+    }
+
+    private MockMultipartFile foto(String parte, String nombre) throws Exception {
+        return new MockMultipartFile(parte, nombre, "image/png", fotoPng());
     }
 
     private MockMultipartFile video(String nombre) {

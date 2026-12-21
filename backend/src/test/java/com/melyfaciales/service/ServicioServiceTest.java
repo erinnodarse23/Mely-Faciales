@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.melyfaciales.domain.Servicio;
+import com.melyfaciales.domain.ServicioFoto;
 import com.melyfaciales.domain.ServicioOpcion;
 import com.melyfaciales.dto.request.OpcionRequest;
 import com.melyfaciales.dto.request.ServicioRequest;
@@ -19,6 +20,7 @@ import com.melyfaciales.infrastructure.MediaStorage;
 import com.melyfaciales.repository.PublicacionRepository;
 import com.melyfaciales.repository.ServicioRepository;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -130,23 +132,94 @@ class ServicioServiceTest {
     }
 
     @Test
-    void crearConMediaYOpcionesGuardaTodo() {
+    void crearConFotosYOpcionesGuardaTodo() {
         when(media.guardarFoto(any(), any())).thenReturn("fotos/nueva.png");
-        when(media.guardarVideo(any(), any())).thenReturn("videos/nuevo.mp4");
         when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
 
         ServicioRequest datos = new ServicioRequest("Facial", "Desc", "Incluye", new BigDecimal("30.00"),
                 1, true, List.of(new OpcionRequest("Limpieza", "d", "i", 0, true)));
-        ServicioDetalleResponse creado = service.crearServicio(datos, new byte[]{1}, "f.png",
-                new byte[]{1}, "v.mp4");
+        ServicioDetalleResponse creado = service.crearServicio(datos, null, null, null, null,
+                List.of(new byte[]{1}), List.of("f.png"));
 
         assertEquals("fotos/nueva.png", creado.imagenUrl());
-        assertEquals("videos/nuevo.mp4", creado.videoUrl());
+        assertNull(creado.videoUrl());
+        assertEquals(List.of("fotos/nueva.png"), creado.fotoUrls());
         assertEquals("Incluye", creado.incluye());
         assertEquals(1, creado.opciones().size());
         verify(media).guardarFoto(any(), any());
-        verify(media).guardarVideo(any(), any());
+        verify(media, never()).guardarVideo(any(), any());
+    }
+
+    @Test
+    void crearConTresFotosGuardaTodas() {
+        when(media.guardarFoto(any(), any())).thenReturn("fotos/1.png", "fotos/2.png", "fotos/3.png");
+        when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
+
+        ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("30.00"), 1, true, List.of());
+        ServicioDetalleResponse creado = service.crearServicio(datos, null, null, null, null,
+                List.of(new byte[]{1}, new byte[]{2}, new byte[]{3}),
+                List.of("1.png", "2.png", "3.png"));
+
+        assertEquals(List.of("fotos/1.png", "fotos/2.png", "fotos/3.png"), creado.fotoUrls());
+        assertEquals("fotos/1.png", creado.imagenUrl());
+        assertNull(creado.videoUrl());
+    }
+
+    @Test
+    void crearRechazaMasDeTresFotos() {
+        ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("30.00"), 1, true, List.of());
+        List<byte[]> fotos = List.of(new byte[]{1}, new byte[]{2}, new byte[]{3}, new byte[]{4});
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> service.crearServicio(datos, null, null, null, null, fotos, List.of()));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        assertEquals("Máximo 3 fotos por servicio", ex.getReason());
+        verify(media, never()).guardarFoto(any(), any());
+        verify(servicios, never()).save(any());
+    }
+
+    @Test
+    void crearRechazaFotosYVideoJuntos() {
+        ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("30.00"), 1, true, List.of());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> service.crearServicio(datos, null, null, new byte[]{1}, "v.mp4",
+                        List.of(new byte[]{1}), List.of("f.png")));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        assertEquals("El servicio puede tener video o fotos, no ambos", ex.getReason());
+        verify(media, never()).guardarFoto(any(), any());
+        verify(media, never()).guardarVideo(any(), any());
+    }
+
+    @Test
+    void crearConVideoSoloGuardaVideo() {
+        when(media.guardarVideo(any(), any())).thenReturn("videos/nuevo.mp4");
+        when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
+
+        ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("30.00"), 1, true, List.of());
+        ServicioDetalleResponse creado = service.crearServicio(datos, null, null,
+                new byte[]{1}, "v.mp4", List.of(), List.of());
+
+        assertEquals("videos/nuevo.mp4", creado.videoUrl());
+        assertNull(creado.imagenUrl());
+        assertTrue(creado.fotoUrls().isEmpty());
+        verify(media, never()).guardarFoto(any(), any());
+    }
+
+    @Test
+    void crearRechazaOpcionNula() {
+        List<OpcionRequest> opciones = new ArrayList<>();
+        opciones.add(null);
+        ServicioRequest datos = new ServicioRequest("Facial", "Desc", "Incluye", new BigDecimal("30.00"),
+                1, true, opciones);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> service.crearServicio(datos, null, null, null, null, List.of(), List.of()));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        verify(servicios, never()).save(any());
     }
 
     @Test
@@ -159,14 +232,57 @@ class ServicioServiceTest {
         when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
 
         ServicioRequest datos = new ServicioRequest("Nuevo", "d2", "i2", null, null, null, null);
-        ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null, null, null);
+        ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null,
+                null, null, List.of(), List.of());
 
         assertEquals("fotos/antes.png", actualizado.imagenUrl());
         assertEquals("videos/antes.mp4", actualizado.videoUrl());
+        assertTrue(actualizado.fotoUrls().isEmpty());
         assertNull(actualizado.precio());
         assertTrue(actualizado.activo());
         verify(media, never()).guardarFoto(any(), any());
         verify(media, never()).guardarVideo(any(), any());
+    }
+
+    @Test
+    void actualizarReemplazaVideoPorFotosYLimpiaVideoAnterior() {
+        UUID id = UUID.randomUUID();
+        Servicio servicio = new Servicio("Facial", "d", "i", null, "videos/antes.mp4",
+                new BigDecimal("10.00"), 0, true);
+        when(servicios.findById(id)).thenReturn(Optional.of(servicio));
+        when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
+        when(media.guardarFoto(any(), any())).thenReturn("fotos/nueva.png");
+
+        ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("10.00"), 0, true, null);
+        ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null,
+                null, null, List.of(new byte[]{1}), List.of("nueva.png"));
+
+        assertEquals("fotos/nueva.png", actualizado.imagenUrl());
+        assertNull(actualizado.videoUrl());
+        assertEquals(List.of("fotos/nueva.png"), actualizado.fotoUrls());
+        verify(media).eliminar("videos/antes.mp4");
+    }
+
+    @Test
+    void actualizarReemplazaFotosPorVideoYLimpiaFotosAnteriores() {
+        UUID id = UUID.randomUUID();
+        Servicio servicio = new Servicio("Facial", "d", "i", "fotos/antes.png", null,
+                new BigDecimal("10.00"), 0, true);
+        servicio.agregarFoto(new ServicioFoto("fotos/antes.png", 0));
+        when(servicios.findById(id)).thenReturn(Optional.of(servicio));
+        when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
+        when(media.guardarVideo(any(), any())).thenReturn("videos/nuevo.mp4");
+
+        ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("10.00"), 0, true, null);
+        ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null,
+                new byte[]{1}, "nuevo.mp4", List.of(), List.of());
+
+        assertEquals("videos/nuevo.mp4", actualizado.videoUrl());
+        assertNull(actualizado.imagenUrl());
+        assertTrue(actualizado.fotoUrls().isEmpty());
+        verify(media).eliminar("fotos/antes.png");
     }
 
     @Test

@@ -14,5 +14,6 @@ public record ServicioResumenResponse(
         String videoUrl,
         int orden,
         boolean activo,
-        List<OpcionResponse> opciones) {
+        List<OpcionResponse> opciones,
+        List<String> fotoUrls) {
 }

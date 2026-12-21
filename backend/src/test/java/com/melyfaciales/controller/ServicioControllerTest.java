@@ -38,12 +38,14 @@ class ServicioControllerTest {
         when(servicios.listarActivos()).thenReturn(List.of(new ServicioResumenResponse(
                 UUID.randomUUID(), "Facial", "d", "Incluye", new BigDecimal("10.00"),
                 "img.jpg", "video.mp4", 0, true,
-                List.of(new OpcionResponse(UUID.randomUUID(), "Limpieza", "d", "i", 0, true)))));
+                List.of(new OpcionResponse(UUID.randomUUID(), "Limpieza", "d", "i", 0, true)),
+                List.of("/media/fotos/1.png"))));
 
         mockMvc.perform(get("/api/servicios"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].nombre").value("Facial"))
                 .andExpect(jsonPath("$[0].incluye").value("Incluye"))
+                .andExpect(jsonPath("$[0].fotoUrls[0]").value("/media/fotos/1.png"))
                 .andExpect(jsonPath("$[0].opciones[0].nombre").value("Limpieza"))
                 .andExpect(jsonPath("$[1]").doesNotExist())
                 .andExpect(jsonPath("$[0].sobreMi").doesNotExist())
@@ -68,7 +70,8 @@ class ServicioControllerTest {
                 id, "Facial", "d", "Incluye", new BigDecimal("10.00"), "img.jpg", "video.mp4",
                 1, true,
                 List.of(new OpcionResponse(UUID.randomUUID(), "Limpieza", "d", "i", 0, true)),
-                List.of(new PublicacionResponse(UUID.randomUUID(), TipoPublicacion.VIDEO, "videos/x.mp4", "d"))));
+                List.of(new PublicacionResponse(UUID.randomUUID(), TipoPublicacion.VIDEO, "videos/x.mp4", "d")),
+                List.of()));
 
         mockMvc.perform(get("/api/servicios/{id}", id))
                 .andExpect(status().isOk())

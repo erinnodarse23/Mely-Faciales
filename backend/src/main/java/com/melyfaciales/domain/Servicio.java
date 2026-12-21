@@ -12,6 +12,7 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -50,6 +51,10 @@ public class Servicio {
     @OneToMany(mappedBy = "servicio", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("orden ASC")
     private List<ServicioOpcion> opciones = new ArrayList<>();
+
+    @OneToMany(mappedBy = "servicio", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("orden ASC")
+    private List<ServicioFoto> fotos = new ArrayList<>();
 
     protected Servicio() {
     }
@@ -101,6 +106,15 @@ public class Servicio {
         opcion.setServicio(this);
     }
 
+    public void agregarFoto(ServicioFoto foto) {
+        this.fotos.add(foto);
+        foto.setServicio(this);
+    }
+
+    public void limpiarFotos() {
+        this.fotos.clear();
+    }
+
     public void desactivar() {
         this.activo = false;
     }
@@ -143,5 +157,16 @@ public class Servicio {
 
     public List<ServicioOpcion> getOpciones() {
         return opciones;
+    }
+
+    public List<ServicioFoto> getFotos() {
+        return fotos;
+    }
+
+    public List<String> getFotoUrls() {
+        return fotos.stream()
+                .sorted(Comparator.comparingInt(ServicioFoto::getOrden))
+                .map(ServicioFoto::getUrl)
+                .toList();
     }
 }

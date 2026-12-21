@@ -39,7 +39,7 @@ export function DetalleServicio({ servicio, cargando, error, onCerrar, onReinten
           <>
             <p className="eyebrow">Servicio</p>
             <h2 id="detalle-titulo">{servicio.nombre}</h2>
-            <ContenidoServicio servicio={servicio} idBase={`detalle-${servicio.id}`} />
+            <ContenidoServicio servicio={servicio} idBase={`detalle-${servicio.id}`} mostrarImagen />
             <a className="btn btn-primary" href={whatsappUrl(servicio.nombre)} target="_blank" rel="noreferrer">
               Consultar por WhatsApp
             </a>

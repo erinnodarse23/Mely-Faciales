@@ -22,6 +22,7 @@ export interface ServicioResumen {
   precio: number | string | null;
   imagenUrl: string | null;
   videoUrl: string | null;
+  fotoUrls: string[];
   orden: number;
   activo: boolean;
   opciones: ServicioOpcion[];
