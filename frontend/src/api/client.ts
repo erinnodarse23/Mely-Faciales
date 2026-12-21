@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Resena, ServicioDetalle, ServicioResumen } from './types';
+import type { ApiErrorBody, Resena, SesionAdmin, ServicioDetalle, ServicioResumen } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -93,4 +93,17 @@ export async function crearResena(payload: CrearResenaPayload): Promise<Resena> 
     headers: { 'X-XSRF-TOKEN': token },
     body: form,
   });
+}
+
+export async function eliminarResena(id: string): Promise<void> {
+  const token = await csrfToken();
+  await request<void>(`/api/resenas/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+  });
+}
+
+export async function getAdminSesion(): Promise<SesionAdmin> {
+  return request<SesionAdmin>('/api/admin/sesion', { credentials: 'same-origin' });
 }

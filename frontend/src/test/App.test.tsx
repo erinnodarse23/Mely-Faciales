@@ -2,14 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../App';
-import { crearResena, getResenas, getServicio, getServicios } from '../api/client';
+import { crearResena, eliminarResena, getAdminSesion, getResenas, getServicio, getServicios } from '../api/client';
 import type { Resena, ServicioDetalle, ServicioResumen } from '../api/types';
 
 vi.mock('../api/client', () => ({
   getServicios: vi.fn(),
   getResenas: vi.fn(),
   getServicio: vi.fn(),
+  getAdminSesion: vi.fn(),
   crearResena: vi.fn(),
+  eliminarResena: vi.fn(),
 }));
 
 const serviciosVacios: ServicioResumen[] = [];
@@ -107,7 +109,9 @@ beforeEach(() => {
   vi.mocked(getServicios).mockResolvedValue(serviciosVacios);
   vi.mocked(getResenas).mockResolvedValue([]);
   vi.mocked(getServicio).mockResolvedValue(detalle);
+  vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: false });
   vi.mocked(crearResena).mockResolvedValue(resena);
+  vi.mocked(eliminarResena).mockResolvedValue(undefined);
 });
 
 describe('SPA pública de Mely Faciales', () => {
@@ -369,5 +373,42 @@ describe('SPA pública de Mely Faciales', () => {
       servicioIds: ['serv-1', 'serv-2'],
       opcionIds: ['op-1'],
     }));
+  });
+
+  it('el acceso admin queda oculto tras el nombre del pie de página', () => {
+    renderEn('/');
+    const enlace = screen.getByRole('contentinfo').querySelector('.footer-acceso');
+    expect(enlace).toHaveTextContent('Mely Faciales');
+    expect(enlace).toHaveAttribute('href', '/acceso');
+    expect(enlace).toHaveClass('footer-acceso');
+    expect(screen.queryByText(/iniciar sesión|admin|login/i)).not.toBeInTheDocument();
+  });
+
+  it('solo muestra Eliminar cuando la sesión admin está activa', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    vi.mocked(getResenas).mockResolvedValue([resena]);
+    renderEn('/resenas');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    const eliminarBoton = within(tarjeta).getByRole('button', { name: 'Eliminar' });
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.click(eliminarBoton);
+
+    await waitFor(() => expect(eliminarResena).toHaveBeenCalledWith('r1'));
+    expect(confirmar).toHaveBeenCalledTimes(1);
+    confirmar.mockRestore();
+  });
+
+  it('no elimina reseñas si se cancela la confirmación', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    vi.mocked(getResenas).mockResolvedValue([resena]);
+    renderEn('/resenas');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Eliminar' }));
+
+    expect(eliminarResena).not.toHaveBeenCalled();
+    confirmar.mockRestore();
   });
 });

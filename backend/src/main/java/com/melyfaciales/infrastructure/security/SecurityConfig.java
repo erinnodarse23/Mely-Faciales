@@ -43,7 +43,7 @@ public class SecurityConfig {
                         .csrfTokenRequestHandler(csrfHandler))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/panel").hasRole("ADMIN")
-                        .requestMatchers("/", "/acceso", "/error", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/", "/acceso", "/error", "/resenas", "/servicios", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.GET, "/media/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/servicios/*", "/api/resenas", "/api/resenas/*", "/api/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/admin/**").hasRole("ADMIN")
@@ -57,7 +57,7 @@ public class SecurityConfig {
                         .loginProcessingUrl("/acceso")
                         .usernameParameter("usuario")
                         .passwordParameter("clave")
-                        .defaultSuccessUrl("/panel", true)
+                        .defaultSuccessUrl("/resenas", true)
                         .failureUrl("/acceso?error"))
                 .logout(logout -> logout
                         .logoutUrl("/salir")

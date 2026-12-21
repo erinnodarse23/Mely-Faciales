@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getResenas, getServicios } from '../api/client';
+import { getAdminSesion, getResenas, getServicios } from '../api/client';
 import type { Resena, ServicioResumen } from '../api/types';
 import { ErrorBloque } from '../components/ErrorBloque';
 import { Resenas } from '../components/Resenas';
@@ -12,6 +12,7 @@ export function ResenasPage() {
   const [cargando, setCargando] = useState(true);
   const [actualizando, setActualizando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [esAdmin, setEsAdmin] = useState(false);
 
   const cargar = useCallback((modo: ModoCarga = 'inicial') => {
     if (modo === 'inicial') setCargando(true);
@@ -37,6 +38,12 @@ export function ResenasPage() {
 
   useEffect(() => { cargar(); }, [cargar]);
 
+  useEffect(() => {
+    getAdminSesion()
+      .then((sesion) => setEsAdmin(Boolean(sesion.autenticada)))
+      .catch(() => setEsAdmin(false));
+  }, []);
+
   const hayDatos = Boolean(resenas && servicios);
 
   return (
@@ -58,6 +65,7 @@ export function ResenasPage() {
           <Resenas
             items={resenas}
             servicios={servicios}
+            esAdmin={esAdmin}
             onPublicada={() => cargar('actualizar')}
           />
         </>

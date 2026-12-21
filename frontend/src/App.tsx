@@ -18,7 +18,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="site-footer">
-        <p>© {new Date().getFullYear()} Mely Faciales · Hecho con cuidado</p>
+        <p>© {new Date().getFullYear()} <a href="/acceso" className="footer-acceso">Mely Faciales</a> · Hecho con cuidado</p>
       </footer>
     </>
   );

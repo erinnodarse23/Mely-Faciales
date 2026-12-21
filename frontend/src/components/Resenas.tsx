@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { crearResena } from '../api/client';
+import { crearResena, eliminarResena } from '../api/client';
 import type { Resena, ServicioResumen } from '../api/types';
 import { formatoFecha } from '../utils/formato';
 
@@ -11,6 +11,7 @@ const NOMBRE_REGEX = /^[\p{L}]+(?:[ '\-][\p{L}]+)*$/u;
 interface Props {
   items: Resena[];
   servicios: ServicioResumen[];
+  esAdmin?: boolean;
   onPublicada: () => void;
 }
 
@@ -23,7 +24,7 @@ interface Estado {
 
 const estadoInicial: Estado = { cargando: false, exito: null, error: null, campos: {} };
 
-export function Resenas({ items, servicios, onPublicada }: Props) {
+export function Resenas({ items, servicios, esAdmin = false, onPublicada }: Props) {
   const [nombre, setNombre] = useState('');
   const [apellido, setApellido] = useState('');
   const [servicioIds, setServicioIds] = useState<string[]>([]);
@@ -36,6 +37,8 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
   const [honeypot, setHoneypot] = useState('');
   const [estado, setEstado] = useState<Estado>(estadoInicial);
   const [formularioAbierto, setFormularioAbierto] = useState(false);
+  const [errorAdmin, setErrorAdmin] = useState<string | null>(null);
+  const [eliminandoId, setEliminandoId] = useState<string | null>(null);
   const previewsRef = useRef<string[]>([]);
   const cerrarRef = useRef<HTMLButtonElement>(null);
   const exitoTimerRef = useRef<number | null>(null);
@@ -164,6 +167,20 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
     setOpcionIds((prev) => marcado ? [...prev, id] : prev.filter((actual) => actual !== id));
   };
 
+  const eliminar = async (resena: Resena) => {
+    if (!window.confirm('¿Eliminar esta reseña? Esta acción no se puede deshacer.')) return;
+    setErrorAdmin(null);
+    setEliminandoId(resena.id);
+    try {
+      await eliminarResena(resena.id);
+      onPublicada();
+    } catch (error) {
+      setErrorAdmin((error as Error).message || 'No se pudo eliminar la reseña.');
+    } finally {
+      setEliminandoId(null);
+    }
+  };
+
   const enviar = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setEstado({ ...estadoInicial, error: valido ? null : 'Revisa los campos marcados.' });
@@ -213,6 +230,8 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
         )}
       </div>
 
+      {errorAdmin && <p className="error-box" role="alert">{errorAdmin}</p>}
+
       {items.length === 0 ? (
         <p className="empty-state">Todavía no hay reseñas publicadas. ¡Puedes ser la primera!</p>
       ) : (
@@ -248,6 +267,14 @@ export function Resenas({ items, servicios, onPublicada }: Props) {
                   <h3>{nombreCompleto}</h3>
                   <p className="resena-meta">{meta.join(' · ')}</p>
                   <p>{resena.comentario}</p>
+                  {esAdmin && (
+                    <div className="resena-acciones">
+                      <button type="button" className="btn btn-outline btn-peligro" disabled={eliminandoId === resena.id}
+                              onClick={() => eliminar(resena)}>
+                        {eliminandoId === resena.id ? 'Eliminando…' : 'Eliminar'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </article>
             );

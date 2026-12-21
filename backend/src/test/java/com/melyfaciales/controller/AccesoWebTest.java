@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -59,13 +60,13 @@ class AccesoWebTest {
     }
 
     @Test
-    void loginCorrectoRedirigeAPanel() throws Exception {
+    void loginCorrectoRedirigeAResenias() throws Exception {
         mockMvc.perform(post("/acceso")
                         .with(csrf())
                         .param("usuario", "mely")
                         .param("clave", "clave-de-prueba"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/panel"));
+                .andExpect(redirectedUrl("/resenas"));
     }
 
     @Test
@@ -136,6 +137,27 @@ class AccesoWebTest {
     }
 
     @Test
+    void sesionAdminAnonimaDevuelve401Json() throws Exception {
+        mockMvc.perform(get("/api/admin/sesion"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.mensaje").value("No autenticado"));
+    }
+
+    @Test
+    void sesionAdminConUsuarioNormalDevuelve403Json() throws Exception {
+        mockMvc.perform(get("/api/admin/sesion").with(user("ana").roles("USER")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"));
+    }
+
+    @Test
+    void sesionAdminConAdminDevuelve200() throws Exception {
+        mockMvc.perform(get("/api/admin/sesion").with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.autenticada").value(true));
+    }
+
+    @Test
     void apiUuidInvalidoDevuelve400() throws Exception {
         mockMvc.perform(get("/api/servicios/no-es-uuid")).andExpect(status().isBadRequest());
     }
@@ -159,7 +181,7 @@ class AccesoWebTest {
                         .param("usuario", "mely")
                         .param("clave", "clave-de-prueba"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/panel"))
+                .andExpect(redirectedUrl("/resenas"))
                 .andReturn();
 
         org.springframework.mock.web.MockHttpSession session = (org.springframework.mock.web.MockHttpSession) login.getRequest().getSession(false);

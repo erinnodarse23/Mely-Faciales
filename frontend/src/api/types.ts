@@ -45,6 +45,10 @@ export interface Resena {
   opciones: string[];
 }
 
+export interface SesionAdmin {
+  autenticada: boolean;
+}
+
 export interface ApiErrorBody {
   mensaje?: string;
   campos?: Record<string, string>;
