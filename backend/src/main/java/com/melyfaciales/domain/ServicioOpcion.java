@@ -53,6 +53,14 @@ public class ServicioOpcion {
         this.servicio = servicio;
     }
 
+    public void actualizar(String nombre, String descripcion, String incluye, int orden, boolean activo) {
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.incluye = incluye;
+        this.orden = orden;
+        this.activo = activo;
+    }
+
     public UUID getId() {
         return id;
     }

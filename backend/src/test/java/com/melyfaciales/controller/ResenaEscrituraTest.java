@@ -35,6 +35,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -131,6 +132,76 @@ class ResenaEscrituraTest {
                 "SELECT COUNT(*) FROM resena_opciones WHERE resena_id = ?", Integer.class, id);
         assertThat(filasServicios).isEqualTo(2);
         assertThat(filasOpciones).isEqualTo(1);
+    }
+
+    @Test
+    void editarServicioConOpcionReferenciadaConservaElMismoId() throws Exception {
+        UUID resenaId = publicarResenaConOpcion();
+
+        MvcResult result = mockMvc.perform(multipartPut("/api/servicios/{id}", servicioConOpcionesId)
+                        .file(datosServicioConOpcion(opcionId, "Piel grasa editable", true))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.opciones[0].id").value(opcionId.toString()))
+                .andExpect(jsonPath("$.opciones[0].nombre").value("Piel grasa editable"))
+                .andReturn();
+
+        assertThat(result.getResponse().getContentAsString()).contains(opcionId.toString());
+        Integer filas = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM resena_opciones WHERE resena_id = ? AND opcion_id = ?",
+                Integer.class, resenaId, opcionId);
+        assertThat(filas).isEqualTo(1);
+        mockMvc.perform(get("/api/resenas/{id}", resenaId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.opciones[0]").value("Piel grasa editable"));
+    }
+
+    @Test
+    void editarServicioDesactivaOpcionReferenciadaSinBorrarla() throws Exception {
+        UUID resenaId = publicarResenaConOpcion();
+
+        mockMvc.perform(multipartPut("/api/servicios/{id}", servicioConOpcionesId)
+                        .file(datosServicioConOpcion(opcionId, "Piel grasa", false))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.opciones[0].id").value(opcionId.toString()))
+                .andExpect(jsonPath("$.opciones[0].activo").value(false));
+
+        Integer filasServicio = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM servicio_opciones WHERE id = ?", Integer.class, opcionId);
+        Integer filasResena = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM resena_opciones WHERE resena_id = ? AND opcion_id = ?",
+                Integer.class, resenaId, opcionId);
+        assertThat(filasServicio).isEqualTo(1);
+        assertThat(filasResena).isEqualTo(1);
+
+        mockMvc.perform(get("/api/servicios/{id}", servicioConOpcionesId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.opciones.length()").value(0));
+
+        mockMvc.perform(get("/api/admin/servicios/{id}", servicioConOpcionesId)
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.opciones.length()").value(1))
+                .andExpect(jsonPath("$.opciones[0].id").value(opcionId.toString()))
+                .andExpect(jsonPath("$.opciones[0].activo").value(false));
+    }
+
+    @Test
+    void editarServicioConOpcionDeOtroServicioDevuelve400() throws Exception {
+        Servicio otro = new Servicio("Otro tratamiento", "desc", null, null, true);
+        otro.agregarOpcion(new ServicioOpcion("Otra opcion", "d", null, 0, true));
+        servicioRepository.saveAndFlush(otro);
+        UUID opcionAjena = otro.getOpciones().get(0).getId();
+
+        mockMvc.perform(multipartPut("/api/servicios/{id}", servicioConOpcionesId)
+                        .file(datosServicioConOpcion(opcionAjena, "Piel grasa", true))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("La opción no pertenece al servicio"));
     }
 
     @Test
@@ -419,6 +490,36 @@ class ResenaEscrituraTest {
 
     private String uuids(List<UUID> ids) {
         return ids.stream().map(id -> "\"" + id + "\"").collect(java.util.stream.Collectors.joining(",", "[", "]"));
+    }
+
+    private UUID publicarResenaConOpcion() throws Exception {
+        MvcResult result = mockMvc.perform(multipart("/api/resenas")
+                        .file(datos("Ana", "Ruiz", List.of(servicioConOpcionesId), List.of(opcionId),
+                                5, "Excelente", ""))
+                        .with(csrf()))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return UUID.fromString(JsonPath.read(result.getResponse().getContentAsString(), "$.id"));
+    }
+
+    private MockMultipartFile datosServicioConOpcion(UUID idOpcion, String nombre, boolean activo) {
+        String json = """
+                {"nombre":"Tratamientos Extra","descripcion":"desc","incluye":null,
+                 "precio":10,"orden":0,"activo":true,
+                 "opciones":[{"id":"%s","nombre":"%s","descripcion":"d2","incluye":"i2",
+                              "orden":0,"activo":%b}]}
+                """.formatted(idOpcion, nombre, activo);
+        return new MockMultipartFile("datos", "", MediaType.APPLICATION_JSON_VALUE,
+                json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private MockMultipartHttpServletRequestBuilder multipartPut(String urlTemplate, Object... uriVars) {
+        MockMultipartHttpServletRequestBuilder builder = multipart(urlTemplate, uriVars);
+        builder.with(request -> {
+            request.setMethod("PUT");
+            return request;
+        });
+        return builder;
     }
 
     private MockMultipartFile fotoValida(String nombre) throws Exception {

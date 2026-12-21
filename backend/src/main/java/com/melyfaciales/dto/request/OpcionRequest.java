@@ -5,8 +5,11 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.UUID;
 
 public record OpcionRequest(
+        UUID id,
+
         @NotBlank(message = "El nombre de la opción es obligatorio")
         @Size(min = 2, max = 120, message = "El nombre de la opción debe tener entre 2 y 120 caracteres")
         @Pattern(regexp = "^[\\p{L}]+(?:[ '\\-][\\p{L}]+)*$", message = "El nombre de la opción solo puede contener letras, espacios, apóstrofe o guion")

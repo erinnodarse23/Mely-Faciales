@@ -15,7 +15,11 @@ import com.melyfaciales.repository.PublicacionRepository;
 import com.melyfaciales.repository.ServicioRepository;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -159,7 +163,7 @@ public class ServicioService implements GestionServicios {
                     datos.orden() == null ? servicio.getOrden() : datos.orden(),
                     datos.activo() == null ? servicio.isActivo() : datos.activo());
             if (datos.opciones() != null) {
-                servicio.reemplazarOpciones(crearOpciones(datos.opciones()));
+                sincronizarOpciones(servicio, datos.opciones());
             }
             Servicio guardado = servicios.save(servicio);
             if (reemplazaFotos || reemplazaVideo) {
@@ -248,6 +252,42 @@ public class ServicioService implements GestionServicios {
                     opcion.activo() == null || opcion.activo()));
         }
         return opciones;
+    }
+
+    private void sincronizarOpciones(Servicio servicio, List<OpcionRequest> datos) {
+        Map<UUID, ServicioOpcion> actuales = new HashMap<>();
+        for (ServicioOpcion opcion : servicio.getOpciones()) {
+            if (opcion.getId() != null) {
+                actuales.put(opcion.getId(), opcion);
+            }
+        }
+        Set<UUID> enviadas = new HashSet<>();
+        for (OpcionRequest opcion : datos) {
+            if (opcion == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La opción es inválida");
+            }
+            String nombre = opcion.nombre().trim();
+            String descripcion = normalizarOpcional(opcion.descripcion());
+            String incluye = normalizarOpcional(opcion.incluye());
+            int orden = opcion.orden() == null ? 0 : opcion.orden();
+            boolean activo = opcion.activo() == null || opcion.activo();
+            if (opcion.id() != null) {
+                ServicioOpcion actual = actuales.get(opcion.id());
+                if (actual == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La opción no pertenece al servicio");
+                }
+                actual.actualizar(nombre, descripcion, incluye, orden, activo);
+                enviadas.add(opcion.id());
+            } else {
+                servicio.agregarOpcion(new ServicioOpcion(nombre, descripcion, incluye, orden, activo));
+            }
+        }
+        actuales.forEach((id, opcion) -> {
+            if (!enviadas.contains(id)) {
+                opcion.actualizar(opcion.getNombre(), opcion.getDescripcion(), opcion.getIncluye(),
+                        opcion.getOrden(), false);
+            }
+        });
     }
 
     private String guardarFotoSiPresente(byte[] archivo, String nombre) {

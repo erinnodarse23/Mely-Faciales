@@ -27,6 +27,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 class ServicioServiceTest {
@@ -138,7 +139,7 @@ class ServicioServiceTest {
         when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
 
         ServicioRequest datos = new ServicioRequest("Facial", "Desc", "Incluye", new BigDecimal("30.00"),
-                1, true, List.of(new OpcionRequest("Limpieza", "d", "i", 0, true)));
+                1, true, List.of(new OpcionRequest(null, "Limpieza", "d", "i", 0, true)));
         ServicioDetalleResponse creado = service.crearServicio(datos, null, null, null, null,
                 List.of(new byte[]{1}), List.of("f.png"));
 
@@ -283,6 +284,26 @@ class ServicioServiceTest {
         assertNull(actualizado.imagenUrl());
         assertTrue(actualizado.fotoUrls().isEmpty());
         verify(media).eliminar("fotos/antes.png");
+    }
+
+    @Test
+    void actualizarDesactivaOpcionesAusentesDelPayload() {
+        UUID id = UUID.randomUUID();
+        Servicio servicio = new Servicio("Facial", "d", "i", null, null, null, 0, true);
+        ServicioOpcion opcion = new ServicioOpcion("Manual", "d", "i", 0, true);
+        ReflectionTestUtils.setField(opcion, "id", UUID.randomUUID());
+        servicio.agregarOpcion(opcion);
+        when(servicios.findById(id)).thenReturn(Optional.of(servicio));
+        when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
+
+        ServicioRequest datos = new ServicioRequest("Facial", "d", "i", null, null, null, List.of());
+        ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null,
+                null, null, List.of(), List.of());
+
+        assertEquals(1, actualizado.opciones().size());
+        assertTrue(!actualizado.opciones().get(0).activo());
+        assertEquals("Manual", actualizado.opciones().get(0).nombre());
     }
 
     @Test

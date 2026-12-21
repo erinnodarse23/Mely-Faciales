@@ -81,7 +81,7 @@ class ValidacionRequestTest {
     void demasiadasOpcionesEsInvalido() {
         List<OpcionRequest> opciones = new ArrayList<>();
         for (int i = 0; i < 51; i++) {
-            opciones.add(new OpcionRequest("Opcion " + i, "d", "i", i, true));
+            opciones.add(new OpcionRequest(null, "Opcion " + i, "d", "i", i, true));
         }
         ServicioRequest req = new ServicioRequest("Facial", "d", "i", new BigDecimal("10.00"), 0, true, opciones);
         assertTrue(tieneViolacion(req, "opciones"));
@@ -107,19 +107,19 @@ class ValidacionRequestTest {
 
     @Test
     void opcionNombreConSimboloEsInvalido() {
-        OpcionRequest req = new OpcionRequest("Manual!", "d", "i", 0, true);
+        OpcionRequest req = new OpcionRequest(null, "Manual!", "d", "i", 0, true);
         assertTrue(tieneViolacion(req, "nombre"));
     }
 
     @Test
     void opcionNombreMuyCortoEsInvalido() {
-        OpcionRequest req = new OpcionRequest("M", "d", "i", 0, true);
+        OpcionRequest req = new OpcionRequest(null, "M", "d", "i", 0, true);
         assertTrue(tieneViolacion(req, "nombre"));
     }
 
     @Test
     void opcionOrdenFueraDeRangoEsInvalido() {
-        OpcionRequest req = new OpcionRequest("Manual", "d", "i", -1, true);
+        OpcionRequest req = new OpcionRequest(null, "Manual", "d", "i", -1, true);
         assertTrue(tieneViolacion(req, "orden"));
     }
 
