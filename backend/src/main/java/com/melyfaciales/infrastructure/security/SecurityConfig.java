@@ -1,16 +1,23 @@
 package com.melyfaciales.infrastructure.security;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Arrays;
 import java.util.List;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
@@ -29,6 +36,17 @@ public class SecurityConfig {
                                             ApiAccessDeniedHandler apiAccessDeniedHandler) throws Exception {
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null);
+
+        VolverAuthenticationSuccessHandler loginExitoso = new VolverAuthenticationSuccessHandler();
+        AuthenticationFailureHandler loginFallido = (request, response, exception) -> {
+            String volver = DestinoVolver.desdeParametro(request.getParameter("volver"), request.getContextPath());
+            String destino = "/acceso?error";
+            if (!"/".equals(volver)) {
+                destino += "&volver=" + URLEncoder.encode(volver, StandardCharsets.UTF_8);
+            }
+            response.setStatus(HttpServletResponse.SC_FOUND);
+            response.setHeader(HttpHeaders.LOCATION, destino);
+        };
 
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
@@ -58,11 +76,11 @@ public class SecurityConfig {
                         .loginProcessingUrl("/acceso")
                         .usernameParameter("usuario")
                         .passwordParameter("clave")
-                        .defaultSuccessUrl("/resenas", true)
-                        .failureUrl("/acceso?error"))
+                        .successHandler(loginExitoso)
+                        .failureHandler(loginFallido))
                 .logout(logout -> logout
                         .logoutUrl("/salir")
-                        .logoutSuccessUrl("/acceso?salir"));
+                        .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)));
         return http.build();
     }
 
