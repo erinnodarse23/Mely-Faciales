@@ -3,6 +3,7 @@ package com.melyfaciales.controller;
 import com.melyfaciales.dto.request.CrearResenaRequest;
 import com.melyfaciales.dto.response.ResenaResponse;
 import com.melyfaciales.service.GestionResenas;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.net.URI;
@@ -43,7 +44,8 @@ public class ResenaController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResenaResponse> publicar(
             @RequestPart("datos") @Valid CrearResenaRequest datos,
-            @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos) throws IOException {
+            @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos,
+            HttpServletRequest request) throws IOException {
         List<byte[]> contenidos = new ArrayList<>();
         List<String> nombres = new ArrayList<>();
         if (fotos != null) {
@@ -55,7 +57,7 @@ public class ResenaController {
                 nombres.add(foto.getOriginalFilename());
             }
         }
-        ResenaResponse creada = resenas.publicar(datos, contenidos, nombres);
+        ResenaResponse creada = resenas.publicar(datos, contenidos, nombres, request.getRemoteAddr());
         return ResponseEntity.created(URI.create("/api/resenas/" + creada.id())).body(creada);
     }
 

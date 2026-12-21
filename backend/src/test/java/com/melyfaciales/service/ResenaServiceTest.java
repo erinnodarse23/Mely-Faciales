@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -21,10 +23,12 @@ import com.melyfaciales.infrastructure.MediaStorage;
 import com.melyfaciales.repository.ResenaRepository;
 import com.melyfaciales.repository.ServicioOpcionRepository;
 import com.melyfaciales.repository.ServicioRepository;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -76,13 +80,16 @@ class ResenaServiceTest {
         when(servicios.findById(servicioId)).thenReturn(Optional.of(s));
         when(media.guardarFoto(any(), any())).thenReturn("/media/fotos/1.png", "/media/fotos/2.png");
         when(repo.save(any(Resena.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(repo.existsByEstadoAndHuellaPersona(eq(EstadoResena.PUBLICADA), anyString())).thenReturn(false);
+        when(repo.countByIpEnvioAndFechaAfter(eq("127.0.0.1"), any(Instant.class))).thenReturn(0L);
 
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(servicioId), List.of(),
                 5, "Excelente", "");
         ResenaResponse dto = new ResenaService(repo, servicios, opciones, media).publicar(
                 req,
                 List.of(new byte[] {1}, new byte[] {2}),
-                List.of("uno.png", "dos.png"));
+                List.of("uno.png", "dos.png"),
+                "127.0.0.1");
 
         assertEquals("Ana", dto.nombreClienta());
         assertEquals("Ruiz", dto.apellidoCliente());
@@ -91,7 +98,10 @@ class ResenaServiceTest {
         assertTrue(dto.opciones().isEmpty());
         assertEquals(List.of("/media/fotos/1.png", "/media/fotos/2.png"), dto.fotoUrls());
         verify(media, times(2)).guardarFoto(any(), any());
-        verify(repo).save(any(Resena.class));
+        ArgumentCaptor<Resena> captor = ArgumentCaptor.forClass(Resena.class);
+        verify(repo).save(captor.capture());
+        assertEquals("127.0.0.1", captor.getValue().getIpEnvio());
+        assertEquals(64, captor.getValue().getHuellaPersona().length());
     }
 
     @Test
@@ -102,15 +112,17 @@ class ResenaServiceTest {
         UUID servicioId = UUID.randomUUID();
         when(servicios.findById(servicioId)).thenReturn(Optional.of(new Servicio("Facial", "d", null, null, true)));
         when(repo.save(any(Resena.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(repo.existsByEstadoAndHuellaPersona(eq(EstadoResena.PUBLICADA), anyString())).thenReturn(false);
 
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(servicioId), List.of(),
                 5, "Excelente", "");
         ResenaResponse dto = new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media)
-                .publicar(req, List.of(), List.of());
+                .publicar(req, List.of(), List.of(), null);
 
         assertTrue(dto.fotoUrls().isEmpty());
         verify(media, never()).guardarFoto(any(), any());
         verify(repo).save(any(Resena.class));
+        verify(repo, never()).countByIpEnvioAndFechaAfter(anyString(), any(Instant.class));
     }
 
     @Test
@@ -140,10 +152,11 @@ class ResenaServiceTest {
         when(servicios.findById(idDos)).thenReturn(Optional.of(dos));
         when(opciones.findAllById(List.of(idOpcion))).thenReturn(List.of(opcion));
         when(repo.save(any(Resena.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(repo.existsByEstadoAndHuellaPersona(eq(EstadoResena.PUBLICADA), anyString())).thenReturn(false);
 
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(idUno, idDos),
                 List.of(idOpcion), 5, "Excelente", "");
-        ResenaResponse dto = new ResenaService(repo, servicios, opciones, media).publicar(req, List.of(), List.of());
+        ResenaResponse dto = new ResenaService(repo, servicios, opciones, media).publicar(req, List.of(), List.of(), "127.0.0.1");
 
         assertEquals(List.of("Limpieza", "Masajes"), dto.servicios());
         assertEquals(List.of("Manual"), dto.opciones());
@@ -162,7 +175,8 @@ class ResenaServiceTest {
                 () -> new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media).publicar(
                         req,
                         List.of(new byte[] {1}, new byte[] {1}, new byte[] {1}, new byte[] {1}),
-                        List.of("1.png", "2.png", "3.png", "4.png")));
+                        List.of("1.png", "2.png", "3.png", "4.png"),
+                        "127.0.0.1"));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
         assertEquals("Máximo 3 fotos por reseña", error.getReason());
@@ -178,7 +192,7 @@ class ResenaServiceTest {
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> new ResenaService(repo, mock(ServicioRepository.class),
-                        mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of()));
+                        mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of(), "127.0.0.1"));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
         verify(repo, never()).save(any());
@@ -193,12 +207,13 @@ class ResenaServiceTest {
         Servicio s = new Servicio("Tratamientos Extra", "d", null, null, true);
         s.agregarOpcion(new ServicioOpcion("Piel grasa", null, null, 0, true));
         when(servicios.findById(servicioId)).thenReturn(Optional.of(s));
+        when(repo.existsByEstadoAndHuellaPersona(eq(EstadoResena.PUBLICADA), anyString())).thenReturn(false);
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(servicioId), List.of(),
                 5, "Excelente", "");
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media)
-                        .publicar(req, List.of(), List.of()));
+                        .publicar(req, List.of(), List.of(), "127.0.0.1"));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
         assertEquals("Selecciona una opción para Tratamientos Extra", error.getReason());
@@ -222,11 +237,12 @@ class ResenaServiceTest {
         when(opcion.isActivo()).thenReturn(true);
         when(servicios.findById(servicioId)).thenReturn(Optional.of(seleccionado));
         when(opciones.findAllById(List.of(opcionId))).thenReturn(List.of(opcion));
+        when(repo.existsByEstadoAndHuellaPersona(eq(EstadoResena.PUBLICADA), anyString())).thenReturn(false);
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(servicioId),
                 List.of(opcionId), 5, "Excelente", "");
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, servicios, opciones, media).publicar(req, List.of(), List.of()));
+                () -> new ResenaService(repo, servicios, opciones, media).publicar(req, List.of(), List.of(), "127.0.0.1"));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
         assertEquals("Las opciones deben pertenecer a los servicios seleccionados", error.getReason());
@@ -242,9 +258,64 @@ class ResenaServiceTest {
 
         assertThrows(ResponseStatusException.class,
                 () -> new ResenaService(repo, mock(ServicioRepository.class),
-                        mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of()));
+                        mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of(), "127.0.0.1"));
         verify(media, never()).guardarFoto(any(), any());
         verify(repo, never()).save(any());
+    }
+
+    @Test
+    void publicarRechazaDuplicadoPorHuella() {
+        ResenaRepository repo = mock(ResenaRepository.class);
+        ServicioRepository servicios = mock(ServicioRepository.class);
+        MediaStorage media = mock(MediaStorage.class);
+        when(repo.existsByEstadoAndHuellaPersona(eq(EstadoResena.PUBLICADA), anyString())).thenReturn(true);
+        CrearResenaRequest req = new CrearResenaRequest("  Ana  ", "Ruíz  Pérez ", List.of(UUID.randomUUID()), List.of(),
+                5, "Excelente", "");
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media)
+                        .publicar(req, List.of(), List.of(), "127.0.0.1"));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        assertEquals("Solo se permite una reseña por persona.", error.getReason());
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void publicarRechazaRateLimitPorIp() {
+        ResenaRepository repo = mock(ResenaRepository.class);
+        ServicioRepository servicios = mock(ServicioRepository.class);
+        MediaStorage media = mock(MediaStorage.class);
+        when(repo.countByIpEnvioAndFechaAfter(eq("127.0.0.1"), any(Instant.class))).thenReturn(1L);
+        CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(UUID.randomUUID()), List.of(),
+                5, "Excelente", "");
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media)
+                        .publicar(req, List.of(), List.of(), "127.0.0.1"));
+
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, error.getStatusCode());
+        assertEquals("Solo se permite una reseña por persona.", error.getReason());
+        verify(repo, never()).existsByEstadoAndHuellaPersona(any(), anyString());
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void publicarConIpNulaNoAplicaRateLimit() {
+        ResenaRepository repo = mock(ResenaRepository.class);
+        ServicioRepository servicios = mock(ServicioRepository.class);
+        MediaStorage media = mock(MediaStorage.class);
+        UUID servicioId = UUID.randomUUID();
+        when(servicios.findById(servicioId)).thenReturn(Optional.of(new Servicio("Facial", "d", null, null, true)));
+        when(repo.save(any(Resena.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(repo.existsByEstadoAndHuellaPersona(eq(EstadoResena.PUBLICADA), anyString())).thenReturn(false);
+
+        CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(servicioId), List.of(),
+                5, "Excelente", "");
+        new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of(), null);
+
+        verify(repo, never()).countByIpEnvioAndFechaAfter(anyString(), any(Instant.class));
+        verify(repo).save(any(Resena.class));
     }
 
     @Test

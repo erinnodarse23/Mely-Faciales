@@ -11,7 +11,7 @@ public interface GestionResenas {
 
     ResenaResponse obtenerPublicada(UUID id);
 
-    ResenaResponse publicar(CrearResenaRequest datos, List<byte[]> fotos, List<String> nombresArchivo);
+    ResenaResponse publicar(CrearResenaRequest datos, List<byte[]> fotos, List<String> nombresArchivo, String ipEnvio);
 
     void eliminar(UUID id);
 }

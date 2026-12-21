@@ -2,6 +2,7 @@ package com.melyfaciales.repository;
 
 import com.melyfaciales.domain.EstadoResena;
 import com.melyfaciales.domain.Resena;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -11,4 +12,8 @@ public interface ResenaRepository extends JpaRepository<Resena, UUID> {
 
     @EntityGraph(attributePaths = {"servicio", "fotos", "servicios", "opciones"})
     List<Resena> findByEstadoOrderByFechaDescIdDesc(EstadoResena estado);
+
+    boolean existsByEstadoAndHuellaPersona(EstadoResena estado, String huellaPersona);
+
+    long countByIpEnvioAndFechaAfter(String ipEnvio, Instant fecha);
 }

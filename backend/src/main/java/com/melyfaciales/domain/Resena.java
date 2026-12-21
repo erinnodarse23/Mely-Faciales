@@ -60,6 +60,12 @@ public class Resena {
     @Column(name = "fecha", nullable = false)
     private Instant fecha;
 
+    @Column(name = "ip_envio", length = 45)
+    private String ipEnvio;
+
+    @Column(name = "huella_persona", length = 64)
+    private String huellaPersona;
+
     @OneToMany(mappedBy = "resena", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("orden ASC")
     private List<ResenaFoto> fotos = new ArrayList<>();
@@ -86,6 +92,11 @@ public class Resena {
 
     public void publicar() {
         this.estado = EstadoResena.PUBLICADA;
+    }
+
+    public void registrarEnvio(String ipEnvio, String huellaPersona) {
+        this.ipEnvio = ipEnvio;
+        this.huellaPersona = huellaPersona;
     }
 
     public void agregarFoto(ResenaFoto foto) {
@@ -131,6 +142,14 @@ public class Resena {
 
     public Instant getFecha() {
         return fecha;
+    }
+
+    public String getIpEnvio() {
+        return ipEnvio;
+    }
+
+    public String getHuellaPersona() {
+        return huellaPersona;
     }
 
     public List<ResenaFoto> getFotos() {

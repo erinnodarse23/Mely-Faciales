@@ -22,6 +22,7 @@ const servicioCompleto = {
   precio: 25,
   imagenUrl: null,
   videoUrl: 'videos/facial.mp4',
+  fotoUrls: [],
   orden: 2,
   activo: true,
   opciones: [
@@ -57,6 +58,15 @@ const servicioSinPrecio = {
 };
 
 const serviciosConDatos: ServicioResumen[] = [servicioCompleto, servicioSinPrecio];
+
+const servicioConFotos: ServicioResumen = {
+  ...servicioCompleto,
+  id: 'serv-3',
+  nombre: 'Facial con fotos',
+  imagenUrl: '/media/fotos/1.png',
+  videoUrl: null,
+  fotoUrls: ['/media/fotos/1.png', '/media/fotos/2.png'],
+};
 
 const detalle: ServicioDetalle = {
   ...servicioCompleto,
@@ -173,6 +183,22 @@ describe('SPA pública de Mely Faciales', () => {
     expect(within(masajes).queryByText('Consultar precio')).not.toBeInTheDocument();
     expect(within(masajes).queryByLabelText(/Video/)).not.toBeInTheDocument();
     expect(within(masajes).queryByRole('heading', { name: 'Incluye' })).not.toBeInTheDocument();
+  });
+
+  it('muestra carrusel de fotos del servicio cuando no tiene video', async () => {
+    vi.mocked(getServicios).mockResolvedValue([servicioConFotos]);
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    expect(within(tarjeta).getByRole('img', { name: 'Foto 1 de 2 de Facial con fotos' }))
+      .toHaveAttribute('src', '/media/fotos/1.png');
+    expect(within(tarjeta).getByText('1/2')).toBeInTheDocument();
+    expect(within(tarjeta).queryByLabelText('Video de Facial con fotos')).not.toBeInTheDocument();
+
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Foto siguiente' }));
+    expect(within(tarjeta).getByRole('img', { name: 'Foto 2 de 2 de Facial con fotos' }))
+      .toHaveAttribute('src', '/media/fotos/2.png');
+    expect(within(tarjeta).getByText('2/2')).toBeInTheDocument();
   });
 
   it('el detalle de servicio muestra su contenido y mantiene un solo CTA contextual', async () => {
