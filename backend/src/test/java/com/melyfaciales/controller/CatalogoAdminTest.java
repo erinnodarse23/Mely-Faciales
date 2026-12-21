@@ -103,18 +103,34 @@ class CatalogoAdminTest {
     }
 
     @Test
-    void crearServicioConMasDeTresFotosDevuelve400() throws Exception {
+    void crearServicioConDiezFotosDevuelve201() throws Exception {
         var peticion = multipart("/api/servicios")
                 .file(datosJson("{\"nombre\":\"Facial\",\"precio\":10}"))
                 .with(csrf())
                 .with(user("mely").roles("ADMIN"));
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 1; i <= 10; i++) {
+            peticion.file(foto("fotos", "foto" + i + ".png"));
+        }
+
+        mockMvc.perform(peticion)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fotoUrls.length()").value(10))
+                .andExpect(jsonPath("$.imagenUrl").isNotEmpty());
+    }
+
+    @Test
+    void crearServicioConMasDeDiezFotosDevuelve400() throws Exception {
+        var peticion = multipart("/api/servicios")
+                .file(datosJson("{\"nombre\":\"Facial\",\"precio\":10}"))
+                .with(csrf())
+                .with(user("mely").roles("ADMIN"));
+        for (int i = 1; i <= 11; i++) {
             peticion.file(foto("fotos", "foto" + i + ".png"));
         }
 
         mockMvc.perform(peticion)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensaje").value("Máximo 3 fotos por servicio"));
+                .andExpect(jsonPath("$.mensaje").value("Máximo 10 fotos por servicio"));
     }
 
     @Test

@@ -153,30 +153,39 @@ class ServicioServiceTest {
     }
 
     @Test
-    void crearConTresFotosGuardaTodas() {
-        when(media.guardarFoto(any(), any())).thenReturn("fotos/1.png", "fotos/2.png", "fotos/3.png");
+    void crearConDiezFotosGuardaTodas() {
+        List<byte[]> fotos = new ArrayList<>();
+        List<String> nombres = new ArrayList<>();
+        List<String> urls = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            fotos.add(new byte[]{(byte) i});
+            nombres.add(i + ".png");
+            urls.add("fotos/" + i + ".png");
+        }
+        when(media.guardarFoto(any(), any())).thenAnswer(inv -> "fotos/" + inv.getArgument(1));
         when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
 
         ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("30.00"), 1, true, List.of());
-        ServicioDetalleResponse creado = service.crearServicio(datos, null, null, null, null,
-                List.of(new byte[]{1}, new byte[]{2}, new byte[]{3}),
-                List.of("1.png", "2.png", "3.png"));
+        ServicioDetalleResponse creado = service.crearServicio(datos, null, null, null, null, fotos, nombres);
 
-        assertEquals(List.of("fotos/1.png", "fotos/2.png", "fotos/3.png"), creado.fotoUrls());
+        assertEquals(urls, creado.fotoUrls());
         assertEquals("fotos/1.png", creado.imagenUrl());
         assertNull(creado.videoUrl());
     }
 
     @Test
-    void crearRechazaMasDeTresFotos() {
+    void crearRechazaMasDeDiezFotos() {
         ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("30.00"), 1, true, List.of());
-        List<byte[]> fotos = List.of(new byte[]{1}, new byte[]{2}, new byte[]{3}, new byte[]{4});
+        List<byte[]> fotos = new ArrayList<>();
+        for (int i = 0; i < 11; i++) {
+            fotos.add(new byte[]{(byte) i});
+        }
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> service.crearServicio(datos, null, null, null, null, fotos, List.of()));
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
-        assertEquals("Máximo 3 fotos por servicio", ex.getReason());
+        assertEquals("Máximo 10 fotos por servicio", ex.getReason());
         verify(media, never()).guardarFoto(any(), any());
         verify(servicios, never()).save(any());
     }

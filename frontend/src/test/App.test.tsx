@@ -705,4 +705,42 @@ describe('SPA pública de Mely Faciales', () => {
     expect(await screen.findByText('Debe haber al menos una opción activa.')).toBeInTheDocument();
     expect(actualizarServicio).not.toHaveBeenCalled();
   });
+
+  it('el formulario de servicios permite hasta 10 fotos sin orden ni portada', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    renderEn('/servicios');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar servicio' }));
+    const dialog = await screen.findByRole('dialog');
+    const inputFotos = within(dialog).getByLabelText('Fotos (opcional, hasta 10)');
+
+    expect(within(dialog).queryByLabelText('Orden')).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText(/Imagen portada/)).not.toBeInTheDocument();
+
+    const diez = Array.from({ length: 10 }, (_, i) =>
+      new File(['x'], `foto${i}.jpg`, { type: 'image/jpeg' }));
+    fireEvent.change(inputFotos, { target: { files: diez } });
+    expect(within(dialog).queryByText('Máximo 10 fotos por servicio.')).not.toBeInTheDocument();
+    expect(within(dialog).getByText('10/10 fotos seleccionadas')).toBeInTheDocument();
+
+    const once = new File(['x'], 'foto11.jpg', { type: 'image/jpeg' });
+    fireEvent.change(inputFotos, { target: { files: [...diez, once] } });
+    expect(await within(dialog).findByText('Máximo 10 fotos por servicio.')).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Crear servicio' }));
+    expect(crearServicio).not.toHaveBeenCalled();
+
+    fireEvent.change(inputFotos, { target: { files: diez } });
+    expect(within(dialog).queryByText('Máximo 10 fotos por servicio.')).not.toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText('Nombre'), { target: { value: 'Facial con fotos' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Crear servicio' }));
+
+    await waitFor(() => expect(crearServicio).toHaveBeenCalledTimes(1));
+    expect(crearServicio).toHaveBeenCalledWith(expect.objectContaining({
+      nombre: 'Facial con fotos',
+      orden: 0,
+      fotos: diez,
+    }));
+    expect(vi.mocked(crearServicio).mock.calls[0][0]).not.toHaveProperty('imagen');
+  });
 });

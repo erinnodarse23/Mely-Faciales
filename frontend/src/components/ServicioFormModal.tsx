@@ -53,12 +53,11 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
   const [descripcion, setDescripcion] = useState('');
   const [incluye, setIncluye] = useState('');
   const [precio, setPrecio] = useState('');
-  const [orden, setOrden] = useState('0');
   const [activo, setActivo] = useState(true);
   const [opciones, setOpciones] = useState<OpcionForm[]>([opcionVacia(0)]);
-  const [imagen, setImagen] = useState<File | null>(null);
   const [video, setVideo] = useState<File | null>(null);
   const [fotos, setFotos] = useState<File[]>([]);
+  const [excesoFotos, setExcesoFotos] = useState(false);
   const [reemplazarFotos, setReemplazarFotos] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -69,12 +68,11 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
     setDescripcion(inicial?.descripcion ?? '');
     setIncluye(inicial?.incluye ?? '');
     setPrecio(inicial?.precio == null ? '' : String(inicial.precio));
-    setOrden(String(inicial?.orden ?? 0));
     setActivo(inicial?.activo ?? true);
     setOpciones(opcionesDesde(inicial));
-    setImagen(null);
     setVideo(null);
     setFotos([]);
+    setExcesoFotos(false);
     setReemplazarFotos(false);
     setLocalError(null);
   }, [abierto, inicial]);
@@ -115,26 +113,32 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
 
   const validarMedia = (proximoVideo: File | null, proximasFotos: File[]): string | null => {
     if (proximoVideo && proximasFotos.length > 0) return 'El servicio puede tener video o fotos, no ambos.';
-    if (proximasFotos.length > 3) return 'Máximo 3 fotos por servicio.';
+    if (proximasFotos.length > 10) return 'Máximo 10 fotos por servicio.';
     return null;
   };
 
   const onFotos = (lista: FileList | null) => {
-    const proximas = Array.from(lista ?? []).slice(0, 3);
-    setFotos(proximas);
-    if (proximas.length > 0) setVideo(null);
-    setLocalError(validarMedia(video && proximas.length > 0 ? null : video, proximas));
+    const seleccionadas = Array.from(lista ?? []);
+    setFotos(seleccionadas.slice(0, 10));
+    setExcesoFotos(seleccionadas.length > 10);
+    if (seleccionadas.length > 0) setVideo(null);
+    setLocalError(validarMedia(video && seleccionadas.length > 0 ? null : video, seleccionadas));
   };
 
   const onVideo = (archivo: File | null) => {
     setVideo(archivo);
-    if (archivo) setFotos([]);
+    if (archivo) {
+      setFotos([]);
+      setExcesoFotos(false);
+    }
     setLocalError(validarMedia(archivo, archivo ? [] : fotos));
   };
 
   const enviar = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const errorMedia = validarMedia(video, fotos);
+    const errorMedia = excesoFotos
+      ? 'Máximo 10 fotos por servicio.'
+      : validarMedia(video, fotos);
     if (errorMedia) {
       setLocalError(errorMedia);
       return;
@@ -168,10 +172,9 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
       descripcion: descripcion.trim() || null,
       incluye: tipo === 'COMUN' ? incluye.trim() || null : null,
       precio: precioValor,
-      orden: Number(orden || 0),
+      orden: inicial?.orden ?? 0,
       activo,
       opciones: tipo === 'COMUN' ? [] : opcionesLimpias,
-      imagen,
       video,
       fotos: modo === 'editar' && !reemplazarFotos ? [] : fotos,
       reemplazarFotos: modo === 'editar' ? reemplazarFotos : fotos.length > 0,
@@ -217,10 +220,6 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
               <div className="campo">
                 <label htmlFor="servicio-precio">Precio</label>
                 <input id="servicio-precio" type="number" min="0" step="0.01" value={precio} onChange={(e) => setPrecio(e.target.value)} />
-              </div>
-              <div className="campo">
-                <label htmlFor="servicio-orden">Orden</label>
-                <input id="servicio-orden" type="number" min="0" max="9999" value={orden} onChange={(e) => setOrden(e.target.value)} />
               </div>
             </div>
             <label className="reemplazar-fotos">
@@ -277,7 +276,7 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
               <input id="servicio-video" type="file" accept="video/*" onChange={(e) => onVideo(e.target.files?.[0] ?? null)} />
             </div>
             <div className="campo">
-              <label htmlFor="servicio-fotos">Fotos (opcional, hasta 3)</label>
+              <label htmlFor="servicio-fotos">Fotos (opcional, hasta 10)</label>
               {modo === 'editar' && (
                 <label className="reemplazar-fotos">
                   <input type="checkbox" checked={reemplazarFotos} onChange={(e) => setReemplazarFotos(e.target.checked)} />
@@ -285,11 +284,7 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
                 </label>
               )}
               <input id="servicio-fotos" type="file" multiple accept="image/*" onChange={(e) => onFotos(e.target.files)} />
-              {fotos.length > 0 && <p className="contador">{fotos.length}/3 fotos seleccionadas</p>}
-            </div>
-            <div className="campo">
-              <label htmlFor="servicio-imagen">Imagen portada (opcional, compatibilidad)</label>
-              <input id="servicio-imagen" type="file" accept="image/*" onChange={(e) => setImagen(e.target.files?.[0] ?? null)} />
+              {fotos.length > 0 && <p className="contador">{fotos.length}/10 fotos seleccionadas</p>}
             </div>
 
             {(localError || error) && <p className="error-box" role="alert">{localError || error}</p>}

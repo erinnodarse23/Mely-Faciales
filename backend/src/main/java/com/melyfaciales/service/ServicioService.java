@@ -34,7 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ServicioService implements GestionServicios {
 
     private static final Logger log = LoggerFactory.getLogger(ServicioService.class);
-    private static final int MAX_FOTOS_SERVICIO = 3;
+    private static final int MAX_FOTOS_SERVICIO = 10;
 
     private final ServicioRepository servicios;
     private final PublicacionRepository publicaciones;
@@ -207,7 +207,7 @@ public class ServicioService implements GestionServicios {
             resultado.add(new FotoNueva(imagen, nombreImagen));
         }
         if (resultado.size() > MAX_FOTOS_SERVICIO) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Máximo 3 fotos por servicio");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Máximo 10 fotos por servicio");
         }
         return resultado;
     }

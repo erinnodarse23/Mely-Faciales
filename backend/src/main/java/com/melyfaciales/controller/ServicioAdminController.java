@@ -94,8 +94,8 @@ public class ServicioAdminController {
 
     private void validarFotos(List<MultipartFile> fotos, MultipartFile video) {
         long total = fotos.stream().filter(foto -> !foto.isEmpty()).count();
-        if (total > 3) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Máximo 3 fotos por servicio");
+        if (total > 10) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Máximo 10 fotos por servicio");
         }
         if (total > 0 && video != null && !video.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,

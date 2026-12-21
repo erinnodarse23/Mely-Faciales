@@ -31,7 +31,7 @@ export function ContenidoServicio({ servicio, idBase, mostrarImagen = false }: P
   const precio = formatoPrecio(servicio.precio);
   const opciones = [...servicio.opciones].sort((a, b) => a.orden - b.orden);
   const fotos = mostrarImagen
-    ? (servicio.fotoUrls?.length ? servicio.fotoUrls : servicio.imagenUrl ? [servicio.imagenUrl] : []).slice(0, 3)
+    ? (servicio.fotoUrls?.length ? servicio.fotoUrls : servicio.imagenUrl ? [servicio.imagenUrl] : [])
     : [];
   const indice = Math.min(indiceFoto, Math.max(fotos.length - 1, 0));
 
