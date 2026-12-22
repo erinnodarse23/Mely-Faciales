@@ -4,6 +4,7 @@ import type { ServicioDetalle, ServicioOpcion } from '../api/types';
 import type { ServicioPayload } from '../api/client';
 
 type TipoServicio = 'COMUN' | 'CON_OPCIONES';
+type MedioServicio = 'FOTOS' | 'VIDEO';
 
 interface OpcionForm {
   id?: string;
@@ -49,6 +50,7 @@ function opcionesDesde(servicio?: ServicioDetalle | null): OpcionForm[] {
 
 export function ServicioFormModal({ abierto, modo, inicial, guardando, error, campos, onCerrar, onGuardar }: Props) {
   const [tipo, setTipo] = useState<TipoServicio>('COMUN');
+  const [medio, setMedio] = useState<MedioServicio>('FOTOS');
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [incluye, setIncluye] = useState('');
@@ -64,6 +66,7 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
   useEffect(() => {
     if (!abierto) return;
     setTipo(inicial?.opciones?.length ? 'CON_OPCIONES' : 'COMUN');
+    setMedio(inicial?.videoUrl ? 'VIDEO' : 'FOTOS');
     setNombre(inicial?.nombre ?? '');
     setDescripcion(inicial?.descripcion ?? '');
     setIncluye(inicial?.incluye ?? '');
@@ -96,6 +99,23 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
       ));
     }
     setTipo(nuevo);
+    setLocalError(null);
+  };
+
+  const cambiarMedio = (nuevo: MedioServicio) => {
+    if (nuevo === medio) return;
+    const medioGuardado: MedioServicio | null = inicial?.videoUrl
+      ? 'VIDEO'
+      : (inicial?.fotoUrls?.length || inicial?.imagenUrl ? 'FOTOS' : null);
+    if (modo === 'editar' && medioGuardado && !window.confirm(
+      '¿Cambiar el medio del servicio? Se conservarán las publicaciones anteriores.',
+    )) {
+      return;
+    }
+    setVideo(null);
+    setFotos([]);
+    setExcesoFotos(false);
+    setMedio(nuevo);
     setLocalError(null);
   };
 
@@ -264,21 +284,38 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
               </fieldset>
             )}
 
-            <div className="campo">
-              <label htmlFor="servicio-video">Video (opcional)</label>
-              <input id="servicio-video" type="file" accept="video/*" onChange={(e) => onVideo(e.target.files?.[0] ?? null)} />
-            </div>
-            <div className="campo">
-              <label htmlFor="servicio-fotos">Fotos (opcional, hasta 10)</label>
-              {modo === 'editar' && (
-                <label className="reemplazar-fotos">
-                  <input type="checkbox" checked={reemplazarFotos} onChange={(e) => setReemplazarFotos(e.target.checked)} />
-                  <span>Reemplazar fotos actuales al guardar</span>
-                </label>
-              )}
-              <input id="servicio-fotos" type="file" multiple accept="image/*" onChange={(e) => onFotos(e.target.files)} />
-              {fotos.length > 0 && <p className="contador">{fotos.length}/10 fotos seleccionadas</p>}
-            </div>
+            <fieldset className="campo">
+              <legend>Medio del servicio</legend>
+              <label className="opcion-tipo">
+                <input type="radio" name="medio-servicio" checked={medio === 'FOTOS'}
+                       onChange={() => cambiarMedio('FOTOS')} />
+                Fotos
+              </label>
+              <label className="opcion-tipo">
+                <input type="radio" name="medio-servicio" checked={medio === 'VIDEO'}
+                       onChange={() => cambiarMedio('VIDEO')} />
+                Video
+              </label>
+            </fieldset>
+            {medio === 'FOTOS' && (
+              <div className="campo">
+                <label htmlFor="servicio-fotos">Fotos (opcional, hasta 10)</label>
+                {modo === 'editar' && (
+                  <label className="reemplazar-fotos">
+                    <input type="checkbox" checked={reemplazarFotos} onChange={(e) => setReemplazarFotos(e.target.checked)} />
+                    <span>Reemplazar fotos actuales al guardar</span>
+                  </label>
+                )}
+                <input id="servicio-fotos" type="file" multiple accept="image/*" onChange={(e) => onFotos(e.target.files)} />
+                {fotos.length > 0 && <p className="contador">{fotos.length}/10 fotos seleccionadas</p>}
+              </div>
+            )}
+            {medio === 'VIDEO' && (
+              <div className="campo">
+                <label htmlFor="servicio-video">Video (opcional)</label>
+                <input id="servicio-video" type="file" accept="video/*" onChange={(e) => onVideo(e.target.files?.[0] ?? null)} />
+              </div>
+            )}
 
             {(localError || error) && <p className="error-box" role="alert">{localError || error}</p>}
             <div className="acciones-formulario">

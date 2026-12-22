@@ -719,6 +719,7 @@ describe('SPA pública de Mely Faciales', () => {
 
     expect(within(dialog).queryByLabelText('Orden')).not.toBeInTheDocument();
     expect(within(dialog).queryByLabelText(/Imagen portada/)).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Video (opcional)')).not.toBeInTheDocument();
 
     const diez = Array.from({ length: 10 }, (_, i) =>
       new File(['x'], `foto${i}.jpg`, { type: 'image/jpeg' }));
@@ -745,5 +746,59 @@ describe('SPA pública de Mely Faciales', () => {
       fotos: diez,
     }));
     expect(vi.mocked(crearServicio).mock.calls[0][0]).not.toHaveProperty('imagen');
+  });
+
+  it('el selector de medio muestra solo fotos o solo video al crear', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    renderEn('/servicios');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar servicio' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByRole('radio', { name: 'Fotos' })).toBeChecked();
+    expect(within(dialog).getByLabelText('Fotos (opcional, hasta 10)')).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Video (opcional)')).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Video' }));
+    expect(within(dialog).queryByLabelText('Fotos (opcional, hasta 10)')).not.toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Video (opcional)')).toBeInTheDocument();
+    expect(within(dialog).queryByText('Reemplazar fotos actuales al guardar')).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Fotos' }));
+    expect(within(dialog).queryByLabelText('Video (opcional)')).not.toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Fotos (opcional, hasta 10)')).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Video' }));
+    const video = new File(['x'], 'demo.mp4', { type: 'video/mp4' });
+    fireEvent.change(within(dialog).getByLabelText('Video (opcional)'), { target: { files: [video] } });
+    fireEvent.change(within(dialog).getByLabelText('Nombre'), { target: { value: 'Facial en video' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Crear servicio' }));
+
+    await waitFor(() => expect(crearServicio).toHaveBeenCalledTimes(1));
+    expect(crearServicio).toHaveBeenCalledWith(expect.objectContaining({
+      nombre: 'Facial en video',
+      fotos: [],
+      video,
+    }));
+  });
+
+  it('en edición el medio inicial se deriva del servicio y pide confirmación al cambiarlo', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByLabelText('Incluye de opción 1');
+
+    expect(within(dialog).getByRole('radio', { name: 'Video' })).toBeChecked();
+    expect(within(dialog).queryByLabelText('Fotos (opcional, hasta 10)')).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Fotos' }));
+    expect(confirmar).toHaveBeenCalledTimes(1);
+    expect(within(dialog).getByLabelText('Fotos (opcional, hasta 10)')).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Video (opcional)')).not.toBeInTheDocument();
+    confirmar.mockRestore();
   });
 });
