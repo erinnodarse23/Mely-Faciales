@@ -229,7 +229,7 @@ describe('SPA pública de Mely Faciales', () => {
     expect(within(masajes).queryByRole('heading', { name: 'Incluye' })).not.toBeInTheDocument();
   });
 
-  it('muestra carrusel de fotos del servicio cuando no tiene video', async () => {
+  it('muestra galería de fotos del servicio cuando no tiene video', async () => {
     vi.mocked(getServicios).mockResolvedValue([servicioConFotos]);
     renderEn('/servicios');
 
@@ -263,7 +263,7 @@ describe('SPA pública de Mely Faciales', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('ignora el deep link ?tratamiento y no muestra carrusel', async () => {
+  it('ignora el parámetro ?tratamiento heredado y no muestra bloque de procedimientos', async () => {
     vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/servicios?tratamiento=trat-2');
 
@@ -324,7 +324,7 @@ describe('SPA pública de Mely Faciales', () => {
     }));
   });
 
-  it('muestra nombre y apellidos juntos y el carrusel avanza por tarjeta', async () => {
+  it('muestra nombre y apellidos juntos y la galería de fotos avanza por tarjeta', async () => {
     vi.mocked(getResenas).mockResolvedValue([{
       ...resena,
       fotoUrls: ['/media/fotos/1.png', '/media/fotos/2.png', '/media/fotos/3.png'],
@@ -344,7 +344,7 @@ describe('SPA pública de Mely Faciales', () => {
     expect(within(tarjeta).getByText('1/3')).toBeInTheDocument();
   });
 
-  it('no muestra controles de carrusel cuando la reseña tiene una sola foto', async () => {
+  it('no muestra controles de galería cuando la reseña tiene una sola foto', async () => {
     vi.mocked(getResenas).mockResolvedValue([{ ...resena, fotoUrls: ['/media/fotos/1.png'] }]);
     renderEn('/resenas');
 
