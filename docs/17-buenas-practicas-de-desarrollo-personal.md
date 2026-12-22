@@ -1,11 +1,11 @@
 # Buenas prácticas de desarrollo personal
 
-> **Resumen ejecutivo.** Se adapta el PSP como marco de referencia individual para el trabajo de Erin en Mely Faciales, con Scrum como metodología única y UML como notación única. Los formularios de tiempo, defectos y tamaño, la estimación con PROBE, el valor ganado formal y las vistas de estado y secuencia se documentan como prácticas previstas: hoy solo existen la documentación y el seguimiento por tareas del sprintboard.
+> **Resumen ejecutivo.** Se adapta el PSP como marco de referencia individual para el trabajo de Erin en Mely Faciales, con Scrum como metodología única y UML como notación única. Sprint 1 cerró con código y 196 pruebas JUnit 5 más 36 pruebas Vitest en verde; los formularios de tiempo, defectos y tamaño, la estimación con PROBE, el valor ganado formal y las vistas de estado y secuencia siguen como prácticas de referencia sin datos reales registrados, junto al seguimiento por tareas del sprintboard.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.0 |
-| Estado | Sprint 1 en curso; 1-3, 4.1 y 4.2 implementadas |
+| Estado | Sprint 1 cerrado; construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 completadas; despliegue pendiente |
 | Actualizado | 2026-11-25 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -27,7 +27,7 @@ Este documento desarrolla las prácticas individuales que el documento 14 presen
 El alcance se limita a la documentación de Sprint 0. No hay tiempos reales, conteos de líneas ni registros de defectos de código: esos datos aparecerán cuando comience Sprint 1.
 
 ## 2. Disciplina personal y motivación
-La disciplina personal consiste en planificar con datos reales, medir la calidad del trabajo propio y revisar cada entrega antes de cerrarla. El proyecto aplica ya esa disciplina sobre la documentación y el código de 1-3, 4.1 y 4.2.
+La disciplina personal consiste en planificar con datos reales, medir la calidad del trabajo propio y revisar cada entrega antes de cerrarla. El proyecto aplica ya esa disciplina sobre la documentación y el código de 1-3, 4.1, 4.2, 5A, 5B y 6.
 
 | Nivel | Práctica asociada | Situación en Mely Faciales |
 |---|---|---|
@@ -35,7 +35,7 @@ La disciplina personal consiste en planificar con datos reales, medir la calidad
 | Equipo | TSP: coordinación y responsabilidad compartida | Preparado para Sprint 1; hay una sola desarrolladora y Mely como voz del negocio |
 | Organización | CMMI: proceso repetible y mejorable | Referencia para Sprint 1; sin evaluación formal |
 
-La motivación es evitar estimaciones arbitrarias y detectar problemas en la fase en que aparecen, no acumular formularios vacíos. Para lograrlo, los datos que se recojan en Sprint 1 alimentarán las estimaciones y las revisiones posteriores.
+La motivación es evitar estimaciones arbitrarias y detectar problemas en la fase en que aparecen, no acumular formularios vacíos. Para lograrlo, los datos que se recojan en sprints posteriores alimentarán las estimaciones y las revisiones.
 
 ## 3. Estructura incremental del PSP
 Los niveles se introducen de forma gradual; cada uno añade una práctica sobre el anterior y no se declara alcanzado sin la evidencia correspondiente.
@@ -51,7 +51,7 @@ Los niveles se introducen de forma gradual; cada uno añade una práctica sobre 
 | PSP3 | Desarrollo iterativo e incremental con reintegración | Preparado para Sprint 1 |
 
 ## 4. Registro de tiempo, defectos y tamaño
-El registro se organiza por fase de trabajo y usa categorías de defectos estándar para que los hallazgos sean comparables entre entregas. El tamaño se expresa en LOC con sus distintas mediciones, sin inventar valores para el código que aún no existe.
+El registro se organiza por fase de trabajo y usa categorías de defectos estándar para que los hallazgos sean comparables entre entregas. El tamaño se expresa en LOC con sus distintas mediciones, sin inventar valores de LOC no medidos sobre el código existente.
 
 | Elemento | Contenido previsto | Estado |
 |---|---|---|
@@ -111,7 +111,7 @@ Las listas de chequeo de diseño y de código se aplican antes de cerrar cada en
 | Lista de chequeo de diseño | Revisión de documentos antes de marcarlos `Done` | Aplicado de forma simplificada |
 | Lista de chequeo de código | Definición de lista para el código de Sprint 1 | Preparado para Sprint 1 |
 | Corrección en fase temprana | Cambios registrados en Git y en `CHANGELOG.md` | Aplicado en la documentación |
-| Ejecución de pruebas | Casos del documento 11, todavía no ejecutados | Referencia para Sprint 1 |
+| Ejecución de pruebas | 196 pruebas JUnit 5 y 36 pruebas Vitest en verde; casos CP del documento 11 sin ejecución registrada | Aplicado (automatización) |
 | Análisis posterior y formulario PIP | Mejora registrada en la retrospectiva del sprintboard | Aplicado de forma simplificada |
 
 La Definition of Done del sprintboard funciona hoy como lista de chequeo vigente. Las pruebas automatizadas y su ejecución forman parte de Sprint 1.
@@ -128,7 +128,7 @@ La completitud del diseño se revisa en cuatro dimensiones: estática, dinámica
 | Plantillas de especificación | Modelos usados en los documentos de análisis y diseño | Aplicado en la documentación |
 | Vistas de estado y secuencia | No incluidas en el alcance actual | Referencia para Sprint 1 |
 | Descomposición en componentes | Subsistemas y construcciones del documento 10 | Preparado para Sprint 1 |
-| Desarrollo y reintegración | Previsto para los sprints 1 y 2 | Preparado para Sprint 1 |
+| Desarrollo y reintegración | Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 reintegradas en `main`; despliegue para Sprint 2 | Aplicado |
 
 El desarrollo iterativo e incremental se alinea con Sprint 1, dedicado al backend y al frontend, y con Sprint 2, dedicado al despliegue y a las decisiones operativas.
 
@@ -145,8 +145,8 @@ El desarrollo iterativo e incremental se alinea con Sprint 1, dedicado al backen
 | Valor ganado formal | Sin umbrales numéricos aprobados | Referencia para Sprint 1 |
 | Revisiones con lista de chequeo | Definition of Done del sprintboard | Aplicado de forma simplificada |
 | Completitud de diseño | Clases, colaboraciones y construcciones en los documentos 02 a 10 | Aplicado en la documentación |
-| Desarrollo iterativo e incremental | Sprints 1 y 2 previstos | Preparado para Sprint 1 |
-| Ejecución de pruebas | Casos diseñados, no ejecutados | Referencia para Sprint 1 |
+| Desarrollo iterativo e incremental | Sprint 1 implementado (backend y frontend); Sprint 2 dedicado al despliegue | Aplicado en Sprint 1 |
+| Ejecución de pruebas | 196 pruebas JUnit 5 y 36 pruebas Vitest en verde; CP diseñados sin ejecución registrada | Aplicado (automatización) |
 
 La trazabilidad se apoya en el documento 14, que introduce el PSP de forma resumida; en el documento 15, que fija el monitoreo y la ausencia de umbrales; en el documento 16, que conserva la evidencia en Git y en el registro de cambios; y en `SPRINTBOARD.md` y `CHANGELOG.md`, que muestran el avance real.
 

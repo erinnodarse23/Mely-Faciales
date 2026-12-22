@@ -1,12 +1,12 @@
 # Patrones de diseño aplicados
 
-> **Resumen ejecutivo.** Se documentan los patrones de diseño GoF aplicados en Mely Faciales y su relación con las clases del modelo de diseño. La lectura 4.2 y la publicación/eliminación de reseñas 5A están implementadas; CRUD catálogo/UI quedan para 5B/6.
+> **Resumen ejecutivo.** Se documentan los patrones de diseño GoF aplicados en Mely Faciales y su relación con las clases del modelo de diseño. Sprint 1 cerrado con lectura 4.2, reseñas 5A, CRUD de servicios 5B y SPA 6; los PNG conservan clases históricas (`MicroServicio`, `SobreMi`) como trazabilidad de esquema.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; lectura 4.2 y reseñas 5A implementadas; CRUD catálogo/UI en 5B/6 |
-| Actualizado | 2026-12-03 |
+| Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
+| Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -26,17 +26,17 @@ Un patrón es una solución probada y reutilizable a un problema frecuente. Su u
 | Singleton | Creación | Mantener una sola instancia de servicios y repositorios | Beans de Spring con alcance singleton | RNF-06 |
 | Repository | Arquitectónico | Desacoplar el acceso a datos de JPA | `ServicioRepository`, `ResenaRepository`, `PublicacionRepository`, `MicroServicioRepository`, `SobreMiRepository` | RNF-06 |
 
-**Strategy.** Publicar con foto obligatoria condicionaría al servicio si el almacenamiento estuviera cableado; al declarar `MediaStorage` y situar a `DiscoMediaStorage` detrás de esa interfaz, el cambio de soporte no altera las reglas de `ResenaService`. Se descarta una fábrica de proveedores porque hoy solo existe uno y añadirla no resuelve un problema real; aterriza en `MediaStorage` y `DiscoMediaStorage` del `SubsistemaMedios` del documento 03.
+**Strategy.** Publicar reseñas con 0..3 fotos opcionales condicionaría al servicio si el almacenamiento estuviera cableado; al declarar `MediaStorage` y situar a `DiscoMediaStorage` detrás de esa interfaz, el cambio de soporte no altera las reglas de `ResenaService`. Se descarta una fábrica de proveedores porque hoy solo existe uno y añadirla no resuelve un problema real; aterriza en `MediaStorage` y `DiscoMediaStorage` del `SubsistemaMedios` del documento 03.
 
-**Facade.** Los controladores tendrían que coordinar repositorios, medios y validaciones si expusieran esos detalles; `ServicioService` y `ResenaService` concentran cada caso de uso en una operación comprensible para la interfaz, incluida la gestión de servicios, tratamientos, precios y «Sobre mí». Se descarta añadir otra fachada encima de servicios que ya cumplen ese papel; aterriza en `ServicioService` y `ResenaService` del documento 03.
+**Facade.** Los controladores tendrían que coordinar repositorios, medios y validaciones si expusieran esos detalles; `ServicioService` y `ResenaService` concentran cada caso de uso en una operación comprensible para la interfaz, incluida la gestión de servicios, opciones y precios. Se descarta añadir otra fachada encima de servicios que ya cumplen ese papel; aterriza en `ServicioService` y `ResenaService` del documento 03.
 
-**Builder.** El enlace de WhatsApp debe combinar un número único con un mensaje distinto según el servicio; `WhatsAppLinkGenerator.construir(servicio)` reúne esas piezas sin repartir la lógica entre pantallas. Se descarta concatenar cadenas en cada componente de interfaz porque duplicaría la regla y facilitaría enlaces mal formados; aterriza en `GeneradorEnlacesWhatsApp` y `WhatsAppLinkGenerator` del documento 03.
+**Builder.** El enlace de WhatsApp debe combinar un número configurable con un mensaje distinto según el servicio; `WhatsAppLinkGenerator.construir(servicio)` reúne esas piezas sin repartir la lógica entre pantallas. Se descarta concatenar cadenas en cada componente de interfaz porque duplicaría la regla y facilitaría enlaces mal formados; aterriza en `GeneradorEnlacesWhatsApp` y `WhatsAppLinkGenerator` del documento 03.
 
 **Singleton.** Reinstanciar servicios y repositorios en cada petición desperdiciaría recursos y podría duplicar estado innecesario; los beans de Spring con alcance singleton garantizan una instancia compartida. Se descarta crear instancias manualmente con `new` porque rompería la inversión de dependencias ya documentada; aterriza en `ServicioService`, `ResenaService` y los repositorios del documento 03.
 
 **Repository.** Si la lógica de negocio consultara JPA directamente, cambiar la fuente de datos obligaría a modificar los servicios; los repositorios encapsulan esa consulta. Se descarta escribir los accesos dentro de los servicios porque mezclaría reglas de negocio con detalles de persistencia; aterriza en `ServicioRepository`, `ResenaRepository`, `PublicacionRepository`, `MicroServicioRepository` y `SobreMiRepository` del documento 03.
 
-Estos cinco patrones se usan porque explican decisiones ya tomadas, no por obligación: si una abstracción no resolviera un problema concreto, se dejaría fuera. `MicroServicio` y `SobreMi` se incorporan con lectura en 4.2; gestión de catálogo en 5B.
+Estos cinco patrones se usan porque explican decisiones ya tomadas, no por obligación: si una abstracción no resolviera un problema concreto, se dejaría fuera. `MicroServicio` y `SobreMi` se conservan como clases/tablas históricas; la API/UI vigente no las expone.
 
 ## 3. Diagrama de clases con los patrones aplicados
 ![Patrones aplicados](<images/patrones-de-diseno/patrones-aplicados.png>)

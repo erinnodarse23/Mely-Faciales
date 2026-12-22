@@ -1,12 +1,13 @@
 # Modelado de aplicaciones web
 
-> **Resumen ejecutivo.** Estereotipos web y realización web de CU-07 de Mely Faciales.
+> **Resumen ejecutivo.** Estereotipos web y realización web de CU-07 de Mely Faciales. Sprint 1 cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done; backend 196 pruebas JUnit 5 y frontend 36 pruebas Vitest en verde. Despliegue pendiente para Sprint 2. Los PNG conservan el carrusel de tratamientos y nombres históricos; no hay deep link `?tratamiento=` ni edición de «Sobre mí» desde admin en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | Aprobado para Sprint 0 |
-| Actualizado | 2026-12-04 |
+| Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
+| Verificación | Backend 196 pruebas JUnit 5 en verde (`mvn -B clean test`); frontend 36 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -20,7 +21,7 @@ La web de Mely Faciales se modela con la extensión UML para aplicaciones web. L
 ### 1.1 Mapa de navegación
 ![Mapa de navegación](<images/modelado-de-aplicaciones-web/mapa-navegacion-web.png>)
 
-El mapa muestra cuatro niveles de profundidad: Inicio, con «Sobre mí» y el carrusel de tratamientos; Catálogo, con servicios desplegables, Muro y Login; Detalle, Formulario de reseña y Panel; y Editor de servicio. El detalle de servicio enlaza con WhatsApp mediante un deep link HTTPS. Nota de implementación (4.1, CU-07): `sp_Login` corresponde a la ruta discreta `/acceso` (no enlazada desde el sitio público); `sp_Auth` se materializa como `AutenticacionMely` (provider de Spring Security) detrás del `POST /acceso`; `sp_PanelAdmin` corresponde a `/panel`. Los PNG conservan los nombres de diseño.
+El PNG del mapa conserva cuatro niveles de profundidad con «Sobre mí» y el carrusel de tratamientos como historia; el mapa vigente muestra Inicio con «Sobre mí» fijo, Catálogo con tarjetas de servicio y Muro, Detalle con `incluye` u `opciones[]`, Formulario de reseña con edición por token y Panel de administración con CRUD de servicios y borrado de reseñas. No hay carrusel global de tratamientos, deep link `?tratamiento=` ni edición de «Sobre mí» desde admin. El detalle enlaza con WhatsApp mediante deep link HTTPS con número configurable mediante `MELY_WHATSAPP_NUMERO`. Nota de implementación (4.1, CU-07): `sp_Login` corresponde a la ruta discreta `/acceso` (no enlazada desde el sitio público; footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`), sin usuario visible; `sp_Auth` se materializa como `AutenticacionMely` (provider de Spring Security) detrás del `POST /acceso`, con CSRF y redirect relativo saneado vía `volver` o `Referer`; `sp_PanelAdmin` corresponde a `/panel`, protegido por rol ADMIN; el logout es POST `/salir` → 204. Los PNG conservan los nombres de diseño.
 
 ### 1.2 Guía de estilos
 | Elemento | Definición |
@@ -52,7 +53,7 @@ Esta vista web complementa, sin sustituir, la realización tecnológica de CU-07
 
 **Secuencia web:** ![Secuencia web CU-07](<images/modelado-de-aplicaciones-web/CU-07-colaboracion-web.png>)
 
-- `cl_Inicio` enlaza por hipervínculo con `cl_Login`; `sp_Login` construye la página cliente con `<<Build>>`; `Form_Login` envía sus campos a `sp_Auth` con `<<submit>>`; `sp_Auth` delega en `AuthService` y redirige a `sp_PanelAdmin` con `<<redirect>>`, que construye `cl_PanelAdmin`.
-- Flujos alternos: credenciales inválidas devuelven 401 y sesión ya activa muestra el mensaje correspondiente.
+- `cl_Inicio` solo enlaza con `cl_Login` desde el footer discreto; `sp_Login` construye la página cliente con `<<Build>>`; `Form_Login` envía la clave (sin usuario visible) a `sp_Auth` con `<<submit>>` y CSRF `X-XSRF-TOKEN`; `sp_Auth` delega en `AuthService` y redirige a `sp_PanelAdmin` con `<<redirect>>`, que construye `cl_PanelAdmin`. El destino es relativo al origen y se sanea mediante `volver` o `Referer`; logout POST `/salir` → 204.
+- Flujos alternos: credenciales inválidas redirigen a `/acceso?error` con mensaje genérico (y `volver` saneado si aplica); sesión ya activa muestra el mensaje correspondiente. En `/api/**` las respuestas son 401/403 JSON con clave `mensaje`; los 302 se reservan a páginas HTML.
 
-> Nota (2026-12-16): 4.2 implementó la API pública de lectura (catálogo/detalle/muro); 5A implementó la escritura de reseñas; 5B implementó la gestión admin de catálogo/Sobre mí por API. La UI cliente queda para 6.
+> Nota (2026-12-21): 4.2 implementó la API pública de lectura (catálogo/detalle/muro); 5A implementó la escritura/edición segura de reseñas; 5B implementó la gestión admin de servicios (sin «Sobre mí»); 6 cerró la SPA pública. Despliegue pendiente para Sprint 2.

@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Versión | 1.0 |
-| Estado | Sprint 1 en curso; 1-3, 4.1 y 4.2 implementadas |
+| Estado | Sprint 1 cerrado; construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 completadas; despliegue pendiente |
 | Actualizado | 2026-11-25 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -55,7 +55,7 @@ La configuración del software reúne los productos de trabajo de Sprint 0 y sus
 | Elemento | Ubicación | Situación |
 |---|---|---|
 | Documentos 01 a 18 | `docs/*.md` | Aplicado: 18 documentos versionados |
-| Diagramas exportados | `docs/images/`, una carpeta por documento | Aplicado: 68 PNG, sin regeneraciones fuera de su entrega |
+| Diagramas exportados | `docs/images/`, una carpeta por documento | Aplicado: 68 PNG con los mismos nombres y rutas; el texto de los documentos distingue el diseño histórico representado en los diagramas del alcance vigente |
 | Fuentes de diagramas | Directorio temporal `mely-mmd`, fuera del repositorio | Referencia externa: 68 fuentes `.mmd` en el directorio temporal, UTF-8 sin BOM, fuera del repositorio |
 | Seguimiento del sprint | `SPRINTBOARD.md` | Aplicado: backlog, progreso 31/31 y conteo actual |
 | Historial de cambios | `CHANGELOG.md` | Aplicado: entradas de Added y Changed |
@@ -134,8 +134,8 @@ Los registros permiten recuperar cualquier versión desde Git y explicar su cont
 | CCC formal | Sin comité constituido | Referencia para Sprint 1 |
 | Registros y auditorías | Historial de Git y lista de chequeo de integridad | Aplicado |
 | Ramas `feature-*`, `release-*` y `hotfix-*` | Política documentada, sin uso real | Referencia para Sprint 1 o 2 |
-| Ejecución de código y pruebas | Construcciones previstas en el documento 10 | Referencia para Sprint 1 |
+| Ejecución de código y pruebas | Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 del documento 10; 196 pruebas JUnit 5 y 36 pruebas Vitest en verde | Aplicado |
 
 La trazabilidad se apoya en los documentos 12 a 17, en `SPRINTBOARD.md` y en `CHANGELOG.md`: los roles y la mejora de proceso explican quién participa, la planificación define cómo se decide, y Git conserva la evidencia de cada cierre.
 
-Con esta entrega, la configuración de Sprint 0 queda identificada, registrada y verificable sin anticipar prácticas que aún no se ejecutan. Los compromisos siguientes son constituir el CCC, abrir las ramas previstas cuando exista código y mantener la lista de chequeo de integridad en cada cierre.
+Con esta entrega, la configuración queda identificada, registrada y verificable sin anticipar prácticas que aún no se ejecutan. Los compromisos siguientes son constituir el CCC formal, decidir el uso de ramas `feature-*` y mantener la lista de chequeo de integridad en cada cierre.

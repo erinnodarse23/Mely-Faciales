@@ -41,7 +41,7 @@ La matriz RACI simplificada reparte la decisión, la ejecución y la consulta si
 ## 3. Listas de chequeo por entregable
 | Entregable | Comprobaciones antes de aceptarlo | Evidencia concreta |
 |---|---|---|
-| Alcance y plan | Casos de uso vinculados a requisitos, prioridad asignada y construcciones ordenadas. | `SPRINTBOARD.md` con los RF y CU, y `docs/10-plan-de-integracion.md` con las seis construcciones. |
+| Alcance y plan | Casos de uso vinculados a requisitos, prioridad asignada y construcciones ordenadas. | `SPRINTBOARD.md` con los RF y CU, y `docs/10-plan-de-integracion.md` con las ocho construcciones. |
 | Requisitos y modelo | Trazabilidad RF a CU, UML coherente y 0 referencias de imagen rotas. | `docs/01-requisitos-funcionales-y-no-funcionales.md`, modelos de `docs/02` a `docs/09` y 68 PNG referenciados sin roturas. |
 | Configuración | Nombres de archivo sin acentos, commit con mensaje claro y push verificado. | `git status -sb` limpio, HEAD local igual a `origin/main` y entradas de `CHANGELOG.md`. |
 | Código | Compilación correcta y pruebas unitarias asociadas a la construcción. | Resultado de la compilación y de las pruebas de la construcción, con el commit que las incorpora. |

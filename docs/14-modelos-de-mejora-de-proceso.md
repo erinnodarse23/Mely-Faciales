@@ -69,7 +69,7 @@ La evaluación valora el porcentaje de actividades realizadas como no implementa
 |---|---|---|
 | Ingeniería de requisitos | RF-01 a RF-12 y trazabilidad con los 8 casos de uso | Altamente implementado |
 | Desarrollo de la solución técnica | Modelos de análisis, diseño, arquitectura e implementación | Altamente implementado |
-| Pruebas de software | Casos de caja negra y caja blanca diseñados | Parcialmente implementado: ejecución en Sprint 1 |
+| Pruebas de software | 196 pruebas JUnit 5 y 36 pruebas Vitest en verde; casos de caja negra y caja blanca diseñados | Parcialmente implementado: automatización ejecutada; CP pendientes de ejecución registrada |
 | Gestión de la configuración | Git, changelog, nombres normalizados y alineados con el modelo | Altamente implementado |
 | Planificación, monitoreo y control | Sprintboard y progreso de tareas | Altamente implementado |
 | Medición y análisis | Conteos de diagramas, criterios de éxito y lista de chequeo | Parcialmente implementado |

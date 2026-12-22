@@ -1,12 +1,13 @@
 # Extracción de requisitos funcionales y no funcionales
 
-> **Resumen ejecutivo.** Se identifican 12 requisitos funcionales y 10 no funcionales para la web publicitaria de Mely Faciales. Son la entrada al modelado UML del proyecto y se planifican en `SPRINTBOARD.md` bajo Scrum. El alcance nuevo de tratamientos, precios, contenido «Sobre mí» y foto obligatoria queda marcado como lectura implementada en 4.2; CRUD/foto/UI en 5B/6.
+> **Resumen ejecutivo.** Se identifican 12 requisitos funcionales y 10 no funcionales para la web publicitaria de Mely Faciales. Son la entrada al modelado UML del proyecto y se planifican en `SPRINTBOARD.md` bajo Scrum. Sprint 1 está cerrado con las construcciones 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done: catálogo de servicios, reseñas con foto opcional, administración de servicios y SPA pública; el despliegue queda para Sprint 2. El carrusel global de tratamientos, el deep link `?tratamiento=` y la edición de «Sobre mí» desde admin son históricos/no vigentes.
 
 | Campo | Valor |
 |---|---|
 | Versi�n | 1.3 |
-| Estado | Aprobado para Sprint 0; 4.2 cerrada (API lectura); 5A implementada; 5B y 6 pendientes |
-| Actualizado | 2026-12-10 |
+| Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
+| Verificación | Backend 196 pruebas JUnit 5 en verde (`mvn -B clean test`); frontend 36 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -16,9 +17,7 @@
 Documentar qué debe hacer la web de Mely Faciales (requisitos funcionales) y cómo debe comportarse (requisitos no funcionales), como entrada al Modelo de Casos de Uso del Sistema y al Modelo de Análisis del proyecto.
 
 
-Estado 4.2 (API pública de lectura): RF-01, RF-02, RF-04, RF-09, RF-10, RF-11 y RF-12 implementados en la construcción 4.2 (endpoints GET de catálogo/detalle/muro); la gestión/admin (RF-05..RF-08) y el envío/publicación cliente (RF-03) quedan pendientes.
-
-Estado 4.2 (API pública de lectura): RF-01, RF-02, RF-04, RF-09, RF-10, RF-11 y RF-12 implementados en la construcción 4.2 (endpoints GET de catálogo/detalle/muro); la gestión/admin (RF-05..RF-08) y el envío/publicación cliente (RF-03) quedan pendientes.
+Estado vigente: RF-01 a RF-08 y RF-10 están implementados en el alcance cerrado de Sprint 1; RF-09 se mantiene como galería de publicaciones asociada al detalle del servicio. RF-11 y RF-12 son requisitos históricos del carrusel/tratamientos: `MicroServicio`/`servicio_microservicio` se conservan en esquema pero no se exponen en la API/UI.
 
 ## 2. Técnicas de extracción utilizadas
 - **Entrevistas** con Mely (voz del negocio): servicios que ofrece, estilo visual, forma de contacto.
@@ -36,10 +35,10 @@ Estado 4.2 (API pública de lectura): RF-01, RF-02, RF-04, RF-09, RF-10, RF-11 y
 Actores del sistema: **Cliente** (primario), **Administradora** = Mely (secundario), **WhatsApp** (sistema externo).
 
 ## 4. Supuestos y datos pendientes
-- WhatsApp: número confirmado de Mely, +5355795510; deep link https://wa.me/5355795510?text=...
+- WhatsApp: número configurable mediante `MELY_WHATSAPP_NUMERO`; no se versionan números literales.
 - Logo y paleta exacta pendientes: rosa/skincare como línea base.
-- Lista definitiva de servicios, tratamientos y precios pendiente de confirmación.
-- Contenido inicial de «Sobre mí» (dirección, frase y foto) pendiente de confirmación.
+- Catálogo vigente: servicios con nombre, descripción, precio opcional, activo, `incluye` **o** `opciones[]` (nunca ambos), video **o** hasta 10 fotos (nunca ambos); `orden` es interno.
+- Contenido «Sobre mí» fijo en la SPA; la tabla `sobre_mi` se conserva en esquema pero no se expone ni se edita desde la API/UI.
 - Idioma: español neutro. Sin moneda definida todavía.
 
 ## 5. Requisitos funcionales (RF)
@@ -54,17 +53,17 @@ Prioridad: MoSCoW (Must / Should / Could).
 | ID | Requisito | Actor | Prioridad | Criterios de aceptación |
 |---|---|---|---|---|
 | RF-01 | Mostrar el catálogo de servicios de faciales | Cliente | Must | Se listan los servicios activos; los inactivos no se muestran |
-| RF-02 | Mostrar detalle de servicio con micro-video de 5-10 s y descripción completa | Cliente | Must | Video en bucle y silenciado; si no hay video, se muestra imagen de portada |
-| RF-03 | Permitir publicar reseña con nombre, servicio, valoración 1-5, comentario y foto obligatoria | Cliente | Must | La reseña se publica de inmediato con estado PUBLICADA; foto ausente o inválida y datos inválidos muestran error. API 5A implementada (UI cliente pendiente). La foto es obligatoria porque no hay registro de usuarios que permita verificar la identidad de la clienta |
-| RF-04 | Mostrar el muro de reseñas | Cliente | Must | Se ven foto, valoración, comentario y servicio; si está vacío, mensaje "Sé la primera en opinar" |
-| RF-05 | Generar enlace de WhatsApp con mensaje contextual según servicio | Cliente | Must | https://wa.me/5355795510?text=... con el nombre del servicio |
-| RF-06 | Permitir a la administradora eliminar reseñas | Administradora | Must | Requiere sesión; la reseña desaparece del muro tras borrarla. API 5A implementada (UI admin pendiente) |
-| RF-07 | Autenticar a las administradoras | Administradora | Must | Usuario y clave válidos → rol ADMIN; inválidos → mensaje de error |
-| RF-08 | Permitir a la administradora gestionar servicios, tratamientos, precios y contenido «Sobre mí» sin volver a desplegar | Administradora | Should | Alta, edición y baja lógica de servicios y tratamientos; cambio de precio y de «Sobre mí» se reflejan sin redesplegar. La baja de un servicio conserva sus reseñas con `activo = false` |
-| RF-09 | Mostrar galería de publicaciones (fotos y videos cortos con descripción) | Cliente | Should | Grid/mosaico de publicaciones |
-| RF-10 | Mostrar «Sobre mí» como primer bloque de la página | Cliente | Must | Dirección, frase y foto opcional visibles antes del catálogo |
-| RF-11 | Mostrar los tratamientos del carrusel con nombre, descripción breve, micro-video y orden | Cliente | Must | Solo se muestran tratamientos activos, ordenados por el campo `orden` |
-| RF-12 | Mostrar el servicio grande desplegable con los tratamientos que lo componen | Cliente | Should | Al desplegar un servicio se listan los tratamientos asociados mediante la relación N:M |
+| RF-02 | Mostrar detalle de servicio con micro-video de 5-10 s, descripción completa, `incluye` o `opciones[]` | Cliente | Must | Video en bucle y silenciado, o hasta 10 fotos; nunca ambos. Sin video, la imagen se deriva de la primera foto: no hay campo de portada cargada por admin. `orden` es interno y no editable |
+| RF-03 | Publicar y editar reseña con nombre, apellidos, servicios/opciones, valoración 1-5, comentario y foto opcional (0..3) | Cliente | Must | Publicación inmediata con estado PUBLICADA; varias servicios y opciones por reseña; una reseña por persona (huella) e IP con el mensaje exacto «Solo se permite una reseña por persona.». Edición de TODOS los campos solo durante 5 minutos desde la publicación mediante token seguro |
+| RF-04 | Mostrar el muro de reseñas | Cliente | Must | Se ven las fotos opcionales, valoración, comentario y servicios; si está vacío, mensaje "Sé la primera en opinar" |
+| RF-05 | Generar enlace de WhatsApp con mensaje contextual según servicio | Cliente | Must | Deep link HTTPS construido con el número configurable mediante `MELY_WHATSAPP_NUMERO` y el nombre del servicio |
+| RF-06 | Permitir a la administradora eliminar reseñas | Administradora | Must | Requiere sesión; la reseña desaparece del muro tras borrarla. El admin NO publica, aprueba ni edita reseñas |
+| RF-07 | Autenticar a las administradoras | Administradora | Must | Usuario y clave válidos → rol ADMIN; inválidos → mensaje de error. Login discreto en `/acceso` sin usuario visible, CSRF en POST/PUT/DELETE, redirect relativo saneado vía `volver` o `Referer` y logout POST `/salir` → 204 |
+| RF-08 | Gestionar servicios y opciones sin volver a desplegar | Administradora | Should | Alta, edición y baja lógica de servicios (`activo = false` para conservar reseñas). Tipos «Servicio común» (`incluye`) y «Servicio con opciones» (`opciones[]`), nunca ambos; video o hasta 10 fotos, nunca ambos; precio opcional. Opciones con ID estable: al quitar/desactivar una opción se conserva la fila y su ID; un ID ajeno responde 400 «La opción no pertenece al servicio». No se edita «Sobre mí» desde admin |
+| RF-09 | Mostrar galería de publicaciones (fotos y videos cortos con descripción) | Cliente | Should | Grid/mosaico de publicaciones; `publicaciones` se conserva asociada al detalle del servicio |
+| RF-10 | Mostrar «Sobre mí» como primer bloque de la página | Cliente | Must | Bloque fijo del frontend con dirección, frase y foto opcional; la tabla `sobre_mi` se conserva en esquema pero no se expone en la API/UI |
+| RF-11 | Mostrar los tratamientos del carrusel con nombre, descripción breve, micro-video y orden | Cliente | Must | **Histórico/no vigente:** no hay carrusel global de tratamientos ni deep link `?tratamiento=`; `MicroServicio`/`servicio_microservicio` se conservan en esquema pero no se exponen en la API/UI |
+| RF-12 | Mostrar el servicio grande desplegable con los tratamientos que lo componen | Cliente | Should | **Histórico/no vigente:** las variantes vigentes son `opciones[]` dentro del servicio, con ID estable y exclusividad con `incluye`; la relación N:M con `MicroServicio` se conserva en esquema pero no se expone en la API/UI |
 
 ## 6. Requisitos no funcionales (RNF)
 | ID | Requisito | Medida / criterio |
@@ -73,7 +72,7 @@ Prioridad: MoSCoW (Must / Should / Could).
 | RNF-02 | Responsive | Diseño mobile-first, usable en 320 px de ancho |
 | RNF-03 | Accesibilidad | Contraste AA, textos alternativos en imágenes, navegación por teclado |
 | RNF-04 | SEO local | Títulos, meta descripción y Open Graph; palabras clave por servicio |
-| RNF-05 | Seguridad | HTTPS, validación de entradas, campo señuelo (honeypot) oculto sin CAPTCHA y endpoints de admin protegidos |
+| RNF-05 | Seguridad | HTTPS, validación de entradas, campo señuelo (honeypot) oculto sin CAPTCHA, endpoints de admin protegidos, CSRF con `X-XSRF-TOKEN` en POST/PUT/DELETE, acceso discreto y redirect relativo saneado |
 | RNF-06 | Escalabilidad y cambio | El contenido vive en base de datos; cambiar texto/video no requiere volver a desplegar |
 | RNF-07 | Disponibilidad | Sin cold starts visibles en la web (decisión de despliegue en ADR posterior) |
 | RNF-08 | Mantenibilidad | Arquitectura en capas y documentación oficial actualizada |
@@ -96,15 +95,18 @@ Prioridad: MoSCoW (Must / Should / Could).
 | RF-11 | CU-01 / CU-08 | 1 | 4 y 5 |
 | RF-12 | CU-02 / CU-08 | 1 | 4 y 5 |
 
-RF-10, RF-11 y RF-12: lectura implementada en 4.2; gestión de catálogo pendiente en 5B y UI en 6.
+RF-01 a RF-08 y RF-10: implementados y verificados en Sprint 1 (196 pruebas JUnit 5 y 36 pruebas Vitest en verde). RF-11 y RF-12 permanecen como trazabilidad histórica: `MicroServicio`/`servicio_microservicio` se conservan en esquema pero no se exponen en la API/UI.
 
 ## 8. Requisitos excluidos explícitamente
 - Sistema de agenda o reserva de citas (fuera de alcance en esta fase).
 - Pasarela de pagos.
 - Notificaciones por correo.
-- Aprobación previa de reseñas (se publican directo; solo borrado posterior).
+- Aprobación, publicación o edición de reseñas desde admin (el admin solo elimina; la clienta edita sus campos durante 5 minutos con token seguro).
+- Foto obligatoria en reseñas (es opcional, 0..3) e imagen de portada cargada por admin (se deriva de la primera foto del servicio).
+- Carrusel global de tratamientos y deep link `?tratamiento=` (históricos/no vigentes).
+- Edición de «Sobre mí» desde admin (bloque fijo; la tabla se conserva en esquema pero no se expone en la API/UI).
 - Perfiles, servicios o identidades visuales de una segunda estilista (fuera de alcance).
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-03*
+*Mely Faciales · Documentación oficial · Sprint 1 cerrado · Actualizado: 2026-12-21*

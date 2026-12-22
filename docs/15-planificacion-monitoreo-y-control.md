@@ -1,11 +1,11 @@
 # Planificación, integración, monitoreo y control
 
-> **Resumen ejecutivo.** Plan de monitoreo y control para Mely Faciales. Sprint 1 en curso con 1-3, 4.1, 4.2, 5A, 5B y 6 completadas; despliegue pendiente para Sprint 2.
+> **Resumen ejecutivo.** Plan de monitoreo y control para Mely Faciales. Sprint 1 cerrado con 1-3, 4.1, 4.2, 5A, 5B y 6 completadas; despliegue pendiente para Sprint 2.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.4 |
-| Estado | 1-3, 4.1, 4.2, 5A, 5B y 6 completadas; despliegue pendiente |
+| Estado | Sprint 1 cerrado; 1-3, 4.1, 4.2, 5A, 5B y 6 completadas; despliegue pendiente |
 | Actualizado | 2026-12-17 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -34,9 +34,9 @@ La EDT se deriva de la arquitectura en capas de `docs/03-modelo-de-diseno.md` y 
 |---|---|---|
 | Documentación | Requisitos, análisis, diseño, arquitectura, implementación, pruebas y gestión | `docs/01` a `docs/18`, con 68 diagramas UML referenciados (18 de análisis y 50 de diseño) |
 | Domain, Repository e Infrastructure | Entidades, repositorios, `DiscoMediaStorage` y esquema de PostgreSQL | Construcción 1 del documento 10 |
-| Service | `WhatsAppLinkGenerator` (construcción 2); `ServicioService` y `ResenaService` de lectura implementados en 4.2; publicación/eliminación de reseñas en 5A; gestión de servicios con el modelo nuevo (`incluye`, `opciones[]`, precio opcional) y «Sobre mí» implementada en 5B | Construcciones 2, 4 y 5 del documento 10 |
-| Controller, DTO y cliente | Controladores REST, DTO y cliente React con SPA en `/`, `/servicios` y `/resenas`: tarjetas por servicio con video, «Incluye» y opciones, precio opcional y bloque «Sobre mí» (lectura 4.2, escritura de reseñas 5A, gestión de catálogo 5B y UI 6 completadas) | Construcciones 4 y 6 del documento 10 |
-| Datos y medios | PostgreSQL, volumen externo de fotos y videos, `servicios`, `servicio_opciones`, `publicaciones`, `resenas`, `sobre_mi` y `precio` opcional (lectura 4.2, reseñas 5A y gestión admin catálogo/Sobre mí 5B implementadas) | Documentos 05 y 08 |
+| Service | `WhatsAppLinkGenerator` (construcción 2); lectura en 4.2; publicación, edición por 5 minutos y eliminación de reseñas en 5A; gestión admin de servicios (`incluye` o `opciones[]`, video o hasta 10 fotos) en 5B | Construcciones 2, 4 y 5 del documento 10 |
+| Controller, DTO y cliente | Controladores REST, DTO y cliente React con SPA en `/`, `/servicios` y `/resenas`: selector fotos/video, hasta 10 fotos, «Incluye» y opciones, precio opcional y «Sobre mí» fijo (lectura 4.2, reseñas 5A, gestión admin 5B y UI 6 completadas) | Construcciones 4 y 6 del documento 10 |
+| Datos y medios | PostgreSQL, volumen externo de fotos y videos, `servicios`, `servicio_opciones`, `servicio_fotos`, `publicaciones`, `resenas`, `resena_servicios`, `resena_opciones`, `administradoras`, `sobre_mi` y `precio` opcional (4.2, 5A, 5B y 6 implementadas) | Documentos 05 y 08 |
 | Cierre y operación | Despliegue y decisión de hosting pendiente | ADR pendiente para Sprint 2 |
 
 La estimación se alimenta de entradas ya presentes en el proyecto. CMMI PP organiza esas entradas en SG1, SG2 y SG3.
@@ -46,7 +46,7 @@ La estimación se alimenta de entradas ya presentes en el proyecto. CMMI PP orga
 | Alcance | RF-01 a RF-12 y CU-01 a CU-08 | SG1: estimar el trabajo y los atributos de los productos |
 | Esfuerzo | Estimaciones 3, 5 y 8 en el backlog de `SPRINTBOARD.md` | SG1 y SG2: esfuerzo y calendario por tarea |
 | Costo | Sin presupuesto formal; decisión de infraestructura diferida | Se registrará en el ADR operativo |
-| Calendario | Sprint 0 del 2026-11-25 al 2026-12-08; Sprint 1 en curso (5A y 5B completadas; 6 pendiente) y Sprint 2 pendiente | SG2: presupuesto y cronograma |
+| Calendario | Sprint 0 del 2026-11-25 al 2026-12-08; Sprint 1 cerrado (5A, 5B y 6 completadas) y Sprint 2 pendiente | SG2: presupuesto y cronograma |
 | Riesgos | Matriz de la sección 7 | SG2: identificación y análisis |
 | Datos | Esquema relacional y medios fuera de la base de datos | SG2: plan de gestión de datos |
 | Recursos | Un desarrollador con apoyo de la dueña del negocio | SG2: plan de recursos |
@@ -64,7 +64,7 @@ La integración coordina documentación, backend, frontend y despliegue. El cont
 |---|---|---|
 | Acta de constitución | Visión y autorización en `README.md` y en la visión de `SPRINTBOARD.md`, con Mely como patrocinadora | Aplicado de forma simplificada |
 | Plan para la dirección | Sprintboard, plan de construcciones y documentos 01 a 18 | Aplicado |
-| Dirigir y gestionar el trabajo | Erin ejecuta la documentación y el código según el plan; construcciones 1-3, 4.1, 4.2, 5A y 5B completadas, 6 pendiente | Aplicado |
+| Dirigir y gestionar el trabajo | Erin ejecuta la documentación y el código según el plan; construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 completadas | Aplicado |
 | Gestionar el conocimiento | Cambios y decisiones registrados en `CHANGELOG.md` | Aplicado |
 | Monitorear el trabajo | Progreso de tareas en `SPRINTBOARD.md` | Aplicado |
 | Control integrado de cambios | Cada cambio se documenta con mensaje de commit y entrada de changelog | Aplicado |
@@ -114,13 +114,13 @@ CMMI PMC define dos metas específicas. SG1 monitorea el trabajo frente al plan 
 
 Una desviación significativa aparece cuando el avance real se aparta de la línea base aprobada más allá de la tolerancia definida. Hoy no hay umbrales numéricos aprobados: su definición queda como referencia para Sprint 1.
 
-| Regla de progreso | Cómo asigna el valor | Uso activo en Sprint 1 (6 pendiente) |
+| Regla de progreso | Cómo asigna el valor | Referencia para Sprint 1 (cerrado) |
 |---|---|---|
 | 50-50 | 50 % al iniciar la tarea y 50 % al terminarla | Referencia para sprints futuros |
 | 0-100 | 0 % hasta la finalización y 100 % al cerrarla | Referencia para sprints futuros |
 | 20-70-100 | 20 % al inicio, 70 % en un hito intermedio y 100 % al cierre | Referencia para sprints futuros |
 
-El valor ganado (EVM) usaría estas reglas para comparar valor planificado, valor ganado y costo real; se mantiene como referencia para Sprint 1 porque el Sprint 1 está en curso con 1-3, 4.1 y 4.2 implementadas. Las acciones correctivas previstas son actualizar el plan, traslapar actividades (*fast tracking*) y añadir recursos (*crashing*), esta última de aplicabilidad limitada con un solo desarrollador.
+El valor ganado (EVM) usaría estas reglas para comparar valor planificado, valor ganado y costo real; se mantiene como referencia tras el cierre de Sprint 1 (1-3, 4.1, 4.2, 5A, 5B y 6 implementadas) porque no se registran horas reales. Las acciones correctivas previstas son actualizar el plan, traslapar actividades (*fast tracking*) y añadir recursos (*crashing*), esta última de aplicabilidad limitada con un solo desarrollador.
 
 ![Flujo de monitoreo y acciones](<images/planificacion-y-control/flujo-monitoreo-y-acciones.png>)
 
@@ -139,8 +139,8 @@ El valor ganado (EVM) usaría estas reglas para comparar valor planificado, valo
 | Control de configuración | Git, nombres normalizados y carpetas por documento | Aplicado |
 | Valor ganado (EVM) | Reglas 50-50, 0-100 y 20-70-100 descritas, sin ejecución real | Referencia para Sprint 1 |
 | Ejecución de pruebas | Casos diseñados en el documento 11 | Referencia para Sprint 1 |
-| Alcance nuevo | `MicroServicio`, N:M `servicio_microservicio`, `Servicio.precio`, `SobreMi` y foto obligatoria documentados | Lectura 4.2 y reseñas con foto 5A implementadas; gestión catálogo 5B y UI 6 pendientes |
-| Canal de WhatsApp | Número `+5355795510` y deep link en RF-05 | Aplicado |
+| Alcance vigente | Servicio con tipos común/con opciones, video o hasta 10 fotos, `orden` interno y sin portada cargada; `MicroServicio` y `servicio_microservicio` conservados solo en esquema | Implementado en 4.2, 5A, 5B y 6; despliegue pendiente |
+| Canal de WhatsApp | Enlace HTTPS configurable mediante `MELY_WHATSAPP_NUMERO` en RF-05 | Aplicado |
 | Stack definido | Java 25 LTS con Spring Boot 4.1 y React con TypeScript en los documentos 03 y 09 | Aplicado |
 
 Los estados indicados en esta tabla distinguen lo que ya está documentado de lo que solo se prevé ejecutar en Sprint 1.
@@ -153,7 +153,7 @@ Los estados indicados en esta tabla distinguen lo que ya está documentado de lo
 | Despliegue pendiente y *cold starts* visibles (RNF-07) | Alta | Media | Alta | Transferir: decidir proveedor de hosting y condiciones en el ADR operativo | Proveedor de hosting, con Erin como responsable de la decisión |
 | Corrupción de alcance por nuevas peticiones al catálogo | Media | Alta | Alta | Evitar: evaluar impacto antes de aceptar y mantener fuera de alcance las citas online | Erin Nodarse y Mely |
 | Casos de prueba diseñados pero no ejecutados en Sprint 1 | Alta | Media | Alta | Mitigar: ejecutar los casos del documento 11 en cada construcción | Erin Nodarse |
-| Fallo del canal externo de WhatsApp `+5355795510` | Baja | Alta | Media | Aceptar: conservar el número documentado y prever contacto manual | Erin Nodarse |
+| Fallo del canal externo de WhatsApp | Baja | Alta | Media | Aceptar: conservar la configuración de `MELY_WHATSAPP_NUMERO` y prever contacto manual | Erin Nodarse |
 
 ## 8. Trazabilidad
 La trazabilidad se apoya en `SPRINTBOARD.md`, `CHANGELOG.md` y en los documentos 01 a 18, sin introducir fuentes externas.
@@ -173,4 +173,4 @@ La trazabilidad se apoya en `SPRINTBOARD.md`, `CHANGELOG.md` y en los documentos
 ## 9. Conclusiones y compromisos
 La planificación ya existe en `SPRINTBOARD.md` y en los documentos 01 a 18; la integración y el control se apoyan en Git y en `CHANGELOG.md`. El valor añadido de este documento es hacer explícitos los puntos de monitoreo, la evaluación de impacto y las respuestas ante riesgos concretos.
 
-Los compromisos para las entregas siguientes son ejecutar los casos del documento 11 en Sprint 1, formalizar el CCC y el valor ganado cuando exista ejecución real, cerrar el ADR de hosting en Sprint 2, mantener la línea base sin citas online y conservar el número de WhatsApp `+5355795510`. El avance registrado es 31/31 tareas Done tras incorporar DOC-23; además 1-3, 4.1, 4.2, 5A y 5B están implementadas (136 pruebas), con 6 completadas (10 pruebas Vitest); despliegue pendiente para Sprint 2.
+Los compromisos para las entregas siguientes son ejecutar los casos del documento 11 en Sprint 1, formalizar el CCC y el valor ganado cuando exista ejecución real, cerrar el ADR de hosting en Sprint 2, mantener la línea base sin citas online y conservar el número de WhatsApp configurado mediante `MELY_WHATSAPP_NUMERO`. El avance registrado es 31/31 tareas Done tras incorporar DOC-23; las construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 están completadas (196 pruebas JUnit 5 y 36 pruebas Vitest); despliegue pendiente para Sprint 2.

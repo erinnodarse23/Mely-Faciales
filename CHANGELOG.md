@@ -9,7 +9,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Errores `ResponseStatusException` unificados como JSON con `mensaje`; media nueva se elimina best-effort si falla la persistencia, sin borrar la anterior.
 - Todo el error JSON de `/api/**` usa la clave `mensaje` (401/403 incluidos); se añaden handlers para JSON ilegible, tipo de parámetro inválido, exceso de tamaño y multipart inválido.
 - En el contrato 5B anterior el `Location` del POST apuntaba a `GET /api/admin/microservicios/{id}` y `precio` era obligatorio en `ServicioRequest`; ambos fueron reestructurados después (ver entradas de servicios con `incluye`, `opciones[]` y precio opcional). La reseña expone `GET /api/resenas/{id}` público solo si está PUBLICADA (404 si no).
-- Endurecimiento de pruebas MockMvc/servicio para detalle admin/público, 404 con JSON y conservación de `activo`; total 136 pruebas en su momento, 132 tras la limpieza del contrato de «Sobre mí».
+- Endurecimiento de pruebas MockMvc/servicio para detalle admin/público, 404 con JSON y conservación de `activo`; total 136 pruebas en su momento, 132 tras la limpieza del contrato de «Sobre mí» (cifras históricas; el total vigente se indica en «Alcance cerrado»).
 - `HttpStatus.PAYLOAD_TOO_LARGE` sustituido por `HttpStatus.CONTENT_TOO_LARGE` en el handler de exceso de tamaño; desaparece el warning de deprecación en Spring Framework 7.
 
 ### Changed
@@ -27,7 +27,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Estructura de carpetas de imágenes con 47 diagramas de diseño exportados.
 - Actualización de README.md y SPRINTBOARD.md con la documentación cerrada en Sprint 0.
 - Reorientación del proyecto a Mely Faciales con catálogo exclusivo de tratamientos faciales.
-- Número de WhatsApp confirmado: `+5355795510`, con deep link `https://wa.me/5355795510?text=...`.
+- Número de WhatsApp confirmado, configurable mediante `MELY_WHATSAPP_NUMERO`, con deep link construido en tiempo de ejecución.
 - Los 65 diagramas regenerados para reflejar el nuevo alcance.
 - Diagramas de análisis con estereotipos Boundary/Control/Entity, paquete de análisis y colaboraciones con mensajes numerados.
 - Arquitectura en capas documentada con diagrama propio; realizaciones de CU-Diseño con flujos alternos mediante bloques `alt`.
@@ -52,7 +52,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Construcción 4.1 (CU-07 web): login real en `/acceso` con Spring Security (`SecurityConfig`, `AutenticacionMely`, `IntentosAcceso`, `AuthController`), Thymeleaf, `data.sql`, CSRF activo, límite de intentos por IP y panel `/panel` protegido por rol ADMIN; 13 pruebas nuevas (66 en total).
 
 ### Changed
-- FASE 3 (documentación): README.md, SPRINTBOARD.md, CHANGELOG.md y documentos 04, 10 y 11 alineados al contrato reestructurado (`incluye`, video por servicio, `opciones[]`, precio opcional, `GET /api/servicios` sin tratamientos/microservicios) y al estado real de la SPA pública (10 pruebas Vitest).
+- FASE 3 (documentación): README.md, SPRINTBOARD.md, CHANGELOG.md y documentos 04, 10 y 11 alineados al contrato reestructurado (`incluye`, video por servicio, `opciones[]`, precio opcional, `GET /api/servicios` sin tratamientos/microservicios) y al estado real de la SPA pública en ese momento (10 pruebas Vitest; cifra histórica, ver «Alcance cerrado»).
 - Construcción 6 (servicios): eliminados el carrusel global de procedimientos, el deep link `?tratamiento=` y los tipos/llamadas de microservicios; el catálogo y el detalle consumen el contrato nuevo de `/api/servicios` y los tests Vitest cubren video, incluye, opciones y precio opcional.
 - Documentación de CU-07 web (4.1) alineada con la implementación real (/acceso, /panel, AutenticacionMely, límite de intentos, CSRF) y conteos actualizados a 66 pruebas.
 - Alineados los conteos de pruebas y las referencias a Sesion, orden de reseñas y fecha en los documentos 02, 03, 04, 09, 10 y 11, README y SPRINTBOARD.
@@ -88,6 +88,29 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Guarda de `DiscoMediaStorage.eliminar` para borrar solo archivos regulares bajo `fotos/` y `videos/`; conservación de la extensión en el nombre guardado; validación de cabecera MP4/WebM; normalización del prefijo 00 en WhatsApp; recorte de espacios en el usuario de autenticación; contraseña local parametrizable y `open-in-view` desactivado.
 - Corregida la trazabilidad del caso de foto ausente o inválida: RF-04 queda cubierto por `CP-03-05` y `CP-03-09` en los documentos 10 y 11.
 - Alineada la descripción del mapa de navegación del documento 06 con el nuevo contenido de Inicio y Catálogo.
+
+### Added (alcance Sprint 1)
+- `aee3275` — fotos múltiples por servicio con regla excluyente video o fotos; la portada se deriva de la primera foto.
+- `30902e3` — login oculto en `/acceso`, panel protegido y gestión admin de eliminación de reseñas (sin publicar/aprobar/editar reseñas).
+- `a29f7ee` — edición segura de reseñas por cinco minutos con token, cubriendo todos los campos.
+- `0773c27` — redirect relativo al origen tras el acceso, saneado mediante `volver` o `Referer`.
+- `ea6dad2` — tipos de servicio «común» y «con opciones» también en modo edición.
+- `5b9bf60` — sincronización de opciones sin borrar las usadas en reseñas; un ID ajeno al servicio responde 400.
+- `7b8f8a7` — imágenes de tratamientos y hero versionadas.
+
+### Changed (alcance Sprint 1)
+- `977b8ee` — formulario admin sin campos «Orden» ni «Imagen portada»; hasta 10 fotos por servicio en frontend y backend.
+- `2b53b39` — campo «Orden» eliminado también de cada opción en el formulario; el orden interno se conserva en el payload.
+- Selector «Fotos» / «Video» en el formulario de servicios: solo un medio activo a la vez, con confirmación al cambiarlo en edición.
+- `tratamientos.png` integrado con el degradado del hero mediante recorte limpio y fondo transparente; el hero de inicio y `hero-facial.png` permanecen intactos.
+- Documentación alineada con el alcance cerrado: sin carrusel global, deep link de tratamientos, «Sobre mí» editable ni portada cargada a mano; los 68 diagramas conservan sus nombres y rutas y el texto distingue el diseño histórico del alcance vigente.
+
+### Alcance cerrado
+- Sprint 1 cerrado con construcciones 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 en Done; despliegue pendiente para Sprint 2.
+- Servicio = video **o** hasta 10 fotos; `incluye` **o** `opciones[]`; `orden` interno no editable; sin portada explícita en la UI.
+- Reseña = 0..3 fotos, una por persona (huella) e IP con `Solo se permite una reseña por persona.`, edición de todos los campos solo 5 minutos con token seguro; admin solo elimina.
+- Seguridad: CSRF con `X-XSRF-TOKEN`, login discreto, footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, logout POST `/salir` → 204 y WhatsApp configurable mediante `MELY_WHATSAPP_NUMERO`.
+- Verificación vigente: `mvn -B clean test` → 196 pruebas JUnit 5; `npm test -- --run` → 36 pruebas Vitest; `npm run build` → OK; `git diff --check` → limpio.
 
 ## [0.1.0] - 2026-11-25
 

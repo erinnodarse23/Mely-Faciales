@@ -1,12 +1,13 @@
 # Descripción de la arquitectura
 
-> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. El alcance reestructurado de servicios con `incluye`, video, `opciones[]`, precio opcional, contenido «Sobre mí» y foto obligatoria está implementado en lectura 4.2, escritura de reseñas 5A, CRUD de catálogo 5B y SPA pública 6.
+> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. Sprint 1 cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done: servicios con `incluye` o `opciones[]`, video o hasta 10 fotos, precio opcional, reseñas con foto opcional (0..3), administración de servicios y SPA pública. Backend 196 pruebas JUnit 5 y frontend 36 pruebas Vitest en verde; despliegue pendiente para Sprint 2. `MicroServicio`/`servicio_microservicio` y `sobre_mi` se conservan en esquema pero no se exponen en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | Aprobado para Sprint 0; lectura 4.2 y reseñas 5A implementadas; CRUD catálogo 5B y UI 6 pendientes |
-| Actualizado | 2026-12-03 |
+| Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
+| Verificación | Backend 196 pruebas JUnit 5 en verde (`mvn -B clean test`); frontend 36 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -35,7 +36,7 @@ La configuración prevista es mantener la VM siempre activa frente a una opción
 | Cliente | Navegar el catálogo, enviar reseñas y abrir WhatsApp | Navegador moderno en Android, iOS, Windows o Linux | 2 GB RAM y conexión a Internet |
 | Servidor Web | Publicar el build estático del frontend | Servidor de archivos estáticos con HTTPS | Servicio gestionado, sin administración de sistema operativo |
 | Servidor de Aplicaciones | Ejecutar la API REST, la lógica de negocio y el almacenamiento de medios | Linux, Java 25 LTS, Spring Boot 4.1, `DiscoMediaStorage` | 2 vCPU, 2 GB RAM, 20 GB SSD |
-| Servidor de Datos | Almacenar servicios con opciones, precio opcional, contenido «Sobre mí», reseñas, publicaciones y usuarios | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
+| Servidor de Datos | Almacenar `servicios`, `servicio_opciones`, `servicio_fotos`, `publicaciones`, `resenas`, `resena_servicios`, `resena_opciones`, `administradoras` y `sobre_mi` | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
 | WhatsApp | Servicio externo de contacto | Aplicación WhatsApp en el dispositivo del cliente | Sin requisitos locales en el sistema |
 
 Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a WhatsApp, y JDBC sobre TCP 5432 entre la API y PostgreSQL.
@@ -47,18 +48,18 @@ Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a
 |---|---|---|
 | Cliente | Componentes React y DTO de interfaz | Build del frontend en el navegador |
 | Servidor Web | Interfaz de usuario estática | HTML, CSS y JavaScript generados por Vite |
-| Servidor de Aplicaciones | `ServicioController`, `ResenaController`, `AuthController`, servicios, repositorios, `MediaStorage`; gestión de servicios con opciones, precio opcional y «Sobre mí» (lectura 4.2, CRUD 5B, SPA 6) | `mely-faciales.jar` más volumen de medios |
-| Servidor de Datos | Entidades `Servicio` (con `opciones[]`, video e `incluye`), `SobreMi`, `Publicacion`, `Resena`, `Administradora`; tabla `servicio_opciones` (lectura 4.2, gestión de catálogo 5B y SPA 6) | Esquema `mely_faciales` en PostgreSQL |
+| Servidor de Aplicaciones | `ServicioController`, `ServicioAdminController`, `ResenaController`, `AuthController`, servicios, repositorios y `MediaStorage`; CSRF `X-XSRF-TOKEN`, login discreto en `/acceso`, logout POST `/salir` → 204 y WhatsApp por `MELY_WHATSAPP_NUMERO` | `mely-faciales.jar` más volumen de medios |
+| Servidor de Datos | Entidades `Servicio` (`incluye` o `opciones[]`, video o fotos, precio opcional), `Publicacion`, `Resena` (0..3 fotos, huella/IP/token), `Administradora`; `SobreMi`, `MicroServicio` y `servicio_microservicio` históricos | Esquema `mely_faciales` en PostgreSQL |
 
 ### 1.4 Mecanismos de diseño
 | Mecanismo | Elementos del proyecto | Requisito atendido |
 |---|---|---|
-| Persistencia | Spring Data JPA, `ServicioRepository`, `ResenaRepository`, `PublicacionRepository`, `MicroServicioRepository`, `SobreMiRepository` | RF-01 a RF-12, RNF-06 |
-| Autorización | Spring Security (`SecurityConfig`), `AuthController`, `AutenticacionMely`, `IntentosAcceso`, `GestionIdentidad`/`AuthService`, rol ADMIN | RF-06, RF-07, RF-08, RNF-05 |
-| Transacciones | `@Transactional` en `ResenaService` y `ServicioService` | Consistencia entre reseña o servicio y sus medios, opciones y «Sobre mí» |
+| Persistencia | Spring Data JPA, `ServicioRepository`, `ServicioOpcionRepository`, `ResenaRepository`, `PublicacionRepository`, `AdministradoraRepository`; `SobreMiRepository` histórico | RF-01 a RF-10, RNF-06 |
+| Autorización | Spring Security (`SecurityConfig`), `AuthController`, `AutenticacionMely`, `IntentosAcceso`, `GestionIdentidad`/`AuthService`, rol ADMIN, CSRF `X-XSRF-TOKEN`, redirect saneado vía `volver` o `Referer` y logout POST `/salir` → 204 | RF-06, RF-07, RF-08, RNF-05 |
+| Transacciones | `@Transactional` en `ResenaService` y `ServicioService` | Consistencia entre reseña o servicio y sus medios u opciones |
 | Registro de trazas | Logging por solicitud con identificador de correlación | RNF-05, RNF-08 |
-| Almacenamiento de medios | `MediaStorage` y `DiscoMediaStorage` | RF-03, RF-08, RNF-09 |
-| Generación de enlaces | `GeneradorEnlacesWhatsApp`, `WhatsAppLinkGenerator` | RF-05 |
+| Almacenamiento de medios | `MediaStorage` y `DiscoMediaStorage` para fotos/videos de servicios y 0..3 fotos de reseñas | RF-03, RF-08, RNF-09 |
+| Generación de enlaces | `GeneradorEnlacesWhatsApp`, `WhatsAppLinkGenerator` con `MELY_WHATSAPP_NUMERO` | RF-05 |
 
-Estos mecanismos refinan los mecanismos de análisis y se aplican de forma homogénea en todos los casos de uso. Las entidades y tablas de servicios con opciones, precio opcional y «Sobre mí» están implementadas en 4.2 (lectura); la escritura de reseñas con foto en 5A; la gestión de catálogo 5B y la SPA 6 completadas. El despliegue de la construcción 1 solo contenía las cuatro tablas iniciales.
+Estos mecanismos refinan los mecanismos de análisis y se aplican de forma homogénea en todos los casos de uso. La lectura se implementó en 4.2; la publicación/edición de reseñas y la eliminación admin en 5A/6; la gestión de servicios y opciones en 5B; la SPA en 6. `MicroServicio`/`servicio_microservicio` y `sobre_mi` se conservan en esquema pero no se exponen en la API/UI; el despliegue queda pendiente para Sprint 2.
 

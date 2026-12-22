@@ -32,7 +32,7 @@ PMBOK es una guía de buenas prácticas, no una metodología ni un estándar pre
 | Mely, dueña del negocio | Visibilidad del negocio y control del contenido | Alta: decide alcance y prioridades | Product Owner; revisión de cada incremento |
 | Erin Nodarse | Entregar el proyecto y usarlo en el portafolio | Alta: ejecuta y decide técnicamente | Scrum Master y equipo de desarrollo |
 | Clientas potenciales | Ver faciales, reseñas y contactar por WhatsApp | Media: su uso mide el valor | Diseño mobile-first y pruebas de aceptación |
-| WhatsApp | Canal externo de contacto | No decide sobre el proyecto | Deep link con número real y mensaje contextual |
+| WhatsApp | Canal externo de contacto | No decide sobre el proyecto | Enlace HTTPS configurable mediante `MELY_WHATSAPP_NUMERO` |
 | Proveedor de hosting | Soporte de despliegue | Media en Sprint 2 | Decisión diferida a un ADR operativo |
 
 Se detectan en etapas tempranas, se mantienen informados y se gestionan sus expectativas en cada revisión de sprint.
@@ -42,7 +42,7 @@ Se detectan en etapas tempranas, se mantienen informados y se gestionan sus expe
 |---|---|---|
 | Web pública con catálogo y reseñas | Los 8 casos de uso implementados y verificados | Planificado para Sprint 1 |
 | Contenido editable sin redespliegue | Cambio de texto o video reflejado desde PostgreSQL | RF-08, implementado parcialmente (1-3,4.1,4.2) |
-| Contacto directo | Deep link `https://wa.me/5355795510?text=...` con mensaje por servicio | RF-05 implementado en construcción 2; lectura 4.2 y edición 5 |
+| Contacto directo | Enlace HTTPS configurable mediante `MELY_WHATSAPP_NUMERO` con mensaje por servicio | RF-05 implementado en construcción 2; lectura 4.2 y edición 5 |
 | Experiencia móvil | Carga inicial menor a 2 s y usable a 320 px | RNF-01 y RNF-02 |
 | Calidad documental | 68 diagramas UML referenciados (18 de análisis y 50 de diseño) y 0 imágenes rotas | Cumplido en Sprint 0 |
 | Sin citas online | Ningún componente de agenda en el alcance | Cumplido por diseño |

@@ -1,12 +1,12 @@
 # Gestión de la calidad y pruebas
 
-> **Resumen ejecutivo.** El sistema usa una estrategia de pruebas por niveles y casos de prueba derivados de los casos de uso. Las construcciones 1-3, 4.1, 4.2, 5A y 5B tienen 136 pruebas JUnit 5 automatizadas en verde (35+8+10+21+21+18+23 neto de 5B) y la construcción 6 añade 10 pruebas Vitest en verde; el despliegue queda para Sprint 2.
+> **Resumen ejecutivo.** El sistema usa una estrategia de pruebas por niveles y casos de prueba derivados de los casos de uso. `mvn -B clean test` ejecuta 196 pruebas JUnit 5 en verde y `npm test -- --run` 36 pruebas Vitest en verde; `npm run build` es correcto. Sprint 1 está cerrado y el despliegue queda para Sprint 2.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.6 |
-| Estado | 1-3, 4.1, 4.2, 5A, 5B y 6 verificadas; despliegue pendiente |
-| Actualizado | 2026-12-17 |
+| Estado | Sprint 1 cerrado; 1-3, 4.1, 4.2, 5A, 5B y 6 verificadas; despliegue pendiente |
+| Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -15,7 +15,7 @@
 Navegación: [Modelo de implementación](09-modelo-de-implementacion.md) · [Plan de integración](10-plan-de-integracion.md) · [Organización y roles](12-organizacion-y-roles-del-proyecto.md)
 
 ## 1. Propósito, alcance y marcos
-Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron las construcciones 1 a 3, 4.1, 4.2, 5A y 5B para un total de 136 pruebas (35 de la 1, 8 de la 2, 10 de la 3, 21 de la 4.1, 21 de la 4.2, 18 de la 5A y 23 de la 5B, más ajustes de contrato en pruebas existentes). Ningún CP numerado se presenta como ejecutado ni ningún defecto como cerrado.
+Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron todas las construcciones: 196 pruebas JUnit 5 y 36 pruebas Vitest en verde. Ningún CP numerado se presenta como ejecutado ni ningún defecto como cerrado.
 
 | Marco | Papel en Mely Faciales | Límite de aplicación |
 |---|---|---|
@@ -24,7 +24,7 @@ Este documento reúne la disciplina de calidad y la estrategia de pruebas del pr
 | CMMI | Referencia de PPQA, verificación y validación | Solo como prácticas aplicables al proyecto |
 | UML | Notación única de los modelos, de los tres flujos de actividad y del grafo de flujo | Un solo lenguaje de modelado |
 
-El alcance cubre los requisitos funcionales RF-03 y RF-04, la gestión de RF-08 y los requisitos RF-10 a RF-12, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en las construcciones 1 a 3, 4.1, 4.2, 5A y 5B se declara **Ejecutado** (136 pruebas), lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. Los CP-03 y CP-B siguen sin ejecutar.
+El alcance cubre los requisitos funcionales RF-03 y RF-04, la gestión de RF-08 y los requisitos RF-10 a RF-12, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en las construcciones 1 a 3, 4.1, 4.2, 5A y 5B se declara **Ejecutado** (196 pruebas JUnit 5 y 36 Vitest), lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. Los CP-03 y CP-B siguen sin ejecutar.
 
 ## 2. Calidad de software
 La calidad de software es el grado en que un producto, componente o proceso cumple las necesidades y expectativas de las interesadas. Se mide sobre los requisitos explícitos y sobre las características implícitas esperadas en un producto profesional: menos defectos, mejor situación económica y clientas satisfechas.
@@ -47,7 +47,7 @@ El costo de la calidad reúne las actividades realizadas para lograrla y los cos
 | Categoría | Actividad en el proyecto | Estado |
 |---|---|---|
 | Prevención | Planear la calidad, definir estándares, listas de chequeo y diseño de casos antes de codificar | Aplicado en la documentación |
-| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución de pruebas (136 en verde en 1-3/4.1/4.2/5A/5B) | En curso (Sprint 1) |
+| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución de pruebas (196 en verde) | En curso (Sprint 1) |
 | Falla interna | Defectos detectados antes del despliegue, corregidos dentro del sprint | Referencia para Sprint 1 |
 | Falla externa | Defectos detectados después del despliegue, con impacto en la imagen del producto | Referencia para Sprint 1 |
 
@@ -58,7 +58,7 @@ El costo de la calidad reúne las actividades realizadas para lograrla y los cos
 |---|---|---|
 | Planificar la calidad | Identifica requisitos y estándares y documenta cómo se demostrará el cumplimiento | Este documento y los RNF del documento 01 |
 | Gestionar la calidad | Convierte el plan en actividades ejecutables: revisiones, listas de chequeo y diseño de pruebas | Documentos 10 y 11 y `SPRINTBOARD.md` |
-| Controlar la calidad | Monitorea y registra resultados para evaluar el desempeño y la completitud de las salidas | Git, `CHANGELOG.md` y resultados Maven (136 pruebas) |
+| Controlar la calidad | Monitorea y registra resultados para evaluar el desempeño y la completitud de las salidas | Git, `CHANGELOG.md` y resultados Maven (196 pruebas) |
 
 La prevención va antes que la inspección: la calidad se planifica, se diseña y se integra. La mejora continua sigue el ciclo planificar-hacer-revisar-actuar y se alimenta de cada cierre de entrega.
 
@@ -86,8 +86,8 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 ## 5. Niveles y tipos
 | Nivel | Objetivo | Momento | Estado |
 |---|---|---|---|
-| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas en las construcciones 1 a 3, 4.1, 4.2, 5A y 5B: 136 pruebas JUnit 5 en verde (35 + 8 + 10 + 21 + 21 + 18 + 23 neto 5B) |
-| Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Ejecutada en 4.1 (14 pruebas web), 4.2 (19 pruebas API lectura), 5A (15 integración / 3 unitarias de reseñas) y 5B (21 integración CatalogoAdminTest para CRUD/baja lógica/Sobre mí y errores JSON) |
+| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas: 196 pruebas JUnit 5 en verde con `mvn -B clean test` |
+| Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Ejecutada en 4.1 (login web/CSRF), 4.2 (API lectura), 5A (publicación, antiabuso y edición segura) y 5B (CRUD admin de servicios, baja lógica y errores JSON) |
 | Regresión | Repetir un subconjunto de pruebas ante cada cambio | Sprint 1 | Preparado para Sprint 1 |
 | Humo | Revisar rápido el flujo crítico de extremo a extremo | Sprint 1 | Referencia para Sprint 1 |
 | Sistema | Ejercitar el sistema ensamblado por completo | Sprint 2 | Referencia para Sprint 2 |
@@ -96,7 +96,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 | Alfa | Usuarios representativos en el sitio del desarrollador | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 | Beta | Clientes seleccionados en entornos no controlados | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 
-Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2/5A/5B ya tienen 136 pruebas ejecutadas (35+8+10+21+21+18+23 neto 5B); los CP funcionales de UI y los tipos no funcionales restantes quedan para 6.
+Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2/5A/5B ya tienen 196 pruebas ejecutadas; los CP numerados siguen diseñados y pendientes de ejecución registrada.
 
 ## 6. Caja negra y diseño de casos desde el caso de uso
 ![Flujo de diseño de casos desde caso de uso](<images/gestion-de-la-calidad-y-pruebas/flujo-diseno-de-casos-desde-caso-de-uso.png>)
@@ -107,8 +107,8 @@ La generación sigue tres pasos: identificar escenarios, derivar al menos un cas
 
 | Escenario de CU-03 | Condición que lo activa | Caso derivado |
 |---|---|---|
-| Publicación con foto | Datos válidos y foto JPG | CP-03-05 |
-| Foto ausente o inválida | Datos válidos sin foto o con foto inválida | CP-03-04 |
+| Publicación sin foto | Datos válidos y 0 fotos | CP-03-05 |
+| Cuarta foto o foto inválida | Datos válidos con 4 fotos o archivo no imagen | CP-03-04 |
 | Nombre ausente | Nombre vacío o solo espacios | CP-03-01 y CP-03-08 |
 | Valoración inválida | Valoración 0 o 6 | CP-03-02 y CP-03-03 |
 | Comentario ausente | Comentario vacío | CP-03-06 |
@@ -119,19 +119,21 @@ La generación sigue tres pasos: identificar escenarios, derivar al menos un cas
 La matriz de casos recoge objetivo, precondición, entrada, pasos, resultado esperado y trazabilidad. Los valores se eligen dentro del rango, por debajo y por encima del intervalo, y según las reglas de negocio: la valoración va de 1 a 5, el nombre y el comentario no pueden estar vacíos y el servicio debe existir. Estos últimos son los valores límite y de regla de negocio que alimentan la matriz de la sección 8.
 
 ## 7. Caja blanca
-Se analiza `ResenaService.publicar`, que valida los datos, exige una foto válida, la guarda mediante `MediaStorage` y persiste la reseña con estado `PUBLICADA`. El pseudocódigo conservado es:
+Se analiza `ResenaService.publicar`, que valida los datos, admite de 0 a 3 fotos opcionales, rechaza duplicados por huella/IP, guarda las fotos mediante `MediaStorage` y persiste la reseña con estado `PUBLICADA`. El pseudocódigo conservado es:
 
 ```text
 1  publicar(resena):
 2    si nombreClienta.esVacio(): lanzar ValidacionException
 3    si valoracionFueraDeRango(resena.valoracion): lanzar ValidacionException
 4    si comentario.esVacio(): lanzar ValidacionException
-5    si foto == null o !fotoValida(foto): lanzar ValidacionException
-6    fotoUrl = mediaStorage.guardarFoto(foto)
-7    resena.fotoUrl = fotoUrl
-8    resena.estado = PUBLICADA
-9    resenaRepository.save(resena)
-10   retornar DTO
+5    si fotos.tamano() > 3 o algunaFotoInvalida(fotos): lanzar ValidacionException
+6    si existePorHuellaOHuellaIp(): lanzar ValidacionException("Solo se permite una reseña por persona.")
+7    fotoUrls = mediaStorage.guardarFotos(fotos)
+8    resena.fotoUrls = fotoUrls
+9    resena.estado = PUBLICADA
+10   resena.editableHasta = ahora() + 5 minutos; resena.tokenEdicionHash = hashSeguro()
+11   resenaRepository.save(resena)
+12   retornar DTO con token de edición
 ```
 
 ![Grafo de flujo de publicar](<images/gestion-de-la-calidad-y-pruebas/grafo-flujo-publicar.png>)
@@ -145,29 +147,29 @@ Se analiza `ResenaService.publicar`, que valida los datos, exige una foto válid
 | 5 | Lanzar excepción por valoración inválida. |
 | 6 | Predicado: comentario vacío. |
 | 7 | Lanzar excepción por comentario inválido. |
-| 8 | Predicado: foto ausente o inválida. |
-| 9 | Lanzar excepción por foto ausente o inválida. |
-| 10 | Guardar foto y obtener `fotoUrl`. |
-| 11 | Asignar estado `PUBLICADA` y guardar la reseña. |
-| 12 | Retornar el DTO con respuesta `201 Created`. |
+| 8 | Predicado: más de 3 fotos o foto inválida. |
+| 9 | Lanzar excepción por exceso de fotos o foto inválida. |
+| 10 | Verificar huella/IP y guardar de 0 a 3 fotos. |
+| 11 | Asignar estado `PUBLICADA`, plazo de 5 minutos y token; guardar la reseña. |
+| 12 | Retornar el DTO con token de edición y respuesta `201 Created`. |
 
-El grafo tiene 12 nodos y 15 aristas, con cuatro nodos predicado en las líneas 2, 3, 4 y 5. La complejidad ciclomática coincide por tres vías: `V(G)=P+1=A-N+2=5`, con cinco regiones incluida la exterior. Por tanto hacen falta cinco caminos independientes.
+El grafo tiene 12 nodos y 15 aristas, con cuatro nodos predicado en las líneas 2, 4, 6 y 8. La complejidad ciclomática coincide por tres vías: `V(G)=P+1=A-N+2=5`, con cinco regiones incluida la exterior. Por tanto hacen falta cinco caminos independientes.
 
 | Camino | Secuencia de nodos | Condición que introduce | Resultado esperado |
 |---|---|---|---|
 | C1 | 1-2-3-12 | Nombre vacío, verdadero | Excepción de validación |
 | C2 | 1-2-4-5-12 | Valoración fuera de rango, verdadero | Excepción de validación |
 | C3 | 1-2-4-6-7-12 | Comentario vacío, verdadero | Excepción de validación |
-| C4 | 1-2-4-6-8-10-11-12 | Foto presente y válida, falso | Guarda foto y reseña; responde `201` |
-| C5 | 1-2-4-6-8-9-12 | Foto ausente o inválida, verdadero | Excepción de validación antes de tocar almacenamiento |
+| C4 | 1-2-4-6-8-10-11-12 | Hasta 3 fotos válidas y sin duplicado | Guarda fotos y reseña; responde `201` |
+| C5 | 1-2-4-6-8-9-12 | Cuarta foto, foto inválida o duplicado, verdadero | Excepción de validación antes de tocar almacenamiento |
 
 | Id | Camino | Datos de entrada | Resultado esperado |
 |---|---|---|---|
 | CP-B-01 | C1 | Nombre vacío, valoración 4, comentario válido | `ValidacionException` antes de tocar almacenamiento |
 | CP-B-02 | C2 | Nombre válido, valoración 0, comentario válido | `ValidacionException` antes de tocar almacenamiento |
 | CP-B-03 | C3 | Nombre válido, valoración 4, comentario vacío | `ValidacionException` antes de tocar almacenamiento |
-| CP-B-04 | C4 | Datos válidos y foto JPG | Se invoca `guardarFoto` y luego `save` |
-| CP-B-05 | C5 | Datos válidos sin foto o con foto inválida | `ValidacionException` antes de tocar almacenamiento |
+| CP-B-04 | C4 | Datos válidos, 0..3 fotos JPG y sin duplicado | Se invoca `guardarFotos` y luego `save` |
+| CP-B-05 | C5 | Datos válidos con 4 fotos, foto inválida o reseña duplicada | `ValidacionException` antes de tocar almacenamiento |
 
 ## 8. Casos de prueba y ejecución
 Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. Todos están diseñados; ninguno tiene resultado real registrado.
@@ -177,15 +179,15 @@ Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. 
 | CP-03-01 | Nombre vacío; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RF-03, CU-03 |
 | CP-03-02 | Valoración 0; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; mensaje de rango inválido | RF-03, CU-03 |
 | CP-03-03 | Valoración 6; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; mensaje de rango inválido | RF-03, CU-03 |
-| CP-03-04 | Valoración 1; foto ausente o inválida | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RF-03, CU-03 |
-| CP-03-05 | Valoración 5; foto JPG válida | Enviar `POST /api/resenas` con la foto | `201 Created`; reseña `PUBLICADA` con `fotoUrl` no vacía | RF-03, RNF-09, CU-03 |
+| CP-03-04 | Valoración 1; 4 fotos o archivo inválido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RF-03, CU-03 |
+| CP-03-05 | Valoración 5; sin fotos o hasta 3 JPG válidas | Enviar `POST /api/resenas` | `201 Created`; reseña `PUBLICADA` con 0..3 `fotoUrls` | RF-03, RNF-09, CU-03 |
 | CP-03-06 | Comentario vacío; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RF-03, CU-03 |
 | CP-03-07 | Servicio inexistente; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; servicio no reconocido | RF-03, CU-03 |
 | CP-03-08 | Nombre con solo espacios en blanco | Enviar `POST /api/resenas` | `400 Bad Request`; validación de entradas | RNF-05, CU-03 |
 | CP-03-09 | Comentario con acentos y caracteres especiales | Enviar `POST /api/resenas` y consultar el muro | `201 Created`; el texto se muestra sin alterar | RNF-10, RF-04, CU-03 |
 | CP-03-10 | Campo señuelo rellenado; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RNF-05, CU-03 |
 
-La gestión de servicios con `opciones[]`, precio opcional, imagen/video y «Sobre mí» (RF-08 y RF-10 a RF-12) se verifica en 5B con pruebas de API (CatalogoAdminTest: 201/400/401/403/200/204/404 según caso, baja lógica y upsert Sobre mí); no se añaden ni se quitan CP numerados. La foto obligatoria se cubre con CP-03-04, CP-03-05 y CP-B-05 y quedó verificada en 5A.
+La gestión de servicios con `opciones[]`, precio opcional, video **o** hasta 10 fotos y orden interno (RF-08 y RF-10 a RF-12) se verifica en 5B con pruebas de API (201/400/401/403/200/204/404, baja lógica y opciones conservadas). El límite de 0..3 fotos de reseña y el antiabuso se cubren con CP-03-04, CP-03-05 y CP-B-05.
 
 | Capa | Herramienta | Qué cubre | Estado |
 |---|---|---|---|
@@ -195,15 +197,15 @@ La gestión de servicios con `opciones[]`, precio opcional, imagen/video y «Sob
 | Backend · unidad | JUnit 5 + Mockito | `ResenaService.publicar` con `MediaStorage` y `ResenaRepository` aislados; caminos CP-B | Preparado para Sprint 1 |
 | Backend · web/integración (construcción 4.1) | JUnit 5 + Spring Boot Test + MockMvc | Login web CU-07 (`/acceso`, `/panel`, CSRF, límite de intentos) | Ejecutada: 19 pruebas en verde (4 IntentosAcceso, 3 AutenticacionMely, 12 AccesoWeb; incluye logout/sesión/CSRF/guardas API |
 | Backend · API lectura (construcción 4.2) | JUnit 5 + Spring Boot Test + MockMvc + Mockito | Catálogo/detalle/muro (/api/servicios, /api/servicios/{id}, /api/resenas), dominio/repositorio de lectura | Ejecutada: 19 pruebas en verde (2 dominio, 5 repositorio, 7 servicio, 5 controlador) + ajustes P0/P1 cubiertos por total acumulado |
-| Backend · API admin catálogo (construcción 5B) | JUnit 5 + Spring Boot Test + MockMvc | CRUD admin de servicios y upsert Sobre mí (ADMIN+CSRF, multipart), baja lógica, detalle público/admin, GET por id de servicio, 400/401/403/404 con `mensaje`; sin endpoints de microservicios | Ejecutada: 21 pruebas en verde (CatalogoAdminTest) |
-| Backend · integración | JUnit 5 sobre la API REST | `POST /api/resenas` con los 10 casos CP-03 | Preparado para Sprint 1 |
-| Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp `+5355795510` | Referencia para Sprint 1 |
-| Frontend · React | Vitest | Catálogo `/servicios` con video, «Incluye» y opciones, detalle, precio opcional, muro de reseñas y enlaces de WhatsApp | Ejecutada: 10 pruebas en verde (2 archivos) |
+| Backend · API admin catálogo (construcción 5B) | JUnit 5 + Spring Boot Test + MockMvc | CRUD admin de servicios y opciones (ADMIN+CSRF, multipart), baja lógica, detalle público/admin, GET por id de servicio, 400/401/403/404 con `mensaje`; sin endpoints de microservicios ni de «Sobre mí» | Ejecutada: 21 pruebas en verde (CatalogoAdminTest) |
+| Backend · integración | JUnit 5 sobre la API REST | `POST /api/resenas` con antiabuso y 0..3 fotos | Preparado para Sprint 1 |
+| Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp configurable mediante `MELY_WHATSAPP_NUMERO` | Referencia para Sprint 1 |
+| Frontend · React | Vitest | Catálogo `/servicios` con selector fotos/video, hasta 10 fotos, «Incluye», opciones, detalle, muro de reseñas y formulario admin | Ejecutada: 36 pruebas en verde (2 archivos) |
 
-Las construcciones 1 a 3, 4.1, 4.2, 5A y 5B ya tienen código y 136 pruebas JUnit 5 ejecutadas (35+8+10+21+21+18+23 neto 5B); la construcción 6 añade 10 pruebas Vitest en verde con `npm test` y `npm run build` correctos. Los 15 CP siguen diseñados y pendientes de ejecución registrada. La regresión JVM se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
+Las construcciones 1 a 3, 4.1, 4.2, 5A y 5B ya tienen código y 196 pruebas JUnit 5 ejecutadas con `mvn -B clean test`; la construcción 6 añade 36 pruebas Vitest en verde con `npm test -- --run` y `npm run build` correctos. Los 15 CP siguen diseñados y pendientes de ejecución registrada. La regresión JVM se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
 
 ## 9. Criterios de cierre y trazabilidad
-Los quince casos están diseñados pero **NO ejecutados**. Las 136 pruebas de las construcciones 1 a 3, 4.1, 4.2, 5A y 5B no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
+Los quince casos están diseñados pero **NO ejecutados**. Las 196 pruebas JUnit 5 y 36 pruebas Vitest no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
 
 | Evidencia de origen | Cubierta por | Estado |
 |---|---|---|
@@ -212,7 +214,7 @@ Los quince casos están diseñados pero **NO ejecutados**. Las 136 pruebas de la
 | RNF-05 Seguridad | CP-03-08 y CP-03-10 | Diseñado, no ejecutado |
 | RNF-09 Almacenamiento de medios | CP-03-05 y CP-B-04 | Diseñado, no ejecutado |
 | RNF-10 Idioma | CP-03-09 | Diseñado, no ejecutado |
-| RF-08 y RF-10 a RF-12 Gestión de servicios con opciones, «Sobre mí» y precio opcional | Previstos para las construcciones 4 y 5; sin CP numerado adicional | Previsto, no ejecutado |
+| RF-08 y RF-10 a RF-12 Gestión de servicios con opciones, video o fotos y precio opcional | Implementada en 5B/6; sin CP numerado adicional | Implementado, sin CP numerado |
 | CU-03 Publicar reseña | Los quince casos | Diseñado, no ejecutado |
 | Construcción 5 del documento 10 | CP-03-01 a CP-03-10 y CP-B-01 a CP-B-05 | Diseñado, no ejecutado |
 

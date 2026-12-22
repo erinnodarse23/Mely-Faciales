@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Versión | 1.0 |
-| Estado | Sprint 1 en curso; 1-3, 4.1 y 4.2 implementadas |
+| Estado | Sprint 1 cerrado; construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 completadas; despliegue pendiente |
 | Actualizado | 2026-11-25 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -32,11 +32,11 @@ Los cuatro valores se interpretan en la realidad de un proyecto con una sola des
 | Valor | Interpretación en Mely Faciales | Estado |
 |---|---|---|
 | Personas e interacción | Mely participa en la definición y revisión del incremento | Aplicado de forma simplificada |
-| Software que funciona | El incremento con código se prevé para Sprint 1 | Preparado para Sprint 1 |
+| Software que funciona | Incremento con código de 1-3, 4.1, 4.2, 5A, 5B y 6 implementado; 196 pruebas JUnit 5 y 36 pruebas Vitest en verde | Aplicado |
 | Colaboración con la clienta | Revisiones de sprint y decisiones registradas por Mely y Erin | Aplicado de forma simplificada |
 | Respuesta al cambio | Cambios evaluados por impacto y registrados en Git y en el changelog | Aplicado de forma simplificada |
 
-Los principios aplicables son la entrega temprana y continua, la aceptación de requisitos cambiantes, el trabajo conjunto durante el proyecto y la reflexión periódica para ajustar el proceso. La entrega continua de código y la reflexión con datos reales quedan como Referencia para Sprint 1; la reflexión documental ya se realiza al cerrar cada entrega.
+Los principios aplicables son la entrega temprana y continua, la aceptación de requisitos cambiantes, el trabajo conjunto durante el proyecto y la reflexión periódica para ajustar el proceso. El código del Sprint 1 ya está entregado y verificado; la entrega continua automatizada y la reflexión con datos de ejecución reales quedan como referencia para sprints futuros, mientras la reflexión documental se realiza al cerrar cada entrega.
 
 ## 3. Roles y ceremonias de Scrum
 Los tres roles de Scrum se concentran en dos personas. Mely ejerce la voz del negocio y Erin reúne la traducción de requisitos, la facilitación y el desarrollo.
@@ -45,7 +45,7 @@ Los tres roles de Scrum se concentran en dos personas. Mely ejerce la voz del ne
 |---|---|---|
 | Product Owner | Mely prioriza el catálogo, las reseñas y el canal de WhatsApp como voz del negocio | Aplicado de forma simplificada |
 | Scrum Master | Erin facilita el flujo de trabajo y mantiene el sprintboard y el changelog | Aplicado de forma simplificada |
-| Equipo de desarrollo | Erin ejecuta la documentación y ejecutará las construcciones de código | Preparado para Sprint 1 |
+| Equipo de desarrollo | Erin ejecuta la documentación y las construcciones de código 1-3, 4.1, 4.2, 5A, 5B y 6 | Aplicado |
 
 Las duraciones de referencia habituales son cuatro a ocho horas para la planeación, quince minutos para el diario, cuatro horas para la revisión y tres horas para la retrospectiva. Con una sola persona esos tiempos no se aplican literalmente: el diario es asíncrono y se registra en `SPRINTBOARD.md`, y las ceremonias se adaptan al cierre de cada entrega.
 
@@ -59,7 +59,7 @@ Las duraciones de referencia habituales son cuatro a ocho horas para la planeaci
 ![Flujo de sprint y ceremonias](<images/buenas-practicas-de-metodos-agiles/flujo-sprint-y-ceremonias.png>)
 
 ## 4. Artefactos y seguimiento visual
-Los artefactos de Scrum ya tienen una correspondencia concreta en el repositorio. El seguimiento se hace por tareas y no por horas, alineado al estado real del Sprint 1 (1-3, 4.1 y 4.2 implementadas).
+Los artefactos de Scrum ya tienen una correspondencia concreta en el repositorio. El seguimiento se hace por tareas y no por horas, alineado al estado real del Sprint 1 (1-3, 4.1, 4.2, 5A, 5B y 6 implementadas; despliegue pendiente).
 
 | Artefacto | Correspondencia real | Estado |
 |---|---|---|
@@ -85,7 +85,7 @@ El formato de referencia es «Como (rol) quiero (algo) para poder (beneficio)».
 | Pequeña | Las tareas DOC se dividen por entrega documental | Aplicado en la documentación |
 | Verificable | Criterios de aceptación en el documento 01 | Aplicado en la documentación |
 
-La evidencia real son RF-01 a RF-12, con actores y criterios de aceptación en el documento 01, y su seguimiento en `SPRINTBOARD.md`. El formato literal que empieza con «Como...» no aparece redactado todavía: queda como Referencia para Sprint 1.
+La evidencia real son RF-01 a RF-12, con actores y criterios de aceptación en el documento 01, y su seguimiento en `SPRINTBOARD.md`. El formato literal que empieza con «Como...» no se redactó: queda como referencia para sprints futuros.
 
 ![Flujo de historias y entregas](<images/buenas-practicas-de-metodos-agiles/flujo-historias-y-entregas.png>)
 
@@ -96,31 +96,31 @@ XP se usa solo como lista de prácticas útiles. Cada una se evalúa con el esta
 |---|---|---|
 | Diseño simple | Arquitectura en capas y alcance sin referencias externas ni servicios añadidos | Aplicado de forma simplificada |
 | Metáforas | Lenguaje común previsto para nombrar servicios y reseñas | Preparado para Sprint 1 |
-| Estándares de codificación | Convención de nombres definida, pendiente de aplicar al código | Preparado para Sprint 1 |
-| Versiones pequeñas | Construcciones del documento 10 como entregas reducidas | Preparado para Sprint 1 |
-| Refactorización | Sin código ejecutado todavía | Referencia para Sprint 1 |
-| Desarrollo guiado por pruebas | Casos del documento 11, no ejecutados | Referencia para Sprint 1 |
+| Estándares de codificación | Convención de nombres aplicada en el código de backend y frontend | Aplicado |
+| Versiones pequeñas | Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 del documento 10 como entregas reducidas | Aplicado |
+| Refactorización | Selector excluyente fotos/video en el formulario admin y alineación documental | Aplicado |
+| Desarrollo guiado por pruebas | 196 pruebas JUnit 5 y 36 pruebas Vitest en verde; CP del documento 11 sin ejecución registrada | Aplicado (automatización) |
 | Programación en pareja | Una sola desarrolladora en el proyecto | No aplicable con una sola desarrolladora |
-| Código de todos | Sin código compartido aún | Referencia para Sprint 1 |
-| Integración continua | Sin canal de integración con código | Referencia para Sprint 1 |
+| Código de todos | Código versionado en Git, con una sola desarrolladora | Aplicado de forma simplificada |
+| Integración continua | Sin canal automatizado; verificación local con `mvn -B clean test`, `npm test -- --run` y `npm run build` | Parcial |
 | Ritmo sostenible | Sprint 0 documental con entregas acotadas | Aplicado de forma simplificada |
 | Cliente in situ | Mely valida el contenido en las revisiones | Aplicado de forma simplificada |
 | Prueba del cliente | Aceptación formal prevista para Sprint 1 | Referencia para Sprint 1 |
 
-La programación en pareja no se simula: no hay segunda desarrolladora y no se inventa una. Las prácticas que exigen código quedan previstas para la fase de implementación.
+La programación en pareja no se simula: no hay segunda desarrolladora y no se inventa una. El código de Sprint 1 ya está implementado y verificado; la integración automatizada y las prácticas que exigen otra persona quedan como referencia para sprints futuros.
 
 ## 7. Calidad, entrega continua y definición de terminado
 La calidad se sostiene con pruebas automáticas, integración continua y mini-versiones. La Definition of Done del sprintboard es hoy el filtro vigente antes de marcar una tarea como terminada.
 
 | Elemento | Evidencia real | Estado |
 |---|---|---|
-| Pruebas automáticas | Casos de caja negra y caja blanca en el documento 11 | Referencia para Sprint 1 |
-| Integración continua | Sin ejecución de código ni canal automatizado | Referencia para Sprint 1 |
-| Mini-versiones | Construcciones previstas en el documento 10 | Preparado para Sprint 1 |
+| Pruebas automáticas | 196 pruebas JUnit 5 y 36 pruebas Vitest en verde; casos CP del documento 11 sin ejecución registrada | Aplicado (automatización) |
+| Integración continua | Sin canal automatizado; ejecución local de `mvn -B clean test`, `npm test -- --run` y `npm run build` | Parcial |
+| Mini-versiones | Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 del documento 10 | Aplicado |
 | Definition of Done | Lista de chequeo del sprintboard | Aplicado de forma simplificada |
 | Registro de cada entrega | Git y `CHANGELOG.md`, según el documento 16 | Aplicado |
 
-Cuando comience Sprint 1, las pruebas del documento 11 se ejecutarán antes de cerrar cada construcción y su resultado quedará en Git y en `CHANGELOG.md`. La entrega continua y la integración automática no se presentan como prácticas ya activas.
+En Sprint 1 se ejecutaron `mvn -B clean test`, `npm test -- --run` y `npm run build` antes de cerrar cada entrega; los casos CP del documento 11 siguen pendientes de ejecución registrada. La entrega continua automatizada y la integración automática no se presentan como prácticas activas.
 
 ![Flujo de calidad y mejora continua](<images/buenas-practicas-de-metodos-agiles/flujo-calidad-y-mejora-continua.png>)
 
@@ -129,15 +129,15 @@ Los roles que XP reparte entre varias personas se concentran en Erin y Mely. No 
 
 | Rol de XP | Responsable real | Estado |
 |---|---|---|
-| Programador | Erin, autora de la documentación y futura implementación | Preparado para Sprint 1 |
+| Programador | Erin, autora de la documentación y de las construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 | Aplicado |
 | Cliente | Mely, dueña del negocio y priorizadora del alcance | Aplicado de forma simplificada |
-| Pruebas | Erin, con los casos del documento 11 | Preparado para Sprint 1 |
+| Pruebas | Erin, con 196 pruebas JUnit 5 y 36 pruebas Vitest; casos CP pendientes | Aplicado (automatización) |
 | Seguimiento | Erin, con progreso y estimaciones en el sprintboard | Aplicado de forma simplificada |
-| Entrenador | Sin figura asignada; acompañamiento implementado en Sprint 1 (1-3, 4.1, 4.2; resto pendiente) | Referencia para Sprint 1 |
+| Entrenador | Sin figura asignada; acompañamiento documental en Sprint 1 (1-3, 4.1, 4.2, 5A, 5B y 6) | Aplicado de forma simplificada |
 | Consultor | Mely como fuente de decisiones de producto | Aplicado de forma simplificada |
 | Gestor | Erin, con planificación y registro en el repositorio | Aplicado de forma simplificada |
 
-La concentración de roles reduce la coordinación, pero también concentra el riesgo. Por eso las responsabilidades que requieren ejecución de código, acompañamiento y pruebas automatizadas quedan como referencia futura y no se declaran cubiertas.
+La concentración de roles reduce la coordinación, pero también concentra el riesgo. Erin cubre código y pruebas locales; la integración continua y el acompañamiento externo quedan como referencia para sprints futuros y no se declaran cubiertos.
 
 ## 9. Aplicación, trazabilidad y conclusiones
 | Práctica | Evidencia real | Estado |
@@ -151,9 +151,9 @@ La concentración de roles reduce la coordinación, pero también concentra el r
 | Formato literal de historia | Sin redacción «Como...» registrada | Referencia para Sprint 1 |
 | Prácticas de ingeniería de XP | Diseño simple, estándares y ritmo sostenible | Preparado para Sprint 1 |
 | Programación en pareja | Una sola desarrolladora | No aplicable con una sola desarrolladora |
-| Pruebas automatizadas e integración continua | Sin ejecución de código | Referencia para Sprint 1 |
+| Pruebas automatizadas e integración continua | 196 pruebas JUnit 5 y 36 pruebas Vitest en verde; sin CI | Parcial |
 | Definition of Done | Lista de chequeo del sprintboard y registro en Git | Aplicado de forma simplificada |
 
 La trazabilidad se apoya en los documentos 12 a 17, en `SPRINTBOARD.md` y en `CHANGELOG.md`: los roles y el monitoreo explican quién decide y cómo se mide, la gestión de la configuración conserva la evidencia, y el PSP aporta la disciplina individual que complementa a Scrum sin sustituirlo.
 
-Con esta entrega, las prácticas ágiles quedan descritas con la misma honestidad que el resto de la documentación: lo que ya se aplica sobre entregables, lo que está preparado para Sprint 1 y lo que no tiene sentido con una sola desarrolladora. El compromiso es mantener Scrum como metodología única y usar el manifiesto y XP solo como referencia de prácticas.
+Con esta entrega, las prácticas ágiles quedan descritas con la misma honestidad que el resto de la documentación: lo que ya se aplica sobre entregables y código, lo que se ejecutó en Sprint 1 y lo que no tiene sentido con una sola desarrolladora. El compromiso es mantener Scrum como metodología única y usar el manifiesto y XP solo como referencia de prácticas.

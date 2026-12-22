@@ -1,12 +1,12 @@
 # Diseño de la base de datos
 
-> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. La lectura está implementada en 4.2; la escritura de reseñas en 5A; la gestión admin de catálogo/Sobre mí en 5B.
+> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. Sprint 1 cerrado: lectura 4.2, reseñas 5A, gestión admin de servicios 5B y SPA 6 implementadas. `microservicios`/`servicio_microservicio` y `sobre_mi` se conservan en esquema como trazabilidad histórica, pero no se exponen en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
-| Estado | 1-3, 4.1, 4.2, 5A y 5B implementadas; UI 6 pendiente |
-| Actualizado | 2026-12-03 |
+| Estado | Sprint 1 cerrado; 1-3, 4.1, 4.2, 5A, 5B y 6 implementadas; despliegue pendiente para Sprint 2 |
+| Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -17,22 +17,27 @@ Navegación: [Modelo de diseño](03-modelo-de-diseno.md) · [Patrones](07-patron
 ## 1. Clases persistentes y temporales
 ![Clases persistentes](<images/base-de-datos/clases-persistentes.png>)
 
-| Persistentes | Temporales |
-|---|---|
-| `Servicio`, `MicroServicio`, `SobreMi`, `Publicacion`, `Resena`, `Administradora` | `Sesion`, `ServicioDTO`, `MicroServicioDTO`, `SobreMiDTO`, `ResenaDTO`, `WhatsAppLinkGenerator`, controladores y servicios |
+| Persistentes (vigentes) | Persistentes (históricas, en esquema) | Temporales |
+|---|---|---|
+| `Servicio`, `ServicioOpcion`, `ServicioFoto`, `Publicacion`, `Resena`, `ResenaFoto`, `Administradora` | `MicroServicio`, `SobreMi` y la unión `servicio_microservicio` | `Sesion`, DTOs de request/response, `WhatsAppLinkGenerator`, controladores y servicios |
 
-Una clase compuesta por otras persistentes también lo es; por eso `Publicacion` se persiste como parte de `Servicio`. `MicroServicio` es persistente y se relaciona N:M con `Servicio` mediante la tabla de unión `servicio_microservicio`; un tratamiento puede pertenecer a varios servicios grandes. `SobreMi` almacena el primer bloque editable de la página. Las instancias calculadas y los DTO no se almacenan. La lectura está implementada en 4.2; la escritura de reseñas en 5A; gestión de catálogo en 5B.
+Una clase compuesta por otras persistentes también lo es; por eso `Publicacion` se persiste como parte de `Servicio`. `ResenaFoto` y `ServicioFoto` almacenan medios ordenados. `MicroServicio` y `SobreMi` se conservan en esquema/base de datos por compatibilidad histórica, pero no participan en la API/UI vigente; «Sobre mí» es contenido fijo del frontend.
 
 ## 2. Mapeo objeto-relacional
 | Clase | Tabla | Primary key | Columnas y conversiones |
 |---|---|---|---|
-| `Servicio` | `servicios` | `id UUID` | `nombre VARCHAR(120)`, `descripcion TEXT`, `imagen_url TEXT`, `precio NUMERIC(10,2)`, `activo BOOLEAN` |
-| `MicroServicio` | `microservicios` | `id UUID` | `nombre VARCHAR(120)`, `descripcion VARCHAR(255)`, `video_url TEXT`, `orden INTEGER`, `activo BOOLEAN` |
-| `Servicio` ↔ `MicroServicio` | `servicio_microservicio` | `(servicio_id, microservicio_id)` | `servicio_id UUID FK`, `microservicio_id UUID FK` |
-| `SobreMi` | `sobre_mi` | `id UUID` | `direccion TEXT`, `frase TEXT`, `foto_url TEXT` |
+| `Servicio` | `servicios` | `id UUID` | `nombre VARCHAR(120)`, `descripcion TEXT`, `incluye TEXT`, `imagen_url TEXT`, `video_url TEXT`, `precio NUMERIC(10,2) NULL`, `orden INTEGER`, `activo BOOLEAN` |
+| `ServicioOpcion` | `servicio_opciones` | `id UUID` | `servicio_id UUID FK`, `nombre VARCHAR(120)`, `descripcion TEXT`, `incluye TEXT`, `orden INTEGER`, `activo BOOLEAN` |
+| `ServicioFoto` | `servicio_fotos` | `id UUID` | `servicio_id UUID FK`, `url TEXT`, `orden INTEGER` |
 | `Publicacion` | `publicaciones` | `id UUID` | `servicio_id UUID FK`, `tipo VARCHAR(20)`, `url TEXT`, `descripcion TEXT` |
-| `Resena` | `resenas` | `id UUID` | `servicio_id UUID FK`, `nombre_clienta VARCHAR(80)`, `valoracion INTEGER`, `comentario TEXT`, `foto_url TEXT` (obligatoria en 5), `estado VARCHAR(20)`, `fecha TIMESTAMPTZ` |
+| `Resena` | `resenas` | `id UUID` | `servicio_id UUID FK` (compatibilidad), `nombre_clienta VARCHAR(80)`, `apellido_clienta VARCHAR(80)`, `valoracion INTEGER`, `comentario TEXT`, `foto_url TEXT NULL` (compatibilidad), `estado VARCHAR(20)`, `fecha TIMESTAMPTZ`, `ip_envio VARCHAR(45)`, `huella_persona VARCHAR(64)`, `editable_hasta TIMESTAMPTZ`, `token_edicion_hash VARCHAR(64)` |
+| `ResenaFoto` | `resena_fotos` | `id UUID` | `resena_id UUID FK`, `url TEXT`, `orden INTEGER` |
+| `Resena` ↔ `Servicio` | `resena_servicios` | `(resena_id, servicio_id)` | relación N:M |
+| `Resena` ↔ `ServicioOpcion` | `resena_opciones` | `(resena_id, opcion_id)` | relación N:M |
 | `Administradora` | `administradoras` | `id UUID` | `usuario VARCHAR(60) UNIQUE`, `nombre VARCHAR(80)`, `rol VARCHAR(20)` |
+| `SobreMi` (histórico) | `sobre_mi` | `id UUID` | `direccion TEXT`, `frase TEXT`, `foto_url TEXT` (no expuesta en API/UI) |
+| `MicroServicio` (histórico) | `microservicios` | `id UUID` | `nombre`, `descripcion`, `video_url`, `orden`, `activo` (no expuesta en API/UI) |
+| `Servicio` ↔ `MicroServicio` (histórico) | `servicio_microservicio` | `(servicio_id, microservicio_id)` | unión N:M conservada en esquema |
 
 `String` se convierte a `VARCHAR` o `TEXT` según longitud, `boolean` a `BOOLEAN`, `int` a `INTEGER` y los enumerados a `VARCHAR` con restricción `CHECK`.
 
@@ -42,55 +47,58 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `servicios.id` | `UUID` | `NOT NULL`, clave primaria |
 | `servicios.nombre` | `VARCHAR(120)` | `NOT NULL` |
 | `servicios.descripcion` | `TEXT` | Opcional |
-| `servicios.imagen_url` | `TEXT` | Opcional |
-| `servicios.precio` | `NUMERIC(10,2)` | `NOT NULL`, `CHECK (precio >= 0)`; implementado en 4.2 (lectura); gestión en 5 |
-| `servicios.activo` | `BOOLEAN` | `NOT NULL` |
-| `microservicios.id` | `UUID` | `NOT NULL`, clave primaria; implementado en 4.2 |
-| `microservicios.nombre` | `VARCHAR(120)` | `NOT NULL` |
-| `microservicios.descripcion` | `VARCHAR(255)` | `NOT NULL` |
-| `microservicios.video_url` | `TEXT` | `NOT NULL` |
-| `microservicios.orden` | `INTEGER` | `NOT NULL`, `CHECK (orden >= 0)` |
-| `microservicios.activo` | `BOOLEAN` | `NOT NULL` |
-| `servicio_microservicio.servicio_id` | `UUID` | `NOT NULL`, clave foránea a `servicios(id)` con `ON DELETE CASCADE` |
-| `servicio_microservicio.microservicio_id` | `UUID` | `NOT NULL`, clave foránea a `microservicios(id)` con `ON DELETE CASCADE` |
-| `sobre_mi.id` | `UUID` | `NOT NULL`, clave primaria; implementado en 4.2 (lectura); gestión en 5 |
-| `sobre_mi.direccion` | `TEXT` | `NOT NULL` |
-| `sobre_mi.frase` | `TEXT` | `NOT NULL` |
-| `sobre_mi.foto_url` | `TEXT` | Opcional |
-| `publicaciones.servicio_id` | `UUID` | `NOT NULL`, clave foránea a `servicios(id)` |
+| `servicios.incluye` | `TEXT` | Opcional; exclusivo con `opciones[]` a nivel de negocio |
+| `servicios.imagen_url` | `TEXT` | Opcional; portada derivada de la primera foto |
+| `servicios.video_url` | `TEXT` | Opcional; exclusivo con fotos a nivel de negocio |
+| `servicios.precio` | `NUMERIC(10,2)` | Opcional, `CHECK (precio IS NULL OR precio >= 0)` |
+| `servicios.orden` | `INTEGER` | `NOT NULL`, `CHECK (orden >= 0)`, interno |
+| `servicios.activo` | `BOOLEAN` | `NOT NULL`; baja lógica |
+| `servicio_opciones.id` | `UUID` | `NOT NULL`, clave primaria; ID estable |
+| `servicio_opciones.servicio_id` | `UUID` | `NOT NULL`, FK a `servicios(id)` con `ON DELETE CASCADE` |
+| `servicio_opciones.nombre` | `VARCHAR(120)` | `NOT NULL` |
+| `servicio_opciones.orden` | `INTEGER` | `NOT NULL`, `CHECK (orden >= 0)` |
+| `servicio_opciones.activo` | `BOOLEAN` | `NOT NULL` |
+| `servicio_fotos.servicio_id` | `UUID` | `NOT NULL`, FK a `servicios(id)` con `ON DELETE CASCADE` |
+| `servicio_fotos.url` | `TEXT` | `NOT NULL` |
+| `servicio_fotos.orden` | `INTEGER` | `NOT NULL`, `CHECK (orden >= 0)` |
+| `publicaciones.servicio_id` | `UUID` | `NOT NULL`, FK a `servicios(id)` con `ON DELETE CASCADE` |
 | `publicaciones.tipo` | `VARCHAR(20)` | `NOT NULL` |
 | `publicaciones.url` | `TEXT` | `NOT NULL` |
-| `publicaciones.descripcion` | `TEXT` | Opcional |
-| `resenas.servicio_id` | `UUID` | `NOT NULL`, clave foránea a `servicios(id)` |
+| `resenas.servicio_id` | `UUID` | `NOT NULL`, FK a `servicios(id)` con `ON DELETE RESTRICT` (compatibilidad histórica) |
 | `resenas.nombre_clienta` | `VARCHAR(80)` | `NOT NULL` |
+| `resenas.apellido_clienta` | `VARCHAR(80)` | `NOT NULL` |
 | `resenas.valoracion` | `INTEGER` | `NOT NULL`, `CHECK valoracion BETWEEN 1 AND 5` |
 | `resenas.comentario` | `TEXT` | `NOT NULL` |
-| `resenas.foto_url` | `TEXT` | `NOT NULL`; la foto es obligatoria porque no hay registro de usuarios |
+| `resenas.foto_url` | `TEXT` | Opcional (compatibilidad; fotos vigentes en `resena_fotos`) |
 | `resenas.estado` | `VARCHAR(20)` | `NOT NULL`, solo `PUBLICADA` |
-| `administradoras.id` | `UUID` | `NOT NULL`, clave primaria |
+| `resenas.fecha` | `TIMESTAMPTZ` | `NOT NULL` |
+| `resenas.ip_envio` | `VARCHAR(45)` | Opcional; control antispam |
+| `resenas.huella_persona` | `VARCHAR(64)` | Opcional; una reseña por persona |
+| `resenas.editable_hasta` | `TIMESTAMPTZ` | Opcional; plazo de edición de 5 minutos |
+| `resenas.token_edicion_hash` | `VARCHAR(64)` | Opcional; hash del token de edición |
+| `resena_fotos.resena_id` | `UUID` | `NOT NULL`, FK a `resenas(id)` con `ON DELETE CASCADE` |
+| `resena_fotos.orden` | `INTEGER` | `NOT NULL`, `CHECK (orden >= 0)` |
+| `resena_servicios` | PK compuesta | FK a `resenas` (CASCADE) y `servicios` (RESTRICT) |
+| `resena_opciones` | PK compuesta | FK a `resenas` (CASCADE) y `servicio_opciones` (RESTRICT) |
 | `administradoras.usuario` | `VARCHAR(60)` | `NOT NULL`, `UNIQUE usuario` |
-| `administradoras.nombre` | `VARCHAR(80)` | `NOT NULL` |
 | `administradoras.rol` | `VARCHAR(20)` | `NOT NULL` |
 
-El esquema se versiona en Git junto al código que lo consume en Sprint 1: cada cambio de columna o restricción queda en el mismo commit y se comprueba contra la base de prueba antes de integrarse. No se introduce una herramienta de migración adicional; la evidencia es el propio historial y el modelo relacional referenciado.
-
-`schema.sql` ya crea `microservicios`, `servicio_microservicio`, `sobre_mi`, `servicios.precio` y `resenas.fecha`; las cuatro tablas originales se mantienen.
+El esquema se versiona en Git junto al código que lo consume: `schema.sql` define la base y los scripts `db/manual/V1__...V6__...` conservan la evolución histórica. No se introduce una herramienta de migración automática adicional; la evidencia es el historial y los scripts versionados.
 
 ## 3. Modelo relacional
 ![Modelo relacional](<images/base-de-datos/modelo-relacional.png>)
 
 ## 4. Restricciones de integridad
-- `publicaciones.servicio_id` es `NOT NULL` con `ON DELETE CASCADE`: una publicación no existe sin su servicio.
+- `publicaciones.servicio_id` y `servicio_fotos.servicio_id` son `NOT NULL` con `ON DELETE CASCADE`: no existen sin su servicio.
 - `resenas.servicio_id` es `NOT NULL` con `ON DELETE RESTRICT`; los servicios se dan de baja con `activo = false` para no perder reseñas.
-- `servicio_microservicio` tiene clave primaria compuesta `(servicio_id, microservicio_id)` y ambas claves foráneas con `ON DELETE CASCADE`; la baja de servicios y tratamientos es lógica (`activo = false`) para conservar el historial.
+- `resena_servicios` y `resena_opciones` usan PK compuesta y FKs a `resenas` con `ON DELETE CASCADE`; las FKs a servicios/opciones usan `RESTRICT` para conservar historial.
+- `servicio_opciones` conserva IDs estables; al quitar/desactivar una opción no se rompe el historial de reseñas.
 - `resenas.valoracion` tiene `CHECK (valoracion BETWEEN 1 AND 5)` y `estado` solo admite `PUBLICADA`.
-- `resenas.foto_url` es `NOT NULL`; la foto es obligatoria porque no hay registro de usuarios. `servicios.precio` es `NOT NULL` y no admite valores negativos.
-- `sobre_mi` se concibe como una fila única editable; `foto_url` es opcional. Su contenido se gestiona desde CU-08, sin crear un caso de uso nuevo.
-- No hay jerarquías de herencia entre entidades persistentes; los estados se modelan como `VARCHAR` con `CHECK`, equivalente a una sola tabla con discriminador.
-- Se usa PostgreSQL relacional en lugar de una BD orientada a objetos: cubre el dominio sin dependencias propietarias ni riesgo de vendor lock-in.
+- `resena_fotos` admite 0..3 fotos por reseña (regla de negocio en servicio/controlador; orden y FK en BD).
+- `sobre_mi`, `microservicios` y `servicio_microservicio` se conservan en esquema por compatibilidad histórica, pero no se exponen en la API/UI vigente.
+- No hay jerarquías de herencia entre entidades persistentes; los estados se modelan como `VARCHAR` con `CHECK`.
 
 ## 5. Trazabilidad
-El modelo relacional da soporte a RF-01 a RF-12: RF-03 con foto obligatoria, RF-08 con gestión de servicios, tratamientos, precios y «Sobre mí», RF-10 con `sobre_mi`, RF-11 con `microservicios` y RF-12 con la relación N:M `servicio_microservicio`. También respalda los mecanismos de persistencia y autorización documentados en `docs/05-descripcion-de-la-arquitectura.md`. La lectura está implementada en 4.2; la escritura de reseñas en 5A; la gestión de catálogo en 5B.
+El modelo relacional da soporte a RF-01 a RF-12: catálogo y detalle de servicios (RF-01/RF-02), reseñas con 0..3 fotos y valoraciones (RF-03/RF-04), administración de servicios/opciones (RF-08) y contacto por WhatsApp (RF-05). RF-10, RF-11 y RF-12 quedan como trazabilidad histórica: `sobre_mi`, `microservicios` y `servicio_microservicio` permanecen en esquema pero no se exponen en la API/UI vigente.
 
-
-Nota: la fila única de `sobre_mi` se resolverá en 5B; mientras, `findFirstByOrderByIdAsc()` es determinista por id. Índices futuros (no creados aún): `resenas(estado, fecha DESC, id DESC)` y `publicaciones(servicio_id)`.
+Índices vigentes/futuros: ya existen índices en `resena_fotos`, `resena_servicios`/`resena_opciones` por PK, `servicio_fotos(servicio_id, orden)`, `resenas(ip_envio, fecha)` y `resenas(huella_persona)`; se pueden añadir índices adicionales si el volumen lo exige.
