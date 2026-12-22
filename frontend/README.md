@@ -18,7 +18,7 @@ El acceso de administradoras es discreto: `/acceso`, con footer `<a href="/acces
 ## Comandos
 
 - `npm run dev`: servidor de desarrollo.
-- `npm run build`: comprobación TypeScript y bundle en `dist/`; `public/tratamientos.png` se copia a `dist/tratamientos.png`.
+- `npm run build`: comprobación TypeScript y bundle en `dist/` (incluye los assets públicos restantes).
 - `npm run preview`: servir el bundle ya generado.
 - `npm test`: 36 pruebas Vitest + React Testing Library en verde.
 
