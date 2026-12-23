@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.melyfaciales.domain.EstadoResena;
 import com.melyfaciales.domain.Resena;
+import com.melyfaciales.domain.ResenaFoto;
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.domain.ServicioOpcion;
 import com.melyfaciales.domain.SobreMi;
@@ -83,6 +84,37 @@ class CatalogoRepositorioTest {
 
         List<Resena> list = resenas.findByEstadoOrderByFechaDescIdDesc(EstadoResena.PUBLICADA);
         assertEquals(List.of("B", "A"), list.stream().map(Resena::getNombreClienta).toList());
+    }
+
+    @Test
+    void listaResenasConTresFotosYSinDuplicados() {
+        Servicio facial = new Servicio("Facial", "d", null, null, null, null, 0, true);
+        Servicio masajes = new Servicio("Masajes", "d", null, null, null, null, 1, true);
+        ServicioOpcion opcion = new ServicioOpcion("Manual", null, null, 0, true);
+        masajes.agregarOpcion(opcion);
+        em.persist(facial);
+        em.persist(masajes);
+        em.flush();
+
+        Resena resena = new Resena(masajes, "Ana", "Ruiz", 5, "Excelente", EstadoResena.PUBLICADA);
+        resena.agregarServicio(facial);
+        resena.agregarServicio(masajes);
+        resena.agregarOpcion(opcion);
+        resena.agregarFoto(new ResenaFoto("/media/fotos/1.png", 0));
+        resena.agregarFoto(new ResenaFoto("/media/fotos/2.png", 1));
+        resena.agregarFoto(new ResenaFoto("/media/fotos/3.png", 2));
+        em.persist(resena);
+        em.flush();
+        em.clear();
+
+        List<Resena> list = resenas.findByEstadoOrderByFechaDescIdDesc(EstadoResena.PUBLICADA);
+
+        assertEquals(1, list.size());
+        Resena encontrada = list.getFirst();
+        assertEquals(List.of("/media/fotos/1.png", "/media/fotos/2.png", "/media/fotos/3.png"),
+                encontrada.getFotoUrls());
+        assertEquals(List.of("Facial", "Masajes"), encontrada.getServicios());
+        assertEquals(List.of("Manual"), encontrada.getOpciones());
     }
 
     @Test

@@ -10,7 +10,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ResenaRepository extends JpaRepository<Resena, UUID> {
 
-    @EntityGraph(attributePaths = {"servicio", "fotos", "servicios", "opciones"})
+    @EntityGraph(attributePaths = {
+            "servicio",
+            "servicios", "servicios.servicio",
+            "opciones", "opciones.opcion"
+    })
     List<Resena> findByEstadoOrderByFechaDescIdDesc(EstadoResena estado);
 
     boolean existsByEstadoAndHuellaPersona(EstadoResena estado, String huellaPersona);
