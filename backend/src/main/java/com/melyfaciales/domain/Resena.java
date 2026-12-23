@@ -202,6 +202,7 @@ public class Resena {
         return fotos.stream()
                 .sorted(Comparator.comparingInt(ResenaFoto::getOrden))
                 .map(ResenaFoto::getUrl)
+                .distinct()
                 .toList();
     }
 
