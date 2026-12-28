@@ -87,7 +87,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 | Nivel | Objetivo | Momento | Estado |
 |---|---|---|---|
 | Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas: 196 pruebas JUnit 5 en verde con `mvn -B clean test` |
-| Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Ejecutada en 4.1 (login web/CSRF), 4.2 (API lectura), 5A (publicación, antiabuso y edición segura) y 5B (CRUD admin de servicios, baja lógica y errores JSON) |
+| Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Ejecutada en 4.1 (login web/CSRF), 4.2 (API lectura), 5A (publicación, antiabuso y edición segura) y 5B (CRUD admin de servicios, eliminación física con huella antiabuso y errores JSON) |
 | Regresión | Repetir un subconjunto de pruebas ante cada cambio | Sprint 1 | Preparado para Sprint 1 |
 | Humo | Revisar rápido el flujo crítico de extremo a extremo | Sprint 1 | Referencia para Sprint 1 |
 | Sistema | Ejercitar el sistema ensamblado por completo | Sprint 2 | Referencia para Sprint 2 |
@@ -187,7 +187,7 @@ Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. 
 | CP-03-09 | Comentario con acentos y caracteres especiales | Enviar `POST /api/resenas` y consultar el muro | `201 Created`; el texto se muestra sin alterar | RNF-10, RF-04, CU-03 |
 | CP-03-10 | Campo señuelo rellenado; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RNF-05, CU-03 |
 
-La gestión de servicios con `opciones[]`, precio opcional, video **o** hasta 10 fotos y orden interno (RF-08 y RF-10 a RF-12) se verifica en 5B con pruebas de API (201/400/401/403/200/204/404, baja lógica y opciones conservadas). El límite de 0..3 fotos de reseña y el antiabuso se cubren con CP-03-04, CP-03-05 y CP-B-05.
+La gestión de servicios con `opciones[]`, precio opcional, video **o** hasta 10 fotos y orden interno (RF-08 y RF-10 a RF-12) se verifica en 5B con pruebas de API (201/400/401/403/200/204/404, eliminación física con bloqueo de huellas y opciones conservadas). El límite de 0..3 fotos de reseña y el antiabuso se cubren con CP-03-04, CP-03-05 y CP-B-05.
 
 | Capa | Herramienta | Qué cubre | Estado |
 |---|---|---|---|
@@ -195,9 +195,9 @@ La gestión de servicios con `opciones[]`, precio opcional, video **o** hasta 10
 | Backend · unidad (construcción 2) | JUnit 5 | Generador de enlaces de WhatsApp | Ejecutada: 8 pruebas en verde (enlace válido, normalización, número nulo o sin dígitos, número implausible, prefijo 00, acentos, número ausente y servicio inválido) |
 | Backend · unidad (construcción 3) | JUnit 5 + Mockito | Autenticación de administradoras | Ejecutada: 10 pruebas en verde (válidas, usuario con espacios, usuario recortado verificado, clave incorrecta, usuario inexistente, clave no configurada, usuario en blanco/nulo, clave en blanco/nula, clave Unicode y rol nulo) |
 | Backend · unidad | JUnit 5 + Mockito | `ResenaService.publicar` con `MediaStorage` y `ResenaRepository` aislados; caminos CP-B | Preparado para Sprint 1 |
-| Backend · web/integración (construcción 4.1) | JUnit 5 + Spring Boot Test + MockMvc | Login web CU-07 (`/acceso`, `/panel`, CSRF, límite de intentos) | Ejecutada: 19 pruebas en verde (4 IntentosAcceso, 3 AutenticacionMely, 12 AccesoWeb; incluye logout/sesión/CSRF/guardas API |
+| Backend · web/integración (construcción 4.1) | JUnit 5 + Spring Boot Test + MockMvc | Login web CU-07 (`/acceso`, `/panel`, CSRF, límite de intentos) | Ejecutada: 19 pruebas en verde (4 IntentosAcceso, 3 AutenticacionMely, 12 AccesoWeb; incluye logout/sesión/CSRF/guardas API) |
 | Backend · API lectura (construcción 4.2) | JUnit 5 + Spring Boot Test + MockMvc + Mockito | Catálogo/detalle/muro (/api/servicios, /api/servicios/{id}, /api/resenas), dominio/repositorio de lectura | Ejecutada: 19 pruebas en verde (2 dominio, 5 repositorio, 7 servicio, 5 controlador) + ajustes P0/P1 cubiertos por total acumulado |
-| Backend · API admin catálogo (construcción 5B) | JUnit 5 + Spring Boot Test + MockMvc | CRUD admin de servicios y opciones (ADMIN+CSRF, multipart), baja lógica, detalle público/admin, GET por id de servicio, 400/401/403/404 con `mensaje`; sin endpoints de microservicios ni de «Sobre mí» | Ejecutada: 21 pruebas en verde (CatalogoAdminTest) |
+| Backend · API admin catálogo (construcción 5B) | JUnit 5 + Spring Boot Test + MockMvc | CRUD admin de servicios y opciones (ADMIN+CSRF, multipart), eliminación física y huella, detalle público/admin, GET por id de servicio, 400/401/403/404 con `mensaje`; sin endpoints de microservicios ni de «Sobre mí» | Ejecutada: 21 pruebas en verde (CatalogoAdminTest) |
 | Backend · integración | JUnit 5 sobre la API REST | `POST /api/resenas` con antiabuso y 0..3 fotos | Preparado para Sprint 1 |
 | Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp configurable mediante `MELY_WHATSAPP_NUMERO` | Referencia para Sprint 1 |
 | Frontend · React | Vitest | Catálogo `/servicios` con selector fotos/video, hasta 10 fotos, «Incluye», opciones, detalle, muro de reseñas y formulario admin | Ejecutada: 36 pruebas en verde (2 archivos) |

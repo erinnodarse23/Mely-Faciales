@@ -36,7 +36,7 @@ La configuración prevista es mantener la VM siempre activa frente a una opción
 | Cliente | Navegar el catálogo, enviar reseñas y abrir WhatsApp | Navegador moderno en Android, iOS, Windows o Linux | 2 GB RAM y conexión a Internet |
 | Servidor Web | Publicar el build estático del frontend | Servidor de archivos estáticos con HTTPS | Servicio gestionado, sin administración de sistema operativo |
 | Servidor de Aplicaciones | Ejecutar la API REST, la lógica de negocio y el almacenamiento de medios | Linux, Java 25 LTS, Spring Boot 4.1, `DiscoMediaStorage` | 2 vCPU, 2 GB RAM, 20 GB SSD |
-| Servidor de Datos | Almacenar `servicios`, `servicio_opciones`, `servicio_fotos`, `publicaciones`, `resenas`, `resena_servicios`, `resena_opciones`, `administradoras`, `sobre_mi`, `resultado_casos` y `resultado_sesiones` | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
+| Servidor de Datos | Almacenar `servicios`, `servicio_opciones`, `servicio_fotos`, `publicaciones`, `resenas`, `resena_fotos`, `resena_servicios`, `resena_opciones`, `resena_huellas_bloqueadas`, `administradoras`, `sobre_mi`, `resultado_casos` y `resultado_sesiones` | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
 | WhatsApp | Servicio externo de contacto | Aplicación WhatsApp en el dispositivo del cliente | Sin requisitos locales en el sistema |
 
 Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a WhatsApp, y JDBC sobre TCP 5432 entre la API y PostgreSQL.
@@ -48,8 +48,8 @@ Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a
 |---|---|---|
 | Cliente | Componentes React y DTO de interfaz | Build del frontend en el navegador |
 | Servidor Web | Interfaz de usuario estática | HTML, CSS y JavaScript generados por Vite |
-| Servidor de Aplicaciones | `ServicioController`, `ServicioAdminController`, `ResenaController`, `AuthController`, servicios, repositorios y `MediaStorage`; CSRF `X-XSRF-TOKEN`, login discreto en `/acceso`, logout POST `/salir` → 204 y WhatsApp por `MELY_WHATSAPP_NUMERO` | `mely-faciales.jar` más volumen de medios |
-| Servidor de Datos | Entidades `Servicio` (`incluye` o `opciones[]`, video o fotos, precio opcional), `Publicacion`, `Resena` (0..3 fotos, huella/IP/token), `Administradora`; `SobreMi`, `MicroServicio` y `servicio_microservicio` históricos | Esquema `mely_faciales` en PostgreSQL |
+| Servidor de Aplicaciones | `ServicioController`, `ServicioAdminController`, `ResenaController`, `ResultadoController`, `ResultadoAdminController`, `AdminController`, `CsrfController`, `AuthController`, servicios, repositorios y `MediaStorage`; CSRF `X-XSRF-TOKEN`, login discreto en `/acceso`, logout POST `/salir` → 204 y WhatsApp por `MELY_WHATSAPP_NUMERO` | `mely-faciales.jar` más volumen de medios |
+| Servidor de Datos | Entidades `Servicio` (`incluye` o `opciones[]`, video o fotos, precio opcional), `Publicacion`, `Resena` (0..3 fotos, huella/IP/token), `ResenaHuellaBloqueada`, `ResultadoCaso`, `ResultadoSesion`, `Administradora`; `SobreMi`, `MicroServicio` y `servicio_microservicio` históricos | Esquema `mely_faciales` en PostgreSQL |
 
 ### 1.4 Mecanismos de diseño
 | Mecanismo | Elementos del proyecto | Requisito atendido |

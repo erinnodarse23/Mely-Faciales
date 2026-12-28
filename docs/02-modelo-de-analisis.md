@@ -121,10 +121,10 @@ Actor: Administradora. Postcondición: sesión con rol ADMIN. Alternos: inválid
 - Mensajes principales: 1: Entrar a /acceso (login discreto, sin usuario visible; footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`) · 2: Mostrar formulario solo con clave · 3: Credenciales · 4: autenticar() · 5: buscarPorUsuario() · 6: resultado · 7: sesión ADMIN con redirect relativo saneado vía `volver` o `Referer` / 7a: Credenciales inválidas / 7b: Mensaje genérico / 7c: Sesión ya activa · 8: Panel protegido · 9: Logout POST /salir (CSRF) → 204.
 
 ### CU-08 — Gestionar servicios, opciones y precios sin volver a desplegar
-Actor: Administradora. Postcondición: catálogo de servicios y opciones actualizado sin volver a desplegar. «Sobre mí» no se edita desde admin. Alternos: texto sin medios, nuevo video, video inválido, opción ajena al servicio (400 «La opción no pertenece al servicio»), baja lógica de servicio. Reglas vigentes: `incluye` o `opciones[]`, video o hasta 10 fotos, nunca ambos; `orden` interno y no editable en la UI.
+Actor: Administradora. Postcondición: catálogo de servicios y opciones actualizado sin volver a desplegar. «Sobre mí» no se edita desde admin. Alternos: texto sin medios, nuevo video, video inválido, opción ajena al servicio (400 «La opción no pertenece al servicio»), eliminación definitiva de servicio (borrado físico con reseñas, media y bloqueo de huellas). Reglas vigentes: `incluye` o `opciones[]`, video o hasta 10 fotos, nunca ambos; `orden` interno y no editable en la UI.
 - Diagrama de clases: ![Diagrama de clases CU-08](<images/diagramas de clases del analisis/clases/CU-08-clases.png>)
 - Diagrama de colaboración: ![Colaboración CU-08](<images/diagramas de clases del analisis/colaboracion/CU-08-colaboracion.png>)
-- Mensajes principales (el PNG conserva tratamientos y «Sobre mí» históricos): 1: Gestionar contenido · 2: obtener() · 3: buscar() · 4: servicio y opciones · 5: Mostrar formulario · 6: Formulario visible · 7: Modificar nombre, descripción, precio opcional, `incluye` u `opciones[]` y activo · 8: Solo texto: conservar medios · 9: guardarMedios() con video o hasta 10 fotos · 10: videoUrl/fotoUrls / 9a: Video inválido o ambos medios a la vez / 10a: Error de validación · 11: actualizar() · 12: guardado · 13: actualizado · 14: Confirmación / 14a: Error al guardar · 15: Catálogo actualizado. La baja es lógica (`activo = false`) para preservar reseñas; quitar/desactivar una opción conserva su fila e ID.
+- Mensajes principales (el PNG conserva tratamientos y «Sobre mí» históricos): 1: Gestionar contenido · 2: obtener() · 3: buscar() · 4: servicio y opciones · 5: Mostrar formulario · 6: Formulario visible · 7: Modificar nombre, descripción, precio opcional, `incluye` u `opciones[]` y activo · 8: Solo texto: conservar medios · 9: guardarMedios() con video o hasta 10 fotos · 10: videoUrl/fotoUrls / 9a: Video inválido o ambos medios a la vez / 10a: Error de validación · 11: actualizar() · 12: guardado · 13: actualizado · 14: Confirmación / 14a: Error al guardar · 15: Catálogo actualizado. La baja del servicio es física (elimina también sus reseñas y media y bloquea sus `huella_persona` en `resena_huellas_bloqueadas`); quitar/desactivar una opción conserva su fila e ID.
 
 ## 5. Trazabilidad Modelo de CU → Modelo de Análisis
 | CU | Clases que lo realizan |
@@ -146,7 +146,7 @@ Actor: Administradora. Postcondición: catálogo de servicios y opciones actuali
 - [x] CU-05: número configurable mediante `MELY_WHATSAPP_NUMERO` y mensaje según servicio / sin WhatsApp
 - [x] CU-06: login válido e inválido / cancelación / error; admin solo elimina
 - [x] CU-07: válida / inválida / ya activa; redirect saneado y logout 204
-- [x] CU-08: servicios / opciones con ID estable / precios / video o fotos / error / baja lógica; sin edición de «Sobre mí»
+- [x] CU-08: servicios / opciones con ID estable / precios / video o fotos / error / eliminación definitiva con huella antiabuso; sin edición de «Sobre mí»
 
 Sprint 1 está cerrado: CU-01, CU-02 y CU-04 en 4.2/6; CU-03 y CU-06 en 5A/6; CU-07 en 4.1; CU-08 en 5B/6. Los PNG conservan `CE_MicroServicio` y `CE_SobreMi` como historia: conservados en esquema pero no expuestos en la API/UI.
 

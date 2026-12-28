@@ -1,6 +1,6 @@
 # Diseño de la base de datos
 
-> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. Sprint 1 cerrado: lectura 4.2, reseñas 5A, gestión admin de servicios 5B, SPA 6 e incremento de resultados implementados. `microservicios`/`servicio_microservicio` y `sobre_mi` se conservan en esquema como trazabilidad histórica, pero no se exponen en la API/UI vigente.
+> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. Sprint 1 cerrado: lectura 4.2, reseñas 5A, gestión admin de servicios 5B, SPA 6, incremento de resultados e incremento de eliminación definitiva con `resena_huellas_bloqueadas` (V8) implementados. `microservicios`/`servicio_microservicio` y `sobre_mi` se conservan en esquema como trazabilidad histórica, pero no se exponen en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
@@ -19,7 +19,7 @@ Navegación: [Modelo de diseño](03-modelo-de-diseno.md) · [Patrones](07-patron
 
 | Persistentes (vigentes) | Persistentes (históricas, en esquema) | Temporales |
 |---|---|---|
-| `Servicio`, `ServicioOpcion`, `ServicioFoto`, `Publicacion`, `Resena`, `ResenaFoto`, `Administradora`, `ResultadoCaso`, `ResultadoSesion` | `MicroServicio`, `SobreMi` y la unión `servicio_microservicio` | `Sesion`, DTOs de request/response, `WhatsAppLinkGenerator`, controladores y servicios |
+| `Servicio`, `ServicioOpcion`, `ServicioFoto`, `Publicacion`, `Resena`, `ResenaFoto`, `ResenaHuellaBloqueada`, `Administradora`, `ResultadoCaso`, `ResultadoSesion` | `MicroServicio`, `SobreMi` y la unión `servicio_microservicio` | `Sesion`, DTOs de request/response, `WhatsAppLinkGenerator`, controladores y servicios |
 
 Una clase compuesta por otras persistentes también lo es; por eso `Publicacion` se persiste como parte de `Servicio` y `ResultadoSesion` como parte de `ResultadoCaso`. `ResenaFoto`, `ServicioFoto` y `ResultadoSesion` almacenan medios ordenados. `MicroServicio` y `SobreMi` se conservan en esquema/base de datos por compatibilidad histórica, pero no participan en la API/UI vigente; «Sobre mí» es contenido fijo del frontend.
 

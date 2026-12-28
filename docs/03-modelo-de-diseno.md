@@ -79,7 +79,7 @@ El alcance vigente añade a `domain` las entidades `Servicio` (con `incluye` **o
 
 **Propuesta detallada — SubsistemaResenas.** Proporciona `GestionResenas` al resto del sistema. Contiene el controlador, el servicio, el repositorio y la entidad. Depende de `MediaStorage` del `SubsistemaMedios` para guardar 0..3 fotos opcionales, sin que el controlador conozca detalles de almacenamiento; gestiona la huella/IP y el token de edición de 5 minutos.
 
-**Propuesta detallada — SubsistemaCatalogo (alcance vigente, Done en 5B/6).** Incorpora `Servicio` con `incluye` **o** `opciones[]` embebidas, video **o** hasta 10 fotos, precio opcional y `orden` interno. La lectura se implementó en 4.2; la alta/edición/baja de servicios y opciones, con ID estable y 400 «La opción no pertenece al servicio», en 5B; la SPA con «Sobre mí» fijo, en 6. `SobreMi` y `MicroServicio` se conservan en esquema pero no se exponen en la API/UI.
+**Propuesta detallada — SubsistemaCatalogo (alcance vigente, Done en 5B/6).** Incorpora `Servicio` con `incluye` **o** `opciones[]` embebidas, video **o** hasta 10 fotos, precio opcional y `orden` interno. La lectura se implementó en 4.2; la alta/edición/eliminación física de servicios y la conservación de opciones con ID estable, con 400 «La opción no pertenece al servicio», en 5B; la SPA con «Sobre mí» fijo, en 6. `SobreMi` y `MicroServicio` se conservan en esquema pero no se exponen en la API/UI.
 
 ![Subsistema de reseñas](<images/modelo-de-diseno/subsistema-resenas.png>)
 
@@ -87,13 +87,13 @@ El alcance vigente añade a `domain` las entidades `Servicio` (con `incluye` **o
 
 | Interfaz | Operaciones principales |
 |---|---|
-| `GestionServicios` | `listarActivos`, `obtenerDetalle`, `obtenerDetalleAdmin`, `listarServiciosAdmin`, `crearServicio`, `actualizarServicio`, `desactivarServicio` |
+| `GestionServicios` | `listarActivos`, `obtenerDetalle`, `obtenerDetalleAdmin`, `listarServiciosAdmin`, `crearServicio`, `actualizarServicio`, `eliminarServicio` |
 | `GestionResenas` | `listarPublicadas`, `obtenerPublicada`, `publicar`, `editar` con token (5 min), `eliminar` (solo admin) |
 | `MediaStorage` | `guardarFoto`, `guardarVideo`, `eliminar` |
 | `GestionIdentidad` | `autenticar` |
 | `GeneradorEnlacesWhatsApp` | `construir(servicio)` |
 
-No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar/editar/eliminar` están implementadas en 5A (fotos opcionales, token de 5 minutos y borrado admin); `GestionServicios` tiene lectura implementada en 4.2 y gestión admin en 5B (CRUD/baja lógica, sin «Sobre mí»).
+No son interfaces gráficas: son contratos de aplicación entre subsistemas. La clase que proporciona una interfaz implementa sus operaciones con métodos concretos. `GestionResenas.publicar/editar/eliminar` están implementadas en 5A (fotos opcionales, token de 5 minutos y borrado admin); `GestionServicios` tiene lectura implementada en 4.2 y gestión admin en 5B (CRUD con eliminación física de servicios, reseñas y media y bloqueo persistente de huellas; sin «Sobre mí»).
 
 ![Interfaces de aplicación](<images/modelo-de-diseno/interfaces-aplicacion.png>)
 
