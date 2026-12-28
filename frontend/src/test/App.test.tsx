@@ -14,10 +14,19 @@ import {
   getAdminServicios,
   getAdminSesion,
   getResenas,
+  getResultado,
+  getResultados,
   getServicio,
   getServicios,
+  getAdminResultado,
+  getAdminResultados,
+  crearResultado,
+  actualizarResultado,
+  desactivarResultado,
 } from '../api/client';
-import type { Resena, ResenaCreada, ServicioDetalle, ServicioResumen } from '../api/types';
+import type {
+  Resena, ResenaCreada, ResultadoCaso, ServicioDetalle, ServicioResumen,
+} from '../api/types';
 
 vi.mock('../api/client', () => ({
   getServicios: vi.fn(),
@@ -33,6 +42,13 @@ vi.mock('../api/client', () => ({
   crearResena: vi.fn(),
   editarResena: vi.fn(),
   eliminarResena: vi.fn(),
+  getResultados: vi.fn(),
+  getResultado: vi.fn(),
+  getAdminResultados: vi.fn(),
+  getAdminResultado: vi.fn(),
+  crearResultado: vi.fn(),
+  actualizarResultado: vi.fn(),
+  desactivarResultado: vi.fn(),
 }));
 
 const serviciosVacios: ServicioResumen[] = [];
@@ -121,6 +137,19 @@ const renderEn = (ruta: string) => render(
   </MemoryRouter>,
 );
 
+const casoResultado: ResultadoCaso = {
+  id: 'caso-1',
+  titulo: 'Acné activo',
+  comentarioAntes: 'Llegó con brotes inflamados',
+  fotoAntesUrl: '/media/fotos/antes.png',
+  orden: 0,
+  activo: true,
+  sesiones: [
+    { id: 'ses-1', descripcion: 'Limpieza profunda y calmante', fotoUrl: '/media/fotos/s1.png', orden: 0 },
+    { id: 'ses-2', descripcion: 'Mascarilla calmante', fotoUrl: '/media/fotos/s2.png', orden: 1 },
+  ],
+};
+
 const resenaEditable: Resena = {
   ...resena,
   opciones: ['Manual'],
@@ -152,6 +181,13 @@ beforeEach(() => {
   vi.mocked(crearResena).mockResolvedValue(resenaCreada);
   vi.mocked(editarResena).mockResolvedValue(resena);
   vi.mocked(eliminarResena).mockResolvedValue(undefined);
+  vi.mocked(getResultados).mockResolvedValue([casoResultado]);
+  vi.mocked(getResultado).mockResolvedValue(casoResultado);
+  vi.mocked(getAdminResultados).mockResolvedValue([casoResultado]);
+  vi.mocked(getAdminResultado).mockResolvedValue(casoResultado);
+  vi.mocked(crearResultado).mockResolvedValue(casoResultado);
+  vi.mocked(actualizarResultado).mockResolvedValue(casoResultado);
+  vi.mocked(desactivarResultado).mockResolvedValue(undefined);
 });
 
 describe('SPA pública de Mely Faciales', () => {
@@ -170,13 +206,13 @@ describe('SPA pública de Mely Faciales', () => {
     expect(getResenas).not.toHaveBeenCalled();
   });
 
-  it('el menú tiene solo tres enlaces y Contáctame queda fuera de él', () => {
+  it('el menú tiene los cuatro enlaces cerrados y Contáctame queda fuera de él', () => {
     renderEn('/');
     const menu = screen.getByRole('navigation', { name: 'Navegación principal' });
     const enlaces = within(menu).getAllByRole('link');
     const contacto = screen.getByRole('link', { name: /Contáctame/ });
 
-    expect(enlaces.map((enlace) => enlace.textContent)).toEqual(['Sobre mí', 'Servicios', 'Reseñas']);
+    expect(enlaces.map((enlace) => enlace.textContent)).toEqual(['Inicio', 'Servicios', 'Resultados', 'Reseñas']);
     expect(enlaces[0]).toHaveAttribute('aria-current', 'page');
     expect(within(menu).queryByRole('link', { name: /Instagram/ })).not.toBeInTheDocument();
     expect(within(menu).queryByRole('link', { name: /Contáctame/ })).not.toBeInTheDocument();

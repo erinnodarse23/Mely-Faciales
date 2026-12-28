@@ -5,8 +5,9 @@ import { cerrarSesion } from '../api/client';
 import { INSTAGRAM_URL, whatsappUrl } from '../config';
 
 const enlaces = [
-  { to: '/', etiqueta: 'Sobre mí', fin: true },
+  { to: '/', etiqueta: 'Inicio', fin: true },
   { to: '/servicios', etiqueta: 'Servicios', fin: false },
+  { to: '/resultados', etiqueta: 'Resultados', fin: false },
   { to: '/resenas', etiqueta: 'Reseñas', fin: false },
 ];
 

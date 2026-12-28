@@ -1,10 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
+  actualizarResultado,
   actualizarServicio,
   cerrarSesion,
   crearResena,
+  crearResultado,
   crearServicio,
+  desactivarResultado,
+  getAdminResultado,
+  getAdminResultados,
+  getResultado,
+  getResultados,
   getServicios,
 } from '../api/client';
 
@@ -138,5 +145,100 @@ describe('cliente API', () => {
       { id: 'op-1', nombre: 'Manual editado', activo: false },
       { nombre: 'Nueva', activo: true },
     ]);
+  });
+
+  it('consulta resultados públicos y admin en las rutas esperadas', async () => {
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify([]), { status: 200 })));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await getResultados();
+    await getResultado('caso-1');
+    await getAdminResultados();
+    await getAdminResultado('caso-1');
+
+    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
+      '/api/resultados',
+      '/api/resultados/caso-1',
+      '/api/admin/resultados',
+      '/api/admin/resultados/caso-1',
+    ]);
+    expect(fetchMock.mock.calls[2][1]).toMatchObject({ credentials: 'same-origin' });
+  });
+
+  it('envía casos de resultados como multipart con CSRF y fotos repetidas', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'abc123' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'caso-1' }), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'abc123' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'caso-1' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'abc123' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const antes = new File(['a'], 'antes.jpg', { type: 'image/jpeg' });
+    const s1 = new File(['1'], 's1.jpg', { type: 'image/jpeg' });
+    const s2 = new File(['2'], 's2.jpg', { type: 'image/jpeg' });
+
+    await crearResultado({
+      titulo: null,
+      comentarioAntes: 'Llegó con brotes',
+      orden: 0,
+      activo: true,
+      sesiones: [
+        { id: null, descripcion: 'Limpieza', nuevaFoto: true },
+        { id: null, descripcion: 'Calmante', nuevaFoto: true },
+      ],
+      fotoAntes: antes,
+      fotosSesiones: [s1, s2],
+    });
+
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/resultados');
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-XSRF-TOKEN': 'abc123' },
+    });
+    const crearCuerpo = fetchMock.mock.calls[1][1].body as FormData;
+    expect(crearCuerpo.get('fotoAntes')).toBe(antes);
+    expect(crearCuerpo.getAll('fotosSesiones')).toEqual([s1, s2]);
+    expect(JSON.parse(await (crearCuerpo.get('datos') as Blob).text())).toMatchObject({
+      titulo: null,
+      comentarioAntes: 'Llegó con brotes',
+      sesiones: [
+        { id: null, descripcion: 'Limpieza', nuevaFoto: true },
+        { id: null, descripcion: 'Calmante', nuevaFoto: true },
+      ],
+    });
+
+    await actualizarResultado('caso-1', {
+      titulo: 'Evolución',
+      comentarioAntes: 'Llegó con brotes',
+      sesiones: [
+        { id: 'ses-2', descripcion: 'Calmante', nuevaFoto: false },
+        { id: 'ses-1', descripcion: 'Limpieza', nuevaFoto: true },
+      ],
+      fotosSesiones: [s1],
+    });
+
+    expect(fetchMock.mock.calls[3][0]).toBe('/api/resultados/caso-1');
+    expect(fetchMock.mock.calls[3][1]).toMatchObject({
+      method: 'PUT',
+      headers: { 'X-XSRF-TOKEN': 'abc123' },
+    });
+    const editarCuerpo = fetchMock.mock.calls[3][1].body as FormData;
+    expect(editarCuerpo.get('fotoAntes')).toBeNull();
+    expect(editarCuerpo.getAll('fotosSesiones')).toEqual([s1]);
+    expect(JSON.parse(await (editarCuerpo.get('datos') as Blob).text()).sesiones).toEqual([
+      { id: 'ses-2', descripcion: 'Calmante', nuevaFoto: false },
+      { id: 'ses-1', descripcion: 'Limpieza', nuevaFoto: true },
+    ]);
+
+    await desactivarResultado('caso-1');
+    expect(fetchMock.mock.calls[5][0]).toBe('/api/resultados/caso-1');
+    expect(fetchMock.mock.calls[5][1]).toMatchObject({
+      method: 'DELETE',
+      credentials: 'same-origin',
+      headers: { 'X-XSRF-TOKEN': 'abc123' },
+    });
   });
 });

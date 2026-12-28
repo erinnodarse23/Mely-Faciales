@@ -50,6 +50,23 @@ export interface ResenaCreada extends Resena {
   editableHasta: string;
 }
 
+export interface ResultadoSesion {
+  id: string;
+  descripcion: string;
+  fotoUrl: string;
+  orden: number;
+}
+
+export interface ResultadoCaso {
+  id: string;
+  titulo: string | null;
+  comentarioAntes: string;
+  fotoAntesUrl: string;
+  orden: number;
+  activo: boolean;
+  sesiones: ResultadoSesion[];
+}
+
 export interface SesionAdmin {
   autenticada: boolean;
 }

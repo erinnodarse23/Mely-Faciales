@@ -2,6 +2,7 @@ import type {
   ApiErrorBody,
   Resena,
   ResenaCreada,
+  ResultadoCaso,
   SesionAdmin,
   ServicioDetalle,
   ServicioResumen,
@@ -215,6 +216,81 @@ export async function actualizarServicio(id: string, payload: ServicioPayload): 
 export async function desactivarServicio(id: string): Promise<void> {
   const token = await csrfToken();
   await request<void>(`/api/servicios/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+  });
+}
+
+export const getResultados = (): Promise<ResultadoCaso[]> => request<ResultadoCaso[]>('/api/resultados');
+
+export const getResultado = (id: string): Promise<ResultadoCaso> =>
+  request<ResultadoCaso>(`/api/resultados/${encodeURIComponent(id)}`);
+
+export const getAdminResultados = (): Promise<ResultadoCaso[]> =>
+  request<ResultadoCaso[]>('/api/admin/resultados', { credentials: 'same-origin' });
+
+export const getAdminResultado = (id: string): Promise<ResultadoCaso> =>
+  request<ResultadoCaso>(`/api/admin/resultados/${encodeURIComponent(id)}`, { credentials: 'same-origin' });
+
+export interface ResultadoSesionPayload {
+  id: string | null;
+  descripcion: string;
+  nuevaFoto: boolean;
+}
+
+export interface ResultadoPayload {
+  titulo: string | null;
+  comentarioAntes: string;
+  orden?: number;
+  activo?: boolean;
+  sesiones: ResultadoSesionPayload[];
+  fotoAntes?: File | null;
+  fotosSesiones?: File[];
+}
+
+function appendResultadoForm(form: FormData, payload: ResultadoPayload): void {
+  const datos = {
+    titulo: payload.titulo ?? null,
+    comentarioAntes: payload.comentarioAntes,
+    orden: payload.orden ?? 0,
+    activo: payload.activo ?? true,
+    sesiones: payload.sesiones,
+  };
+  form.append('datos', new Blob([JSON.stringify(datos)], { type: 'application/json' }));
+  if (payload.fotoAntes) form.append('fotoAntes', payload.fotoAntes);
+  if (payload.fotosSesiones?.length) {
+    payload.fotosSesiones.forEach((foto) => form.append('fotosSesiones', foto));
+  }
+}
+
+export async function crearResultado(payload: ResultadoPayload): Promise<ResultadoCaso> {
+  const token = await csrfToken();
+  const form = new FormData();
+  appendResultadoForm(form, payload);
+  return request<ResultadoCaso>('/api/resultados', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+    body: form,
+  });
+}
+
+export async function actualizarResultado(id: string, payload: ResultadoPayload): Promise<ResultadoCaso> {
+  const token = await csrfToken();
+  const form = new FormData();
+  appendResultadoForm(form, payload);
+  return request<ResultadoCaso>(`/api/resultados/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    credentials: 'same-origin',
+    headers: { 'X-XSRF-TOKEN': token },
+    body: form,
+  });
+}
+
+export async function desactivarResultado(id: string): Promise<void> {
+  const token = await csrfToken();
+  await request<void>(`/api/resultados/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     credentials: 'same-origin',
     headers: { 'X-XSRF-TOKEN': token },
