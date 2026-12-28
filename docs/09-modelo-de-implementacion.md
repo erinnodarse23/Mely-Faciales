@@ -1,6 +1,6 @@
 # Modelo de implementación
 
-> **Resumen ejecutivo.** Se estructura el modelo de implementación de Mely Faciales a partir del modelo de diseño: seis paquetes de implementación alineados con los paquetes de diseño, sus dependencias de import y los componentes físicos con valor arquitectónico. El plan de construcciones se documenta en `docs/10-plan-de-integracion.md`. La lectura 4.2, la escritura segura de reseñas (5A), la gestión admin de servicios (5B) y la SPA (6) están implementadas; Sprint 1 está cerrado con 196 pruebas JUnit 5 y 36 pruebas Vitest en verde.
+> **Resumen ejecutivo.** Se estructura el modelo de implementación de Mely Faciales a partir del modelo de diseño: seis paquetes de implementación alineados con los paquetes de diseño, sus dependencias de import y los componentes físicos con valor arquitectónico. El plan de construcciones se documenta en `docs/10-plan-de-integracion.md`. La lectura 4.2, la escritura segura de reseñas (5A), la gestión admin de servicios (5B), la SPA (6) y la sección `/resultados` están implementadas; Sprint 1 cerró con 196 pruebas JUnit 5 y 36 pruebas Vitest en verde (cifras de esa etapa; el total vigente se indica en `README.md`).
 
 | Campo | Valor |
 |---|---|
@@ -90,6 +90,6 @@ Esta vista complementa el modelo de despliegue documentado en `docs/05-descripci
 | Estado de la construcción 4.1 | Login web CU-07 con Spring Security en `/acceso`, `/panel` protegido por rol `ADMIN`, CSRF activo, límite de intentos, logout POST `/salir` → 204 y redirect relativo al origen. Pruebas integradas en el total de 196 de esa etapa (el total vigente se indica en la verificación vigente). |
 
 ## 7. Conclusión
-La UI cliente y el CRUD/admin de servicios están implementados; queda pendiente el despliegue de Sprint 2.
+La UI cliente, el CRUD/admin de servicios y la sección `/resultados` están implementados; queda pendiente el despliegue de Sprint 2.
 
 Nota: la fila única de `sobre_mi` se conserva en esquema, pero no se expone ni se edita desde la API o la UI; el contenido de «Sobre mí» es fijo en el frontend.
