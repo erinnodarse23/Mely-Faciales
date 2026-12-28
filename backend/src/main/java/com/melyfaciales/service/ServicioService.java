@@ -1,6 +1,8 @@
 package com.melyfaciales.service;
 
 import com.melyfaciales.domain.Publicacion;
+import com.melyfaciales.domain.Resena;
+import com.melyfaciales.domain.ResenaHuellaBloqueada;
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.domain.ServicioFoto;
 import com.melyfaciales.domain.ServicioOpcion;
@@ -12,7 +14,10 @@ import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.dto.response.ServicioResumenResponse;
 import com.melyfaciales.infrastructure.MediaStorage;
 import com.melyfaciales.repository.PublicacionRepository;
+import com.melyfaciales.repository.ResenaHuellaBloqueadaRepository;
+import com.melyfaciales.repository.ResenaRepository;
 import com.melyfaciales.repository.ServicioRepository;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -38,13 +43,19 @@ public class ServicioService implements GestionServicios {
 
     private final ServicioRepository servicios;
     private final PublicacionRepository publicaciones;
+    private final ResenaRepository resenas;
+    private final ResenaHuellaBloqueadaRepository huellasBloqueadas;
     private final MediaStorage media;
 
     public ServicioService(ServicioRepository servicios,
             PublicacionRepository publicaciones,
+            ResenaRepository resenas,
+            ResenaHuellaBloqueadaRepository huellasBloqueadas,
             MediaStorage media) {
         this.servicios = servicios;
         this.publicaciones = publicaciones;
+        this.resenas = resenas;
+        this.huellasBloqueadas = huellasBloqueadas;
         this.media = media;
     }
 
@@ -182,11 +193,24 @@ public class ServicioService implements GestionServicios {
 
     @Override
     @Transactional
-    public void desactivarServicio(UUID id) {
+    public void eliminarServicio(UUID id) {
         Servicio servicio = servicios.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
-        servicio.desactivar();
-        servicios.save(servicio);
+        List<String> rutas = new ArrayList<>();
+        for (Resena resena : resenas.findByServicioIdIncluyendoRelaciones(id)) {
+            String huella = resena.getHuellaPersona();
+            if (huella != null && !huella.isBlank() && !huellasBloqueadas.existsById(huella)) {
+                huellasBloqueadas.save(new ResenaHuellaBloqueada(huella, Instant.now()));
+            }
+            rutas.addAll(resena.getFotoUrls());
+            resenas.delete(resena);
+        }
+        rutas.add(servicio.getImagenUrl());
+        rutas.add(servicio.getVideoUrl());
+        rutas.addAll(servicio.getFotoUrls());
+        publicaciones.findByServicioIdOrderByIdAsc(id).forEach(publicacion -> rutas.add(publicacion.getUrl()));
+        servicios.delete(servicio);
+        rutas.stream().distinct().forEach(this::eliminarMediaTrasCommit);
     }
 
     private record FotoNueva(byte[] contenido, String nombre) {

@@ -209,10 +209,13 @@ public class ResultadoService implements GestionResultados {
 
     @Override
     @Transactional
-    public void desactivar(UUID id) {
+    public void eliminar(UUID id) {
         ResultadoCaso caso = buscar(id);
-        caso.desactivar();
-        casos.save(caso);
+        List<String> rutas = new ArrayList<>();
+        rutas.add(caso.getFotoAntesUrl());
+        caso.getSesiones().forEach(sesion -> rutas.add(sesion.getFotoUrl()));
+        casos.delete(caso);
+        rutas.stream().distinct().forEach(this::eliminarMediaTrasCommit);
     }
 
     private ResultadoCaso buscar(UUID id) {

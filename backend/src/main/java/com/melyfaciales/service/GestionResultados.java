@@ -23,5 +23,5 @@ public interface GestionResultados {
                                      byte[] fotoAntes, String nombreFotoAntes,
                                      List<byte[]> fotosSesiones, List<String> nombresFotosSesiones);
 
-    void desactivar(UUID id);
+    void eliminar(UUID id);
 }

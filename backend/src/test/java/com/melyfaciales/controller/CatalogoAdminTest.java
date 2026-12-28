@@ -12,10 +12,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import com.melyfaciales.domain.Servicio;
+import com.melyfaciales.repository.ResenaHuellaBloqueadaRepository;
+import com.melyfaciales.repository.ResenaRepository;
 import com.melyfaciales.repository.ServicioRepository;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -50,8 +54,19 @@ class CatalogoAdminTest {
     @Autowired
     private ServicioRepository servicioRepository;
 
+    @Autowired
+    private ResenaRepository resenaRepository;
+
+    @Autowired
+    private ResenaHuellaBloqueadaRepository huellasBloqueadas;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @BeforeEach
     void limpiar() {
+        huellasBloqueadas.deleteAll();
+        resenaRepository.deleteAll();
         servicioRepository.deleteAll();
     }
 
@@ -219,7 +234,7 @@ class CatalogoAdminTest {
     }
 
     @Test
-    void actualizarYDesactivarServicioAfectaCatalogoPublico() throws Exception {
+    void actualizarYEliminarServicioAfectaCatalogoPublico() throws Exception {
         Servicio servicio = servicioRepository.save(new Servicio("Facial", "desc", null,
                 "fotos/antes.png", "videos/antes.mp4", new BigDecimal("10.00"), 1, true));
         String datos = """
@@ -228,7 +243,7 @@ class CatalogoAdminTest {
                  "opciones":[{"nombre":"Opción","orden":0,"activo":true}]}
                 """;
 
-        mockMvc.perform(multipartPut("/api/servicios/{id}", servicio.getId())
+        MvcResult actualizado = mockMvc.perform(multipartPut("/api/servicios/{id}", servicio.getId())
                         .file(datosJson(datos))
                         .file(video("nuevo.mp4"))
                         .with(csrf())
@@ -237,7 +252,9 @@ class CatalogoAdminTest {
                 .andExpect(jsonPath("$.nombre").value("Facial actualizado"))
                 .andExpect(jsonPath("$.precio").value(30.00))
                 .andExpect(jsonPath("$.activo").value(true))
-                .andExpect(jsonPath("$.opciones[0].nombre").value("Opción"));
+                .andExpect(jsonPath("$.opciones[0].nombre").value("Opción"))
+                .andReturn();
+        String videoUrl = JsonPath.read(actualizado.getResponse().getContentAsString(), "$.videoUrl");
 
         mockMvc.perform(delete("/api/servicios/{id}", servicio.getId())
                         .with(csrf())
@@ -246,14 +263,68 @@ class CatalogoAdminTest {
 
         mockMvc.perform(get("/api/servicios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.nombre=='Facial actualizado')]").isEmpty())
-                .andExpect(jsonPath("$[0].sobreMi").doesNotExist())
-                .andExpect(jsonPath("$[0].tratamientos").doesNotExist());
+                .andExpect(jsonPath("$.length()").value(0));
 
         mockMvc.perform(get("/api/admin/servicios").with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].nombre").value("Facial actualizado"))
-                .andExpect(jsonPath("$[0].activo").value(false));
+                .andExpect(jsonPath("$.length()").value(0));
+        assertThat(servicioRepository.findById(servicio.getId())).isEmpty();
+        Integer opciones = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM servicio_opciones WHERE servicio_id = ?", Integer.class, servicio.getId());
+        assertThat(opciones).isZero();
+        assertThat(Files.notExists(tempDir.resolve(videoUrl.replaceFirst("^/media/", "")))).isTrue();
+    }
+
+    @Test
+    void eliminarServicioConResenaBorraLaResenaYBloqueaSuHuella() throws Exception {
+        MvcResult creado = mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson("{\"nombre\":\"Facial con reseña\"}"))
+                        .file(foto("fotos", "servicio.png"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String cuerpoServicio = creado.getResponse().getContentAsString();
+        String servicioId = JsonPath.read(cuerpoServicio, "$.id");
+        String imagenUrl = JsonPath.read(cuerpoServicio, "$.imagenUrl");
+
+        MvcResult resena = mockMvc.perform(multipart("/api/resenas")
+                        .file(datosJson("{\"nombreClienta\":\"Ana\",\"apellidoCliente\":\"Ruiz\","
+                                + "\"servicioIds\":[\"" + servicioId + "\"],\"opcionIds\":[],"
+                                + "\"valoracion\":5,\"comentario\":\"Excelente\",\"honeypot\":\"\"}"))
+                        .file(foto("fotos", "resena.png"))
+                        .with(csrf()))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String cuerpoResena = resena.getResponse().getContentAsString();
+        String resenaId = JsonPath.read(cuerpoResena, "$.id");
+        String fotoResenaUrl = ((List<String>) JsonPath.read(cuerpoResena, "$.fotoUrls")).get(0);
+        String huella = jdbcTemplate.queryForObject(
+                "SELECT huella_persona FROM resenas WHERE id = ?", String.class, UUID.fromString(resenaId));
+
+        mockMvc.perform(delete("/api/servicios/{id}", servicioId)
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isNoContent());
+
+        assertThat(servicioRepository.findById(UUID.fromString(servicioId))).isEmpty();
+        assertThat(resenaRepository.count()).isZero();
+        assertThat(huellasBloqueadas.existsById(huella)).isTrue();
+        Integer relaciones = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM resena_servicios WHERE servicio_id = ?", Integer.class,
+                UUID.fromString(servicioId));
+        assertThat(relaciones).isZero();
+        assertThat(Files.notExists(tempDir.resolve(imagenUrl.replaceFirst("^/media/", "")))).isTrue();
+        assertThat(Files.notExists(tempDir.resolve(fotoResenaUrl.replaceFirst("^/media/", "")))).isTrue();
+
+        mockMvc.perform(multipart("/api/resenas")
+                        .file(datosJson("{\"nombreClienta\":\"Ana\",\"apellidoCliente\":\"Ruiz\","
+                                + "\"servicioIds\":[\"" + servicioId + "\"],\"opcionIds\":[],"
+                                + "\"valoracion\":5,\"comentario\":\"Otra\",\"honeypot\":\"\"}"))
+                        .with(csrf())
+                        .with(request -> { request.setRemoteAddr("10.0.0.3"); return request; }))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("Solo se permite una reseña por persona."));
     }
 
     @Test

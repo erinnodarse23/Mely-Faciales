@@ -24,5 +24,5 @@ public interface GestionServicios {
                                                byte[] video, String nombreVideo,
                                                List<byte[]> fotos, List<String> nombresFotos);
 
-    void desactivarServicio(UUID id);
+    void eliminarServicio(UUID id);
 }

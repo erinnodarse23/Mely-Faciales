@@ -115,10 +115,6 @@ public class Servicio {
         this.fotos.clear();
     }
 
-    public void desactivar() {
-        this.activo = false;
-    }
-
     public UUID getId() {
         return id;
     }

@@ -18,6 +18,8 @@ import com.melyfaciales.dto.request.ServicioRequest;
 import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.infrastructure.MediaStorage;
 import com.melyfaciales.repository.PublicacionRepository;
+import com.melyfaciales.repository.ResenaHuellaBloqueadaRepository;
+import com.melyfaciales.repository.ResenaRepository;
 import com.melyfaciales.repository.ServicioRepository;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -34,6 +36,8 @@ class ServicioServiceTest {
 
     private ServicioRepository servicios;
     private PublicacionRepository publicaciones;
+    private ResenaRepository resenas;
+    private ResenaHuellaBloqueadaRepository huellasBloqueadas;
     private MediaStorage media;
     private ServicioService service;
 
@@ -41,8 +45,10 @@ class ServicioServiceTest {
     void setUp() {
         servicios = mock(ServicioRepository.class);
         publicaciones = mock(PublicacionRepository.class);
+        resenas = mock(ResenaRepository.class);
+        huellasBloqueadas = mock(ResenaHuellaBloqueadaRepository.class);
         media = mock(MediaStorage.class);
-        service = new ServicioService(servicios, publicaciones, media);
+        service = new ServicioService(servicios, publicaciones, resenas, huellasBloqueadas, media);
     }
 
     @Test
@@ -316,14 +322,18 @@ class ServicioServiceTest {
     }
 
     @Test
-    void desactivarServicioMarcaInactivo() {
+    void eliminarServicioBorraServicioYMedia() {
         UUID id = UUID.randomUUID();
-        Servicio servicio = new Servicio("Facial", "d", null, null, null, null, 0, true);
+        Servicio servicio = new Servicio("Facial", "d", null, "fotos/antes.png", "videos/antes.mp4",
+                null, 0, true);
         when(servicios.findById(id)).thenReturn(Optional.of(servicio));
+        when(resenas.findByServicioIdIncluyendoRelaciones(id)).thenReturn(List.of());
+        when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of());
 
-        service.desactivarServicio(id);
+        service.eliminarServicio(id);
 
-        assertTrue(!servicio.isActivo());
-        verify(servicios).save(servicio);
+        verify(servicios).delete(servicio);
+        verify(media).eliminar("fotos/antes.png");
+        verify(media).eliminar("videos/antes.mp4");
     }
 }

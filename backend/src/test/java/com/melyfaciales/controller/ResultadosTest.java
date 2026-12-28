@@ -14,6 +14,8 @@ import com.melyfaciales.domain.ResultadoCaso;
 import com.melyfaciales.repository.ResultadoCasoRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -47,6 +50,9 @@ class ResultadosTest {
 
     @Autowired
     private ResultadoCasoRepository casos;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
     void limpiar() {
@@ -260,8 +266,14 @@ class ResultadosTest {
     }
 
     @Test
-    void desactivarOcultaDelPublicoYPermiteVerloEnAdmin() throws Exception {
+    void eliminarBorraCasoSesionesYMedia() throws Exception {
         String id = crearCaso("Acné activo", 1, true);
+        UUID uuid = UUID.fromString(id);
+        List<String> rutas = new ArrayList<>();
+        rutas.add(jdbcTemplate.queryForObject(
+                "SELECT foto_antes_url FROM resultado_casos WHERE id = ?", String.class, uuid));
+        rutas.addAll(jdbcTemplate.queryForList(
+                "SELECT foto_url FROM resultado_sesiones WHERE caso_id = ?", String.class, uuid));
 
         mockMvc.perform(delete("/api/resultados/{id}", id)
                         .with(csrf())
@@ -277,8 +289,13 @@ class ResultadosTest {
         mockMvc.perform(get("/api/admin/resultados")
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].activo").value(false));
+                .andExpect(jsonPath("$.length()").value(0));
+        assertThat(casos.findById(uuid)).isEmpty();
+        Integer sesiones = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM resultado_sesiones WHERE caso_id = ?", Integer.class, uuid);
+        assertThat(sesiones).isZero();
+        rutas.forEach(ruta -> assertThat(Files.notExists(
+                tempDir.resolve(ruta.replaceFirst("^/media/", "")))).isTrue());
     }
 
     @Test

@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ResenaRepository extends JpaRepository<Resena, UUID> {
 
@@ -22,4 +24,8 @@ public interface ResenaRepository extends JpaRepository<Resena, UUID> {
     boolean existsByEstadoAndHuellaPersonaAndIdNot(EstadoResena estado, String huellaPersona, UUID id);
 
     long countByIpEnvioAndFechaAfter(String ipEnvio, Instant fecha);
+
+    @Query("SELECT DISTINCT r FROM Resena r LEFT JOIN r.servicios rs "
+            + "WHERE r.servicio.id = :id OR rs.servicio.id = :id")
+    List<Resena> findByServicioIdIncluyendoRelaciones(@Param("id") UUID id);
 }

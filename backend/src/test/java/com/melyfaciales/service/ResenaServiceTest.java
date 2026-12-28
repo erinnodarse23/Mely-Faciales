@@ -22,6 +22,7 @@ import com.melyfaciales.dto.request.EditarResenaRequest;
 import com.melyfaciales.dto.response.ResenaCreadaResponse;
 import com.melyfaciales.dto.response.ResenaResponse;
 import com.melyfaciales.infrastructure.MediaStorage;
+import com.melyfaciales.repository.ResenaHuellaBloqueadaRepository;
 import com.melyfaciales.repository.ResenaRepository;
 import com.melyfaciales.repository.ServicioOpcionRepository;
 import com.melyfaciales.repository.ServicioRepository;
@@ -41,6 +42,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 class ResenaServiceTest {
 
+    private static ResenaHuellaBloqueadaRepository huellas() {
+        return mock(ResenaHuellaBloqueadaRepository.class);
+    }
+
     @Test
     void listaPublicadasConDatos() {
         ResenaRepository repo = mock(ResenaRepository.class);
@@ -56,7 +61,7 @@ class ResenaServiceTest {
         r.agregarFoto(new ResenaFoto("/media/fotos/1.png", 0));
         when(repo.findByEstadoOrderByFechaDescIdDesc(EstadoResena.PUBLICADA)).thenReturn(List.of(r));
 
-        List<ResenaResponse> dtos = new ResenaService(repo, servicios, opciones, media).listarPublicadas();
+        List<ResenaResponse> dtos = new ResenaService(repo, huellas(), servicios, opciones, media).listarPublicadas();
 
         assertEquals(1, dtos.size());
         assertEquals("Ana", dtos.get(0).nombreClienta());
@@ -72,7 +77,7 @@ class ResenaServiceTest {
         ResenaRepository repo = mock(ResenaRepository.class);
         when(repo.findByEstadoOrderByFechaDescIdDesc(EstadoResena.PUBLICADA)).thenReturn(List.of());
 
-        assertTrue(new ResenaService(repo, mock(ServicioRepository.class),
+        assertTrue(new ResenaService(repo, huellas(), mock(ServicioRepository.class),
                 mock(ServicioOpcionRepository.class), mock(MediaStorage.class)).listarPublicadas().isEmpty());
     }
 
@@ -92,7 +97,7 @@ class ResenaServiceTest {
 
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(servicioId), List.of(),
                 5, "Excelente", "");
-        ResenaCreadaResponse dto = new ResenaService(repo, servicios, opciones, media).publicar(
+        ResenaCreadaResponse dto = new ResenaService(repo, huellas(), servicios, opciones, media).publicar(
                 req,
                 List.of(new byte[] {1}, new byte[] {2}),
                 List.of("uno.png", "dos.png"),
@@ -123,7 +128,7 @@ class ResenaServiceTest {
 
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(servicioId), List.of(),
                 5, "Excelente", "");
-        ResenaCreadaResponse dto = new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media)
+        ResenaCreadaResponse dto = new ResenaService(repo, huellas(), servicios, mock(ServicioOpcionRepository.class), media)
                 .publicar(req, List.of(), List.of(), null);
 
         assertTrue(dto.fotoUrls().isEmpty());
@@ -163,7 +168,7 @@ class ResenaServiceTest {
 
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(idUno, idDos),
                 List.of(idOpcion), 5, "Excelente", "");
-        ResenaCreadaResponse dto = new ResenaService(repo, servicios, opciones, media).publicar(req, List.of(), List.of(), "127.0.0.1");
+        ResenaCreadaResponse dto = new ResenaService(repo, huellas(), servicios, opciones, media).publicar(req, List.of(), List.of(), "127.0.0.1");
 
         assertEquals(List.of("Limpieza", "Masajes"), dto.servicios());
         assertEquals(List.of("Manual"), dto.opciones());
@@ -179,7 +184,7 @@ class ResenaServiceTest {
                 5, "Excelente", "");
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media).publicar(
+                () -> new ResenaService(repo, huellas(), servicios, mock(ServicioOpcionRepository.class), media).publicar(
                         req,
                         List.of(new byte[] {1}, new byte[] {1}, new byte[] {1}, new byte[] {1}),
                         List.of("1.png", "2.png", "3.png", "4.png"),
@@ -198,7 +203,7 @@ class ResenaServiceTest {
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(), List.of(), 5, "Excelente", "");
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, mock(ServicioRepository.class),
+                () -> new ResenaService(repo, huellas(), mock(ServicioRepository.class),
                         mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of(), "127.0.0.1"));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
@@ -219,7 +224,7 @@ class ResenaServiceTest {
                 5, "Excelente", "");
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media)
+                () -> new ResenaService(repo, huellas(), servicios, mock(ServicioOpcionRepository.class), media)
                         .publicar(req, List.of(), List.of(), "127.0.0.1"));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
@@ -249,7 +254,7 @@ class ResenaServiceTest {
                 List.of(opcionId), 5, "Excelente", "");
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, servicios, opciones, media).publicar(req, List.of(), List.of(), "127.0.0.1"));
+                () -> new ResenaService(repo, huellas(), servicios, opciones, media).publicar(req, List.of(), List.of(), "127.0.0.1"));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
         assertEquals("Las opciones deben pertenecer a los servicios seleccionados", error.getReason());
@@ -264,7 +269,7 @@ class ResenaServiceTest {
                 5, "ok", "bot");
 
         assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, mock(ServicioRepository.class),
+                () -> new ResenaService(repo, huellas(), mock(ServicioRepository.class),
                         mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of(), "127.0.0.1"));
         verify(media, never()).guardarFoto(any(), any());
         verify(repo, never()).save(any());
@@ -280,7 +285,7 @@ class ResenaServiceTest {
                 5, "Excelente", "");
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media)
+                () -> new ResenaService(repo, huellas(), servicios, mock(ServicioOpcionRepository.class), media)
                         .publicar(req, List.of(), List.of(), "127.0.0.1"));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
@@ -298,7 +303,7 @@ class ResenaServiceTest {
                 5, "Excelente", "");
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media)
+                () -> new ResenaService(repo, huellas(), servicios, mock(ServicioOpcionRepository.class), media)
                         .publicar(req, List.of(), List.of(), "127.0.0.1"));
 
         assertEquals(HttpStatus.TOO_MANY_REQUESTS, error.getStatusCode());
@@ -319,7 +324,7 @@ class ResenaServiceTest {
 
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(servicioId), List.of(),
                 5, "Excelente", "");
-        new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of(), null);
+        new ResenaService(repo, huellas(), servicios, mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of(), null);
 
         verify(repo, never()).countByIpEnvioAndFechaAfter(anyString(), any(Instant.class));
         verify(repo).save(any(Resena.class));
@@ -337,7 +342,7 @@ class ResenaServiceTest {
         UUID id = UUID.randomUUID();
         when(repo.findById(id)).thenReturn(Optional.of(r));
 
-        new ResenaService(repo, servicios, mock(ServicioOpcionRepository.class), media).eliminar(id);
+        new ResenaService(repo, huellas(), servicios, mock(ServicioOpcionRepository.class), media).eliminar(id);
 
         verify(repo).delete(r);
         verify(media).eliminar("/media/fotos/1.png");
@@ -356,7 +361,7 @@ class ResenaServiceTest {
 
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(servicioId), List.of(),
                 5, "Excelente", "");
-        ResenaCreadaResponse creada = new ResenaService(repo, servicios,
+        ResenaCreadaResponse creada = new ResenaService(repo, huellas(), servicios,
                 mock(ServicioOpcionRepository.class), media).publicar(req, List.of(), List.of(), null);
 
         assertThatTokenValido(creada.edicionToken());
@@ -396,7 +401,7 @@ class ResenaServiceTest {
 
         EditarResenaRequest req = new EditarResenaRequest("Ana Maria", "Ruiz Diaz", List.of(servicioId),
                 List.of(opcionId), 4, "Muy bien", "", token, false);
-        ResenaResponse dto = new ResenaService(repo, servicios, opcionesRepo, media)
+        ResenaResponse dto = new ResenaService(repo, huellas(), servicios, opcionesRepo, media)
                 .editar(resenaId, req, List.of(), List.of());
 
         assertEquals("Ana Maria", dto.nombreClienta());
@@ -423,7 +428,7 @@ class ResenaServiceTest {
                 List.of(), 5, "Bien", "", "token-incorrecto", false);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, mock(ServicioRepository.class),
+                () -> new ResenaService(repo, huellas(), mock(ServicioRepository.class),
                         mock(ServicioOpcionRepository.class), mock(MediaStorage.class))
                         .editar(id, req, List.of(), List.of()));
 
@@ -445,7 +450,7 @@ class ResenaServiceTest {
                 List.of(), 5, "Bien", "", token, false);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> new ResenaService(repo, mock(ServicioRepository.class),
+                () -> new ResenaService(repo, huellas(), mock(ServicioRepository.class),
                         mock(ServicioOpcionRepository.class), mock(MediaStorage.class))
                         .editar(id, req, List.of(), List.of()));
 

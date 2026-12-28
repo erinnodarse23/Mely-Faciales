@@ -77,8 +77,8 @@ public class ServicioAdminController {
     }
 
     @DeleteMapping("/servicios/{id}")
-    public ResponseEntity<Void> desactivar(@PathVariable UUID id) {
-        servicios.desactivarServicio(id);
+    public ResponseEntity<Void> eliminar(@PathVariable UUID id) {
+        servicios.eliminarServicio(id);
         return ResponseEntity.noContent().build();
     }
 

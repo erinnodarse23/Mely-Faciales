@@ -16,6 +16,7 @@ import com.melyfaciales.domain.Rol;
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.domain.ServicioOpcion;
 import com.melyfaciales.repository.AdministradoraRepository;
+import com.melyfaciales.repository.ResenaHuellaBloqueadaRepository;
 import com.melyfaciales.repository.ResenaRepository;
 import com.melyfaciales.repository.ServicioRepository;
 import java.nio.charset.StandardCharsets;
@@ -52,6 +53,9 @@ class ResenaEscrituraTest {
     private ResenaRepository resenaRepository;
 
     @Autowired
+    private ResenaHuellaBloqueadaRepository huellasBloqueadas;
+
+    @Autowired
     private AdministradoraRepository administradoraRepository;
 
     @Autowired
@@ -63,6 +67,7 @@ class ResenaEscrituraTest {
 
     @BeforeEach
     void setUp() {
+        huellasBloqueadas.deleteAll();
         resenaRepository.deleteAll();
         servicioRepository.deleteAll();
         Servicio servicio = new Servicio("Facial prueba", "desc", "img.jpg", null, true);
@@ -349,6 +354,30 @@ class ResenaEscrituraTest {
         assertThat(filasDespues).isZero();
         urls.forEach(url -> assertThat(Files.notExists(
                 Path.of("target/test-media", url.replaceFirst("^/media/", "")))).isTrue());
+    }
+
+    @Test
+    void adminEliminaUnaResenaYLaMismaPersonaNoPuedeVolverAPublicar() throws Exception {
+        UUID id = crearResena(0);
+        String huella = jdbcTemplate.queryForObject(
+                "SELECT huella_persona FROM resenas WHERE id = ?", String.class, id);
+        assertThat(huella).isNotBlank();
+
+        mockMvc.perform(delete("/api/resenas/{id}", id)
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isNoContent());
+
+        assertThat(resenaRepository.existsById(id)).isFalse();
+        assertThat(huellasBloqueadas.existsById(huella)).isTrue();
+
+        mockMvc.perform(multipart("/api/resenas")
+                        .file(datos("Ana", "Ruiz", servicioId, 5, "Otra reseña", ""))
+                        .with(csrf())
+                        .with(request -> { request.setRemoteAddr("10.0.0.2"); return request; }))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("Solo se permite una reseña por persona."));
+        assertThat(resenaRepository.count()).isZero();
     }
 
     @Test

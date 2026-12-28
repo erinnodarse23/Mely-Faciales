@@ -73,10 +73,6 @@ public class ResultadoCaso {
         sesion.setCaso(null);
     }
 
-    public void desactivar() {
-        this.activo = false;
-    }
-
     private void validar(String comentarioAntes, String fotoAntesUrl, int orden) {
         if (comentarioAntes == null || comentarioAntes.isBlank()) {
             throw new IllegalArgumentException("El comentario de antes es obligatorio");

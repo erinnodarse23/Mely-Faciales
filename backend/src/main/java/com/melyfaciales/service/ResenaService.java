@@ -3,6 +3,7 @@ package com.melyfaciales.service;
 import com.melyfaciales.domain.EstadoResena;
 import com.melyfaciales.domain.Resena;
 import com.melyfaciales.domain.ResenaFoto;
+import com.melyfaciales.domain.ResenaHuellaBloqueada;
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.domain.ServicioOpcion;
 import com.melyfaciales.dto.request.CrearResenaRequest;
@@ -11,6 +12,7 @@ import com.melyfaciales.dto.request.EditarResenaRequest;
 import com.melyfaciales.dto.response.ResenaCreadaResponse;
 import com.melyfaciales.dto.response.ResenaResponse;
 import com.melyfaciales.infrastructure.MediaStorage;
+import com.melyfaciales.repository.ResenaHuellaBloqueadaRepository;
 import com.melyfaciales.repository.ResenaRepository;
 import com.melyfaciales.repository.ServicioOpcionRepository;
 import com.melyfaciales.repository.ServicioRepository;
@@ -48,13 +50,15 @@ public class ResenaService implements GestionResenas {
     private static final SecureRandom ALEATORIO = new SecureRandom();
 
     private final ResenaRepository resenas;
+    private final ResenaHuellaBloqueadaRepository huellasBloqueadas;
     private final ServicioRepository servicios;
     private final ServicioOpcionRepository opciones;
     private final MediaStorage media;
 
-    public ResenaService(ResenaRepository resenas, ServicioRepository servicios,
-                         ServicioOpcionRepository opciones, MediaStorage media) {
+    public ResenaService(ResenaRepository resenas, ResenaHuellaBloqueadaRepository huellasBloqueadas,
+                         ServicioRepository servicios, ServicioOpcionRepository opciones, MediaStorage media) {
         this.resenas = resenas;
+        this.huellasBloqueadas = huellasBloqueadas;
         this.servicios = servicios;
         this.opciones = opciones;
         this.media = media;
@@ -91,7 +95,8 @@ public class ResenaService implements GestionResenas {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "Solo se permite una reseña por persona.");
         }
-        if (resenas.existsByEstadoAndHuellaPersona(EstadoResena.PUBLICADA, basico.huella())) {
+        if (resenas.existsByEstadoAndHuellaPersona(EstadoResena.PUBLICADA, basico.huella())
+                || huellasBloqueadas.existsById(basico.huella())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Solo se permite una reseña por persona.");
         }
@@ -147,7 +152,8 @@ public class ResenaService implements GestionResenas {
         List<String> nombresAplicables = reemplazarFotos ? nombresArchivo : List.of();
         ValidacionBasica basico = validarBasico(datos, fotosAplicables, nombresAplicables);
         if (resenas.existsByEstadoAndHuellaPersonaAndIdNot(
-                EstadoResena.PUBLICADA, basico.huella(), id)) {
+                EstadoResena.PUBLICADA, basico.huella(), id)
+                || huellasBloqueadas.existsById(basico.huella())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Solo se permite una reseña por persona.");
         }
@@ -191,6 +197,10 @@ public class ResenaService implements GestionResenas {
     public void eliminar(UUID id) {
         Resena resena = resenas.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reseña no encontrada"));
+        String huella = resena.getHuellaPersona();
+        if (huella != null && !huella.isBlank() && !huellasBloqueadas.existsById(huella)) {
+            huellasBloqueadas.save(new ResenaHuellaBloqueada(huella, Instant.now()));
+        }
         eliminarArchivosTrasCommit(new ArrayList<>(resena.getFotoUrls()));
         resenas.delete(resena);
     }

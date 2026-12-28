@@ -66,8 +66,8 @@ public class ResultadoAdminController {
     }
 
     @DeleteMapping("/resultados/{id}")
-    public ResponseEntity<Void> desactivar(@PathVariable UUID id) {
-        resultados.desactivar(id);
+    public ResponseEntity<Void> eliminar(@PathVariable UUID id) {
+        resultados.eliminar(id);
         return ResponseEntity.noContent().build();
     }
 
