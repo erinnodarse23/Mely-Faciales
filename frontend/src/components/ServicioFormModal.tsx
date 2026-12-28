@@ -55,7 +55,6 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
   const [descripcion, setDescripcion] = useState('');
   const [incluye, setIncluye] = useState('');
   const [precio, setPrecio] = useState('');
-  const [activo, setActivo] = useState(true);
   const [opciones, setOpciones] = useState<OpcionForm[]>([opcionVacia(0)]);
   const [video, setVideo] = useState<File | null>(null);
   const [fotos, setFotos] = useState<File[]>([]);
@@ -71,7 +70,6 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
     setDescripcion(inicial?.descripcion ?? '');
     setIncluye(inicial?.incluye ?? '');
     setPrecio(inicial?.precio == null ? '' : String(inicial.precio));
-    setActivo(inicial?.activo ?? true);
     setOpciones(opcionesDesde(inicial));
     setVideo(null);
     setFotos([]);
@@ -193,7 +191,7 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
       incluye: tipo === 'COMUN' ? incluye.trim() || null : null,
       precio: precioValor,
       orden: inicial?.orden ?? 0,
-      activo,
+      activo: true,
       opciones: tipo === 'COMUN' ? [] : opcionesLimpias,
       video,
       fotos: modo === 'editar' && !reemplazarFotos ? [] : fotos,
@@ -242,10 +240,6 @@ export function ServicioFormModal({ abierto, modo, inicial, guardando, error, ca
                 <input id="servicio-precio" type="number" min="0" step="0.01" value={precio} onChange={(e) => setPrecio(e.target.value)} />
               </div>
             </div>
-            <label className="reemplazar-fotos">
-              <input type="checkbox" checked={activo} onChange={(e) => setActivo(e.target.checked)} />
-              <span>Servicio activo</span>
-            </label>
 
             {tipo === 'CON_OPCIONES' && (
               <fieldset className="campo">

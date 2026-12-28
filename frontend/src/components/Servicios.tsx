@@ -35,6 +35,7 @@ export function Servicios({ items, esAdmin = false, onAbrir, onCrear, onEditar, 
           {servicios.map((servicio) => (
             <article className="servicio-card" key={servicio.id}>
               <h3 className="servicio-titulo">{servicio.nombre}</h3>
+              {esAdmin && !servicio.activo && <p className="servicio-oculto-aviso">Oculto del público</p>}
               <ContenidoServicio servicio={servicio} idBase={`servicio-${servicio.id}`} mostrarImagen />
               <div className="servicio-accion">
                 <button
