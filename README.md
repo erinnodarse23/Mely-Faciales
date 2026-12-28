@@ -76,7 +76,7 @@ npm test -- --run
 npm run build
 ```
 
-`npm test -- --run` ejecuta 47 pruebas Vitest en verde y `npm run build` genera `frontend/dist/` con el PNG `/tratamientos.png` copiado a la raíz del bundle.
+`npm test -- --run` ejecuta 47 pruebas Vitest en verde y `npm run build` genera `frontend/dist/`.
 
 ## Enlaces
 
