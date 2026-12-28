@@ -209,17 +209,13 @@ describe('gestión admin de Resultados', () => {
     expect(within(dialog).getByText('Máximo 10 sesiones por caso.')).toBeInTheDocument();
   });
 
-  it('edita conservando fotos, reordenando, quitando y reemplazando según corresponda', async () => {
+  it('edita conservando fotos, quitando y reemplazando según corresponda', async () => {
     renderEn('/resultados');
     fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0]);
     const dialog = await screen.findByRole('dialog');
     await within(dialog).findByText('Sesión 1');
     expect(getAdminResultado).toHaveBeenCalledWith('caso-1');
-
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Bajar sesión 1' }));
-    expect(within(dialog).getAllByText(/^Sesión \d/).map((n) => n.textContent)).toEqual(['Sesión 1', 'Sesión 2']);
-    expect((within(dialog).getByLabelText('Explicación de la sesión 1') as HTMLTextAreaElement).value)
-      .toBe('Mascarilla calmante');
+    expect(within(dialog).queryByRole('button', { name: /Subir sesión|Bajar sesión/ })).not.toBeInTheDocument();
 
     fireEvent.click(within(dialog).getAllByRole('button', { name: 'Quitar sesión' })[1]);
     expect(within(dialog).queryByText('Sesión 2')).not.toBeInTheDocument();
@@ -233,7 +229,7 @@ describe('gestión admin de Resultados', () => {
     expect(actualizarResultado).toHaveBeenCalledWith('caso-1', expect.objectContaining({
       fotoAntes: null,
       fotosSesiones: [nueva],
-      sesiones: [{ id: 'ses-2', descripcion: 'Mascarilla calmante', nuevaFoto: true }],
+      sesiones: [{ id: 'ses-1', descripcion: 'Limpieza profunda y calmante', nuevaFoto: true }],
     }));
   });
 

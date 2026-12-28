@@ -90,16 +90,6 @@ export function ResultadoFormModal({
     setLocalError(null);
   };
 
-  const moverSesion = (i: number, delta: number) => {
-    setSesiones((prev) => {
-      const destino = i + delta;
-      if (destino < 0 || destino >= prev.length) return prev;
-      const copia = [...prev];
-      [copia[i], copia[destino]] = [copia[destino], copia[i]];
-      return copia;
-    });
-  };
-
   const enviar = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!comentarioAntes.trim()) {
@@ -217,10 +207,6 @@ export function ResultadoFormModal({
                     )}
                   </div>
                   <div className="resultado-controles-sesion">
-                    <button type="button" className="btn btn-outline btn-small" disabled={i === 0}
-                            onClick={() => moverSesion(i, -1)} aria-label={`Subir sesión ${i + 1}`}>Subir</button>
-                    <button type="button" className="btn btn-outline btn-small" disabled={i === sesiones.length - 1}
-                            onClick={() => moverSesion(i, 1)} aria-label={`Bajar sesión ${i + 1}`}>Bajar</button>
                     <button type="button" className="btn btn-outline btn-small btn-peligro"
                             onClick={() => setSesiones((prev) => prev.filter((_, idx) => idx !== i))}>
                       Quitar sesión
