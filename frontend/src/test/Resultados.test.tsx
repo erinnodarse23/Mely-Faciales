@@ -5,7 +5,7 @@ import App from '../App';
 import {
   actualizarResultado,
   crearResultado,
-  desactivarResultado,
+  eliminarResultado,
   getAdminResultado,
   getAdminResultados,
   getAdminSesion,
@@ -26,7 +26,7 @@ vi.mock('../api/client', () => ({
   getAdminServicio: vi.fn(),
   crearServicio: vi.fn(),
   actualizarServicio: vi.fn(),
-  desactivarServicio: vi.fn(),
+  eliminarServicio: vi.fn(),
   crearResena: vi.fn(),
   editarResena: vi.fn(),
   eliminarResena: vi.fn(),
@@ -36,7 +36,7 @@ vi.mock('../api/client', () => ({
   getAdminResultado: vi.fn(),
   crearResultado: vi.fn(),
   actualizarResultado: vi.fn(),
-  desactivarResultado: vi.fn(),
+  eliminarResultado: vi.fn(),
 }));
 
 const caso: ResultadoCaso = {
@@ -74,7 +74,7 @@ beforeEach(() => {
   vi.mocked(getAdminResultado).mockResolvedValue(caso);
   vi.mocked(crearResultado).mockResolvedValue(caso);
   vi.mocked(actualizarResultado).mockResolvedValue(caso);
-  vi.mocked(desactivarResultado).mockResolvedValue(undefined);
+  vi.mocked(eliminarResultado).mockResolvedValue(undefined);
 });
 
 describe('sección pública de Resultados', () => {
@@ -91,7 +91,7 @@ describe('sección pública de Resultados', () => {
     expect(await screen.findByText('Llegó con brotes inflamados')).toBeInTheDocument();
     expect(screen.getByText('2 sesiones')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Agregar caso' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Desactivar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument();
     expect(screen.queryByText(/Ana|Ruiz/)).not.toBeInTheDocument();
   });
 
@@ -150,7 +150,7 @@ describe('gestión admin de Resultados', () => {
     expect(await screen.findByRole('button', { name: 'Agregar caso' })).toBeInTheDocument();
     expect(getAdminResultados).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Desactivar' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Eliminar' })).toHaveLength(1);
   });
 
   it('crea un caso con antes, dos sesiones y fotos en orden', async () => {
@@ -233,16 +233,16 @@ describe('gestión admin de Resultados', () => {
     }));
   });
 
-  it('desactiva un caso solo al confirmar', async () => {
+  it('elimina un caso solo al confirmar', async () => {
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
     renderEn('/resultados');
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Desactivar' }))[0]);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Eliminar' }))[0]);
     expect(confirmar).toHaveBeenCalledTimes(1);
-    expect(desactivarResultado).not.toHaveBeenCalled();
+    expect(eliminarResultado).not.toHaveBeenCalled();
 
     confirmar.mockReturnValue(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Desactivar' }));
-    await waitFor(() => expect(desactivarResultado).toHaveBeenCalledWith('caso-1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+    await waitFor(() => expect(eliminarResultado).toHaveBeenCalledWith('caso-1'));
     confirmar.mockRestore();
   });
 });

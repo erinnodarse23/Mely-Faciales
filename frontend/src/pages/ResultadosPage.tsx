@@ -3,7 +3,7 @@ import { useAdminSesion } from '../admin/AdminSesion';
 import {
   actualizarResultado,
   crearResultado,
-  desactivarResultado,
+  eliminarResultado,
   getAdminResultado,
   getAdminResultados,
   getResultado,
@@ -112,10 +112,10 @@ export function ResultadosPage() {
     }
   };
 
-  const desactivar = async (id: string) => {
-    if (!window.confirm('¿Desactivar este caso? Dejará de mostrarse en la sección pública de resultados.')) return;
+  const eliminar = async (id: string) => {
+    if (!window.confirm('¿Eliminar este caso de forma definitiva? Se borrarán el caso, sus sesiones y las fotos asociadas.')) return;
     try {
-      await desactivarResultado(id);
+      await eliminarResultado(id);
       if (casoId === id) cerrarCaso();
       cargarCasos();
     } catch (err) {
@@ -140,7 +140,7 @@ export function ResultadosPage() {
           onAbrir={abrirCaso}
           onCrear={abrirCrear}
           onEditar={(id) => void abrirEditar(id)}
-          onDesactivar={(id) => void desactivar(id)}
+          onEliminar={(id) => void eliminar(id)}
         />
       )}
 
@@ -152,7 +152,7 @@ export function ResultadosPage() {
         onCerrar={cerrarCaso}
         onReintentar={() => { if (casoId) abrirCaso(casoId); }}
         onEditar={(id) => void abrirEditar(id)}
-        onDesactivar={(id) => void desactivar(id)}
+        onEliminar={(id) => void eliminar(id)}
       />
 
       <ResultadoFormModal

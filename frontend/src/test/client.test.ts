@@ -7,7 +7,7 @@ import {
   crearResena,
   crearResultado,
   crearServicio,
-  desactivarResultado,
+  eliminarResultado,
   getAdminResultado,
   getAdminResultados,
   getResultado,
@@ -233,7 +233,7 @@ describe('cliente API', () => {
       { id: 'ses-1', descripcion: 'Limpieza', nuevaFoto: true },
     ]);
 
-    await desactivarResultado('caso-1');
+    await eliminarResultado('caso-1');
     expect(fetchMock.mock.calls[5][0]).toBe('/api/resultados/caso-1');
     expect(fetchMock.mock.calls[5][1]).toMatchObject({
       method: 'DELETE',

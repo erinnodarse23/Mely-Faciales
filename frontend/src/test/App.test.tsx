@@ -7,7 +7,7 @@ import {
   cerrarSesion,
   crearResena,
   crearServicio,
-  desactivarServicio,
+  eliminarServicio,
   editarResena,
   eliminarResena,
   getAdminServicio,
@@ -22,7 +22,7 @@ import {
   getAdminResultados,
   crearResultado,
   actualizarResultado,
-  desactivarResultado,
+  eliminarResultado,
 } from '../api/client';
 import type {
   Resena, ResenaCreada, ResultadoCaso, ServicioDetalle, ServicioResumen,
@@ -38,7 +38,7 @@ vi.mock('../api/client', () => ({
   getAdminServicio: vi.fn(),
   crearServicio: vi.fn(),
   actualizarServicio: vi.fn(),
-  desactivarServicio: vi.fn(),
+  eliminarServicio: vi.fn(),
   crearResena: vi.fn(),
   editarResena: vi.fn(),
   eliminarResena: vi.fn(),
@@ -48,7 +48,7 @@ vi.mock('../api/client', () => ({
   getAdminResultado: vi.fn(),
   crearResultado: vi.fn(),
   actualizarResultado: vi.fn(),
-  desactivarResultado: vi.fn(),
+  eliminarResultado: vi.fn(),
 }));
 
 const serviciosVacios: ServicioResumen[] = [];
@@ -177,7 +177,7 @@ beforeEach(() => {
   vi.mocked(getAdminServicio).mockResolvedValue(detalle);
   vi.mocked(crearServicio).mockResolvedValue(detalle);
   vi.mocked(actualizarServicio).mockResolvedValue(detalle);
-  vi.mocked(desactivarServicio).mockResolvedValue(undefined);
+  vi.mocked(eliminarServicio).mockResolvedValue(undefined);
   vi.mocked(crearResena).mockResolvedValue(resenaCreada);
   vi.mocked(editarResena).mockResolvedValue(resena);
   vi.mocked(eliminarResena).mockResolvedValue(undefined);
@@ -187,7 +187,7 @@ beforeEach(() => {
   vi.mocked(getAdminResultado).mockResolvedValue(casoResultado);
   vi.mocked(crearResultado).mockResolvedValue(casoResultado);
   vi.mocked(actualizarResultado).mockResolvedValue(casoResultado);
-  vi.mocked(desactivarResultado).mockResolvedValue(undefined);
+  vi.mocked(eliminarResultado).mockResolvedValue(undefined);
 });
 
 describe('SPA pública de Mely Faciales', () => {
@@ -572,7 +572,7 @@ describe('SPA pública de Mely Faciales', () => {
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument();
   });
 
-  it('el admin puede agregar, editar y desactivar servicios', async () => {
+  it('el admin puede agregar, editar y eliminar servicios', async () => {
     vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
     renderEn('/servicios');
 
@@ -593,8 +593,8 @@ describe('SPA pública de Mely Faciales', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
 
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
-    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Desactivar' }));
-    await waitFor(() => expect(desactivarServicio).toHaveBeenCalledWith('serv-2'));
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Eliminar' }));
+    await waitFor(() => expect(eliminarServicio).toHaveBeenCalledWith('serv-2'));
     confirmar.mockRestore();
   });
 

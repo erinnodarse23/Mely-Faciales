@@ -213,7 +213,7 @@ export async function actualizarServicio(id: string, payload: ServicioPayload): 
   });
 }
 
-export async function desactivarServicio(id: string): Promise<void> {
+export async function eliminarServicio(id: string): Promise<void> {
   const token = await csrfToken();
   await request<void>(`/api/servicios/${encodeURIComponent(id)}`, {
     method: 'DELETE',
@@ -288,7 +288,7 @@ export async function actualizarResultado(id: string, payload: ResultadoPayload)
   });
 }
 
-export async function desactivarResultado(id: string): Promise<void> {
+export async function eliminarResultado(id: string): Promise<void> {
   const token = await csrfToken();
   await request<void>(`/api/resultados/${encodeURIComponent(id)}`, {
     method: 'DELETE',

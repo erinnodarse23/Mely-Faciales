@@ -7,10 +7,10 @@ interface Props {
   onAbrir: (id: string) => void;
   onCrear?: () => void;
   onEditar?: (id: string) => void;
-  onDesactivar?: (id: string) => void;
+  onEliminar?: (id: string) => void;
 }
 
-export function Servicios({ items, esAdmin = false, onAbrir, onCrear, onEditar, onDesactivar }: Props) {
+export function Servicios({ items, esAdmin = false, onAbrir, onCrear, onEditar, onEliminar }: Props) {
   const servicios = [...items].sort((a, b) => a.orden - b.orden);
 
   return (
@@ -50,8 +50,8 @@ export function Servicios({ items, esAdmin = false, onAbrir, onCrear, onEditar, 
                     <button type="button" className="btn btn-outline btn-small" onClick={() => onEditar?.(servicio.id)}>
                       Editar
                     </button>
-                    <button type="button" className="btn btn-outline btn-small btn-peligro" onClick={() => onDesactivar?.(servicio.id)}>
-                      Desactivar
+                    <button type="button" className="btn btn-outline btn-small btn-peligro" onClick={() => onEliminar?.(servicio.id)}>
+                      Eliminar
                     </button>
                   </>
                 )}

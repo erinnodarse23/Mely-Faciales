@@ -9,11 +9,11 @@ interface Props {
   onCerrar: () => void;
   onReintentar: () => void;
   onEditar?: (id: string) => void;
-  onDesactivar?: (id: string) => void;
+  onEliminar?: (id: string) => void;
 }
 
 export function DetalleResultado({
-  caso, cargando, error, esAdmin = false, onCerrar, onReintentar, onEditar, onDesactivar,
+  caso, cargando, error, esAdmin = false, onCerrar, onReintentar, onEditar, onEliminar,
 }: Props) {
   const cerrarRef = useRef<HTMLButtonElement>(null);
 
@@ -57,7 +57,7 @@ export function DetalleResultado({
             {esAdmin && (
               <div className="servicio-accion">
                 <button type="button" className="btn btn-outline btn-small" onClick={() => onEditar?.(caso.id)}>Editar</button>
-                <button type="button" className="btn btn-outline btn-small btn-peligro" onClick={() => onDesactivar?.(caso.id)}>Desactivar</button>
+                <button type="button" className="btn btn-outline btn-small btn-peligro" onClick={() => onEliminar?.(caso.id)}>Eliminar</button>
               </div>
             )}
           </>

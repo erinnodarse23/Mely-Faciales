@@ -3,7 +3,7 @@ import { useAdminSesion } from '../admin/AdminSesion';
 import {
   actualizarServicio,
   crearServicio,
-  desactivarServicio,
+  eliminarServicio,
   getAdminServicio,
   getAdminServicios,
   getServicio,
@@ -111,10 +111,10 @@ export function ServiciosPage() {
     }
   };
 
-  const desactivar = async (id: string) => {
-    if (!window.confirm('¿Desactivar este servicio? Dejará de mostrarse en el catálogo público.')) return;
+  const eliminar = async (id: string) => {
+    if (!window.confirm('¿Eliminar este servicio de forma definitiva? Se borrarán el servicio, sus opciones, fotos, publicaciones y reseñas asociadas; las personas que lo reseñaron no podrán volver a reseñar.')) return;
     try {
-      await desactivarServicio(id);
+      await eliminarServicio(id);
       if (servicioId === id) cerrarServicio();
       cargarServicios();
     } catch (err) {
@@ -139,7 +139,7 @@ export function ServiciosPage() {
           onAbrir={abrirServicio}
           onCrear={abrirCrear}
           onEditar={(id) => void abrirEditar(id)}
-          onDesactivar={(id) => void desactivar(id)}
+          onEliminar={(id) => void eliminar(id)}
         />
       )}
 
@@ -151,7 +151,7 @@ export function ServiciosPage() {
         onCerrar={cerrarServicio}
         onReintentar={() => { if (servicioId) abrirServicio(servicioId); }}
         onEditar={(id) => void abrirEditar(id)}
-        onDesactivar={(id) => void desactivar(id)}
+        onEliminar={(id) => void eliminar(id)}
       />
 
       <ServicioFormModal
