@@ -11,9 +11,9 @@ npm install
 npm run dev
 ```
 
-Vite sirve en `http://localhost:5173` y redirige `/api`, `/acceso`, `/salir` y `/media` al backend (sin CORS). Las rutas son `/` (inicio), `/servicios` (tarjetas de servicio con `incluye`, opciones embebidas, precio opcional, video **o** hasta 10 fotos, selector de medio en el formulario admin), `/resultados` (evoluciones con «Antes» y sesiones ordenadas, CRUD admin con hasta 10 sesiones y baja lógica) y `/resenas` (muro, formulario con 0..3 fotos y edición segura por 5 minutos mediante token).
+Vite sirve en `http://localhost:5173` y redirige `/api`, `/acceso`, `/salir` y `/media` al backend (sin CORS). Las rutas son `/` (inicio), `/servicios` (tarjetas de servicio con `incluye`, opciones embebidas, precio opcional, video **o** hasta 10 fotos, selector de medio en el formulario admin), `/resultados` (evoluciones con «Antes» y sesiones ordenadas, CRUD admin con hasta 10 sesiones y eliminación definitiva) y `/resenas` (muro, formulario con 0..3 fotos y edición segura por 5 minutos mediante token).
 
-El acceso de administradoras es discreto: `/acceso`, con footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`. El panel usa el mismo origen y el redirect posterior es relativo, saneado mediante `volver` o `Referer`. El admin gestiona servicios y resultados y elimina reseñas; no publica ni edita reseñas.
+El acceso de administradoras es discreto: `/acceso`, con footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`. El panel usa el mismo origen y el redirect posterior es relativo, saneado mediante `volver` o `Referer`. El admin gestiona servicios y resultados y elimina reseñas; no publica ni edita reseñas. La acción «Eliminar» de servicios y resultados pide confirmación de borrado definitivo y llama a `DELETE` (borrado físico en backend, incluidas las fotos y, en servicios, las reseñas con bloqueo persistente de sus huellas antiabuso).
 
 ## Comandos
 

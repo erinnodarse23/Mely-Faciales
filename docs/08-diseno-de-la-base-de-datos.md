@@ -37,6 +37,7 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `Administradora` | `administradoras` | `id UUID` | `usuario VARCHAR(60) UNIQUE`, `nombre VARCHAR(80)`, `rol VARCHAR(20)` |
 | `ResultadoCaso` | `resultado_casos` | `id UUID` | `titulo VARCHAR(120) NULL`, `comentario_antes TEXT`, `foto_antes_url TEXT`, `orden INTEGER`, `activo BOOLEAN` |
 | `ResultadoSesion` | `resultado_sesiones` | `id UUID` | `caso_id UUID FK`, `descripcion TEXT`, `foto_url TEXT`, `orden INTEGER` |
+| `ResenaHuellaBloqueada` | `resena_huellas_bloqueadas` | `huella_persona VARCHAR(64)` | `creado_en TIMESTAMPTZ` (bloqueo antiabuso persistente tras eliminar reseñas o servicios) |
 | `SobreMi` (histórico) | `sobre_mi` | `id UUID` | `direccion TEXT`, `frase TEXT`, `foto_url TEXT` (no expuesta en API/UI) |
 | `MicroServicio` (histórico) | `microservicios` | `id UUID` | `nombre`, `descripcion`, `video_url`, `orden`, `activo` (no expuesta en API/UI) |
 | `Servicio` ↔ `MicroServicio` (histórico) | `servicio_microservicio` | `(servicio_id, microservicio_id)` | unión N:M conservada en esquema |
@@ -54,7 +55,7 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `servicios.video_url` | `TEXT` | Opcional; exclusivo con fotos a nivel de negocio |
 | `servicios.precio` | `NUMERIC(10,2)` | Opcional, `CHECK (precio IS NULL OR precio >= 0)` |
 | `servicios.orden` | `INTEGER` | `NOT NULL`, `CHECK (orden >= 0)`, interno |
-| `servicios.activo` | `BOOLEAN` | `NOT NULL`; baja lógica |
+| `servicios.activo` | `BOOLEAN` | `NOT NULL`; se conserva por compatibilidad de esquema y filtro del GET público; la baja admin es física |
 | `servicio_opciones.id` | `UUID` | `NOT NULL`, clave primaria; ID estable |
 | `servicio_opciones.servicio_id` | `UUID` | `NOT NULL`, FK a `servicios(id)` con `ON DELETE CASCADE` |
 | `servicio_opciones.nombre` | `VARCHAR(120)` | `NOT NULL` |
@@ -88,25 +89,27 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `resultado_casos.comentario_antes` | `TEXT` | `NOT NULL`, no vacío |
 | `resultado_casos.foto_antes_url` | `TEXT` | `NOT NULL`, no vacía |
 | `resultado_casos.orden` | `INTEGER` | `NOT NULL DEFAULT 0`, `CHECK (orden >= 0)` |
-| `resultado_casos.activo` | `BOOLEAN` | `NOT NULL DEFAULT TRUE`; baja lógica |
+| `resultado_casos.activo` | `BOOLEAN` | `NOT NULL DEFAULT TRUE`; se conserva por compatibilidad de esquema y filtro del GET público; la baja admin es física |
+| `resena_huellas_bloqueadas.huella_persona` | `VARCHAR(64)` | `NOT NULL`, clave primaria; huella de una reseña eliminada |
+| `resena_huellas_bloqueadas.creado_en` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 | `resultado_sesiones.caso_id` | `UUID` | `NOT NULL`, FK a `resultado_casos(id)` con `ON DELETE CASCADE` |
 | `resultado_sesiones.descripcion` | `TEXT` | `NOT NULL`, no vacía |
 | `resultado_sesiones.foto_url` | `TEXT` | `NOT NULL`, no vacía |
 | `resultado_sesiones.orden` | `INTEGER` | `NOT NULL`, `CHECK (orden >= 0)` |
 
-El esquema se versiona en Git junto al código que lo consume: `schema.sql` define la base, los scripts `db/manual/V1__...V6__...` conservan la evolución histórica y `db/manual/V7__resultado_casos.sql` incorpora las tablas de resultados de forma manual. No se introduce una herramienta de migración automática adicional; la evidencia es el historial y los scripts versionados.
+El esquema se versiona en Git junto al código que lo consume: `schema.sql` define la base, los scripts `db/manual/V1__...V6__...` conservan la evolución histórica, `db/manual/V7__resultado_casos.sql` incorpora las tablas de resultados y `db/manual/V8__resena_huellas_bloqueadas.sql` incorpora el bloqueo persistente de huellas, todos de forma manual. No se introduce una herramienta de migración automática adicional; la evidencia es el historial y los scripts versionados.
 
 ## 3. Modelo relacional
 ![Modelo relacional](<images/base-de-datos/modelo-relacional.png>)
 
 ## 4. Restricciones de integridad
 - `publicaciones.servicio_id` y `servicio_fotos.servicio_id` son `NOT NULL` con `ON DELETE CASCADE`: no existen sin su servicio.
-- `resenas.servicio_id` es `NOT NULL` con `ON DELETE RESTRICT`; los servicios se dan de baja con `activo = false` para no perder reseñas.
-- `resena_servicios` y `resena_opciones` usan PK compuesta y FKs a `resenas` con `ON DELETE CASCADE`; las FKs a servicios/opciones usan `RESTRICT` para conservar historial.
+- `resenas.servicio_id` es `NOT NULL` con `ON DELETE RESTRICT` y `resena_servicios` referencia `servicios(id)` con `RESTRICT`: al eliminar un servicio, `ServicioService` borra primero sus reseñas (y las fotos en disco) y guarda cada `huella_persona` en `resena_huellas_bloqueadas` antes de borrar el servicio; las cascadas de `resena_fotos`, `resena_servicios` y `resena_opciones` limpian las tablas dependientes.
+- `resena_huellas_bloqueadas.huella_persona` es PK y `ResenaService` la consulta en `publicar` y `editar`: una persona cuyas reseñas fueron eliminadas no puede volver a reseñar (400 `Solo se permite una reseña por persona.`).
 - `servicio_opciones` conserva IDs estables; al quitar/desactivar una opción no se rompe el historial de reseñas.
 - `resenas.valoracion` tiene `CHECK (valoracion BETWEEN 1 AND 5)` y `estado` solo admite `PUBLICADA`.
 - `resena_fotos` admite 0..3 fotos por reseña (regla de negocio en servicio/controlador; orden y FK en BD).
-- `resultado_sesiones.caso_id` es `NOT NULL` con `ON DELETE CASCADE`; `resultado_casos` se da de baja con `activo = false`, conservando el historial y sus fotos. Cada caso admite máximo 10 sesiones (regla de negocio) y `orden >= 0` en ambas tablas.
+- `resultado_sesiones.caso_id` es `NOT NULL` con `ON DELETE CASCADE`: al eliminar un caso se borran sus sesiones y sus fotos en disco. Cada caso admite máximo 10 sesiones (regla de negocio) y `orden >= 0` en ambas tablas.
 - `sobre_mi`, `microservicios` y `servicio_microservicio` se conservan en esquema por compatibilidad histórica, pero no se exponen en la API/UI vigente.
 - No hay jerarquías de herencia entre entidades persistentes; los estados se modelan como `VARCHAR` con `CHECK`.
 

@@ -7,13 +7,17 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 ### Added
 - Sección pública «Resultados» en `/resultados` con menú cerrado `Inicio | Servicios | Resultados | Reseñas`: cada historia muestra «Antes» (foto + comentario de Mely) y `Sesión 1`, `Sesión 2`, … con descripción y foto en orden, sin nombre de clienta ni imágenes decorativas; `titulo` corto opcional (máx. 120) solo identifica la historia.
 - Migración manual `V7__resultado_casos.sql` (`resultado_casos`, `resultado_sesiones` con FK `ON DELETE CASCADE`, checks de `orden >= 0` y campos no vacíos, índices); `schema.sql` y `V1..V6` sin cambios.
-- API pública `GET /api/resultados` y `GET /api/resultados/{id}` (404 si inexistente o inactivo) y API admin `GET /api/admin/resultados`, `GET /api/admin/resultados/{id}`, `POST /api/resultados`, `PUT /api/resultados/{id}`, `DELETE /api/resultados/{id}` (baja lógica, sin borrado físico), con multipart `datos` + `fotoAntes` + `fotosSesiones` repetidas y regla determinista de conservación/reemplazo según `id` y `nuevaFoto`; máximo 10 sesiones y limpieza de media nuevo si falla la persistencia.
-- UI admin en `/resultados` (con login `ADMIN`) para crear, editar (agregar, quitar, reordenar sesiones; conservar o reemplazar fotos) y desactivar casos; 11 pruebas JUnit 5/MockMvc y 11 pruebas Vitest nuevas.
+- Migración manual `V8__resena_huellas_bloqueadas.sql` (`resena_huellas_bloqueadas` con `huella_persona VARCHAR(64)` PK y `creado_en TIMESTAMPTZ`), entidad `ResenaHuellaBloqueada` y repositorio asociado para conservar el bloqueo antiabuso tras eliminar reseñas o servicios. En pruebas H2 (`ddl-auto=create-drop`) la tabla se crea desde la entidad; en local/producción requiere ejecutar el script a mano antes de arrancar el backend.
+- API pública `GET /api/resultados` y `GET /api/resultados/{id}` (404 si inexistente o inactivo) y API admin `GET /api/admin/resultados`, `GET /api/admin/resultados/{id}`, `POST /api/resultados`, `PUT /api/resultados/{id}`, `DELETE /api/resultados/{id}` (eliminación física del caso, sus sesiones y su media), con multipart `datos` + `fotoAntes` + `fotosSesiones` repetidas y regla determinista de conservación/reemplazo según `id` y `nuevaFoto`; máximo 10 sesiones y limpieza de media nuevo si falla la persistencia.
+- UI admin en `/resultados` (con login `ADMIN`) para crear, editar (agregar, quitar sesiones; conservar o reemplazar fotos) y eliminar casos de forma definitiva; 11 pruebas JUnit 5/MockMvc y 11 pruebas Vitest nuevas en esa etapa.
 
 ### Changed
 - `Header.tsx` y `App.tsx`: menú cerrado de cuatro enlaces y ruta `/resultados` (la etiqueta de inicio pasa de «Sobre mí» a «Inicio»); `App.test.tsx` actualizado en consecuencia.
 - `SecurityConfig.java`: `/resultados` permitAll junto a `/servicios` y `/resenas`; GET público `/api/resultados` y `/api/resultados/*` permitAll; escrituras `/api/resultados*` restringidas a `hasRole("ADMIN")` con CSRF activo.
-- Verificación vigente: `mvn -B clean test` → 208 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK.
+- `DELETE /api/servicios/{id}` pasa de baja lógica (`activo=false`) a **borrado físico**: elimina el servicio, opciones, fotos, publicaciones y reseñas asociadas junto con sus archivos de media, y bloquea las `huella_persona` de esas reseñas en `resena_huellas_bloqueadas`. `ResenaService.publicar/editar` consulta esa tabla y responde 400 `Solo se permite una reseña por persona.` a las personas bloqueadas, igual que tras `DELETE /api/resenas/{id}`.
+- Frontend: «Desactivar» sustituido por «Eliminar» en tarjetas y detalles de `Servicios` y `Resultados`, con confirmaciones explícitas de borrado definitivo y clientes `eliminarServicio`/`eliminarResultado`.
+- Las columnas `activo` permanecen en entidades, DTOs y esquema por `ddl-auto=validate` y el GET público sigue filtrando `activo=true`, pero ya no se usan para ocultar servicios ni casos desde la UI admin.
+- Verificación vigente: `mvn -B clean test` → 210 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK.
 
 ### Fixed
 - Contrato 5B compactado: el detalle público oculta servicios inactivos y se añade `GET /api/admin/servicios/{id}` para gestión admin; `activo` se preserva en PUT cuando se omite.
@@ -122,7 +126,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Reseña = 0..3 fotos, una por persona (huella) e IP con `Solo se permite una reseña por persona.`, edición de todos los campos solo 5 minutos con token seguro; admin solo elimina.
 - Seguridad: CSRF con `X-XSRF-TOKEN`, login discreto, footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, logout POST `/salir` → 204 y WhatsApp configurable mediante `MELY_WHATSAPP_NUMERO`.
 - Menú público cerrado: `Inicio | Servicios | Resultados | Reseñas`; footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>` intacto.
-- Verificación vigente: `mvn -B clean test` → 208 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK; `git diff --check` → limpio.
+- Verificación vigente: `mvn -B clean test` → 210 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK; `git diff --check` → limpio.
 
 ## [0.1.0] - 2026-11-25
 

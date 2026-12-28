@@ -13,14 +13,15 @@ Sprint 0 (definición, requisitos, análisis y diseño) y Sprint 1 (implementaci
 
 El menú público es cerrado: `Inicio | Servicios | Resultados | Reseñas` (`/`, `/servicios`, `/resultados`, `/resenas`).
 
-Verificación vigente: `mvn -B clean test` → **208 pruebas JUnit 5** en verde; `npm test -- --run` → **47 pruebas Vitest** en verde; `npm run build` → OK.
+Verificación vigente: `mvn -B clean test` → **210 pruebas JUnit 5** en verde; `npm test -- --run` → **47 pruebas Vitest** en verde; `npm run build` → OK.
 
 ## Alcance implementado
 
 - `Servicio`: nombre, descripción, precio opcional, activo, `incluye` **o** `opciones[]` (nunca ambos), video **o** hasta 10 fotos (nunca ambos) y `orden` interno no editable. No hay campo de portada en la UI: la imagen de portada se deriva de la primera foto. Tipos: **Servicio común** y **Servicio con opciones**.
 - `ServicioOpcion`: `id` estable, nombre, descripción, `incluye`, activo y orden interno. Al desactivar o quitar una opción se conserva la fila y su ID; un ID ajeno al servicio responde 400 con `La opción no pertenece al servicio`.
-- `Resena`: foto opcional (0..3), varias servicios y opciones por reseña, una reseña por persona (huella) e IP con el mensaje exacto `Solo se permite una reseña por persona.` y edición de todos los campos solo durante 5 minutos mediante token seguro. El admin solo elimina reseñas.
-- `ResultadoCaso`: historias reales sin nombre de clienta (`titulo` corto opcional, máx. 120, solo identifica la historia), con bloque «Antes» (foto y comentario obligatorios redactados por Mely) y hasta 10 `ResultadoSesion` ordenadas (descripción y foto obligatorias). El público solo lee casos activos; la admin crea, edita y da de baja lógica (`activo=false`) desde `/resultados` con login `ADMIN` y CSRF. Migración manual: `backend/src/main/resources/db/manual/V7__resultado_casos.sql`.
+- `Resena`: foto opcional (0..3), varias servicios y opciones por reseña, una reseña por persona (huella) e IP con el mensaje exacto `Solo se permite una reseña por persona.` y edición de todos los campos solo durante 5 minutos mediante token seguro. El admin solo elimina reseñas; al eliminar una reseña o un servicio con reseñas, las `huella_persona` quedan bloqueadas en `resena_huellas_bloqueadas` (migración manual `V8__resena_huellas_bloqueadas.sql`) para que esa persona no pueda volver a reseñar.
+- `ResultadoCaso`: historias reales sin nombre de clienta (`titulo` corto opcional, máx. 120, solo identifica la historia), con bloque «Antes» (foto y comentario obligatorios redactados por Mely) y hasta 10 `ResultadoSesion` ordenadas (descripción y foto obligatorias). El público solo lee casos activos; la admin crea, edita y **elimina** casos de forma definitiva (caso, sesiones y fotos) desde `/resultados` con login `ADMIN` y CSRF. Migración manual: `backend/src/main/resources/db/manual/V7__resultado_casos.sql`.
+- La baja de servicios y resultados es **física** (`DELETE /api/servicios/{id}` y `DELETE /api/resultados/{id}`): se borran las filas y sus archivos de media. Las columnas `activo` se conservan en entidad/DTO/esquema por compatibilidad (`ddl-auto=validate`) y el GET público sigue filtrando `activo=true`, pero la UI admin ya no usa «Desactivar».
 - Contenido «Sobre mí» fijo en la SPA. La tabla `sobre_mi` se conserva en el esquema, pero no se expone ni se edita desde la API o la UI. Tampoco están vigentes el carrusel global de tratamientos, el deep link `?tratamiento=` ni `MicroServicio`/`servicio_microservicio` como alcance funcional.
 - `GET /api/servicios` devuelve el arreglo de servicios activos (`List<ServicioResumenResponse>`), sin `sobreMi`. El detalle público solo expone opciones activas.
 - Enlaces de WhatsApp configurables mediante `MELY_WHATSAPP_NUMERO`; el número no se versiona en el código fuente.
@@ -58,6 +59,8 @@ mvn spring-boot:run
 
 Requiere PostgreSQL corriendo en `localhost:5432` con la base `mely_faciales` existente. `application.properties` define `spring.profiles.default=local`, así que el perfil `local` se activa automáticamente: aporta la conexión de desarrollo, CORS para `http://localhost:5173` y la configuración local de autenticación mediante variables de entorno `MELY_ADMIN_USUARIO` y `MELY_ADMIN_CLAVE` (sin valores reales versionados). Las pruebas usan H2 y no necesitan PostgreSQL.
 
+Las migraciones `V7__resultado_casos.sql` y `V8__resena_huellas_bloqueadas.sql` son manuales: sobre una base ya creada, ejecútalas en orden con `psql` antes de arrancar el backend (`V8` crea `resena_huellas_bloqueadas` para conservar el bloqueo antiabuso tras eliminar reseñas o servicios).
+
 Para generar enlaces de WhatsApp, define `MELY_WHATSAPP_NUMERO`; el número no se versiona en `backend/src`. Para la autenticación de administradoras (CU-07), usa variables `MELY_*`; no incluyas claves ni tokens reales en archivos versionados. El login web está en la ruta discreta `/acceso` (no enlazada desde el sitio público) y el footer incluye el acceso exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`. La ruta discreta es una medida de UX; la protección real es una clave fuerte + HTTPS + límite de intentos. En despliegue con HTTPS configura `MELY_COOKIE_SECURE=true`. El redirect posterior al acceso es relativo al origen, saneado mediante `volver` o `Referer`; el logout es POST `/salir` y responde 204.
 
 ## Verificación
@@ -68,7 +71,7 @@ mvn -B clean test
 mvn -DskipTests package
 ```
 
-`mvn -B clean test` ejecuta 208 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
+`mvn -B clean test` ejecuta 210 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
 
 ```bash
 cd frontend
