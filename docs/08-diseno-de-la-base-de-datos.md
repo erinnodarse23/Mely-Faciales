@@ -1,6 +1,6 @@
 # Diseño de la base de datos
 
-> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. Sprint 1 cerrado: lectura 4.2, reseñas 5A, gestión admin de servicios 5B y SPA 6 implementadas. `microservicios`/`servicio_microservicio` y `sobre_mi` se conservan en esquema como trazabilidad histórica, pero no se exponen en la API/UI vigente.
+> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. Sprint 1 cerrado: lectura 4.2, reseñas 5A, gestión admin de servicios 5B, SPA 6 e incremento de resultados implementados. `microservicios`/`servicio_microservicio` y `sobre_mi` se conservan en esquema como trazabilidad histórica, pero no se exponen en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
@@ -19,9 +19,9 @@ Navegación: [Modelo de diseño](03-modelo-de-diseno.md) · [Patrones](07-patron
 
 | Persistentes (vigentes) | Persistentes (históricas, en esquema) | Temporales |
 |---|---|---|
-| `Servicio`, `ServicioOpcion`, `ServicioFoto`, `Publicacion`, `Resena`, `ResenaFoto`, `Administradora` | `MicroServicio`, `SobreMi` y la unión `servicio_microservicio` | `Sesion`, DTOs de request/response, `WhatsAppLinkGenerator`, controladores y servicios |
+| `Servicio`, `ServicioOpcion`, `ServicioFoto`, `Publicacion`, `Resena`, `ResenaFoto`, `Administradora`, `ResultadoCaso`, `ResultadoSesion` | `MicroServicio`, `SobreMi` y la unión `servicio_microservicio` | `Sesion`, DTOs de request/response, `WhatsAppLinkGenerator`, controladores y servicios |
 
-Una clase compuesta por otras persistentes también lo es; por eso `Publicacion` se persiste como parte de `Servicio`. `ResenaFoto` y `ServicioFoto` almacenan medios ordenados. `MicroServicio` y `SobreMi` se conservan en esquema/base de datos por compatibilidad histórica, pero no participan en la API/UI vigente; «Sobre mí» es contenido fijo del frontend.
+Una clase compuesta por otras persistentes también lo es; por eso `Publicacion` se persiste como parte de `Servicio` y `ResultadoSesion` como parte de `ResultadoCaso`. `ResenaFoto`, `ServicioFoto` y `ResultadoSesion` almacenan medios ordenados. `MicroServicio` y `SobreMi` se conservan en esquema/base de datos por compatibilidad histórica, pero no participan en la API/UI vigente; «Sobre mí» es contenido fijo del frontend.
 
 ## 2. Mapeo objeto-relacional
 | Clase | Tabla | Primary key | Columnas y conversiones |
@@ -35,6 +35,8 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `Resena` ↔ `Servicio` | `resena_servicios` | `(resena_id, servicio_id)` | relación N:M |
 | `Resena` ↔ `ServicioOpcion` | `resena_opciones` | `(resena_id, opcion_id)` | relación N:M |
 | `Administradora` | `administradoras` | `id UUID` | `usuario VARCHAR(60) UNIQUE`, `nombre VARCHAR(80)`, `rol VARCHAR(20)` |
+| `ResultadoCaso` | `resultado_casos` | `id UUID` | `titulo VARCHAR(120) NULL`, `comentario_antes TEXT`, `foto_antes_url TEXT`, `orden INTEGER`, `activo BOOLEAN` |
+| `ResultadoSesion` | `resultado_sesiones` | `id UUID` | `caso_id UUID FK`, `descripcion TEXT`, `foto_url TEXT`, `orden INTEGER` |
 | `SobreMi` (histórico) | `sobre_mi` | `id UUID` | `direccion TEXT`, `frase TEXT`, `foto_url TEXT` (no expuesta en API/UI) |
 | `MicroServicio` (histórico) | `microservicios` | `id UUID` | `nombre`, `descripcion`, `video_url`, `orden`, `activo` (no expuesta en API/UI) |
 | `Servicio` ↔ `MicroServicio` (histórico) | `servicio_microservicio` | `(servicio_id, microservicio_id)` | unión N:M conservada en esquema |
@@ -82,8 +84,17 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `resena_opciones` | PK compuesta | FK a `resenas` (CASCADE) y `servicio_opciones` (RESTRICT) |
 | `administradoras.usuario` | `VARCHAR(60)` | `NOT NULL`, `UNIQUE usuario` |
 | `administradoras.rol` | `VARCHAR(20)` | `NOT NULL` |
+| `resultado_casos.titulo` | `VARCHAR(120)` | Opcional; solo identifica la historia, sin nombre de clienta |
+| `resultado_casos.comentario_antes` | `TEXT` | `NOT NULL`, no vacío |
+| `resultado_casos.foto_antes_url` | `TEXT` | `NOT NULL`, no vacía |
+| `resultado_casos.orden` | `INTEGER` | `NOT NULL DEFAULT 0`, `CHECK (orden >= 0)` |
+| `resultado_casos.activo` | `BOOLEAN` | `NOT NULL DEFAULT TRUE`; baja lógica |
+| `resultado_sesiones.caso_id` | `UUID` | `NOT NULL`, FK a `resultado_casos(id)` con `ON DELETE CASCADE` |
+| `resultado_sesiones.descripcion` | `TEXT` | `NOT NULL`, no vacía |
+| `resultado_sesiones.foto_url` | `TEXT` | `NOT NULL`, no vacía |
+| `resultado_sesiones.orden` | `INTEGER` | `NOT NULL`, `CHECK (orden >= 0)` |
 
-El esquema se versiona en Git junto al código que lo consume: `schema.sql` define la base y los scripts `db/manual/V1__...V6__...` conservan la evolución histórica. No se introduce una herramienta de migración automática adicional; la evidencia es el historial y los scripts versionados.
+El esquema se versiona en Git junto al código que lo consume: `schema.sql` define la base, los scripts `db/manual/V1__...V6__...` conservan la evolución histórica y `db/manual/V7__resultado_casos.sql` incorpora las tablas de resultados de forma manual. No se introduce una herramienta de migración automática adicional; la evidencia es el historial y los scripts versionados.
 
 ## 3. Modelo relacional
 ![Modelo relacional](<images/base-de-datos/modelo-relacional.png>)
@@ -95,10 +106,11 @@ El esquema se versiona en Git junto al código que lo consume: `schema.sql` defi
 - `servicio_opciones` conserva IDs estables; al quitar/desactivar una opción no se rompe el historial de reseñas.
 - `resenas.valoracion` tiene `CHECK (valoracion BETWEEN 1 AND 5)` y `estado` solo admite `PUBLICADA`.
 - `resena_fotos` admite 0..3 fotos por reseña (regla de negocio en servicio/controlador; orden y FK en BD).
+- `resultado_sesiones.caso_id` es `NOT NULL` con `ON DELETE CASCADE`; `resultado_casos` se da de baja con `activo = false`, conservando el historial y sus fotos. Cada caso admite máximo 10 sesiones (regla de negocio) y `orden >= 0` en ambas tablas.
 - `sobre_mi`, `microservicios` y `servicio_microservicio` se conservan en esquema por compatibilidad histórica, pero no se exponen en la API/UI vigente.
 - No hay jerarquías de herencia entre entidades persistentes; los estados se modelan como `VARCHAR` con `CHECK`.
 
 ## 5. Trazabilidad
 El modelo relacional da soporte a RF-01 a RF-12: catálogo y detalle de servicios (RF-01/RF-02), reseñas con 0..3 fotos y valoraciones (RF-03/RF-04), administración de servicios/opciones (RF-08) y contacto por WhatsApp (RF-05). RF-10, RF-11 y RF-12 quedan como trazabilidad histórica: `sobre_mi`, `microservicios` y `servicio_microservicio` permanecen en esquema pero no se exponen en la API/UI vigente.
 
-Índices vigentes/futuros: ya existen índices en `resena_fotos`, `resena_servicios`/`resena_opciones` por PK, `servicio_fotos(servicio_id, orden)`, `resenas(ip_envio, fecha)` y `resenas(huella_persona)`; se pueden añadir índices adicionales si el volumen lo exige.
+Índices vigentes/futuros: ya existen índices en `resena_fotos`, `resena_servicios`/`resena_opciones` por PK, `servicio_fotos(servicio_id, orden)`, `resenas(ip_envio, fecha)`, `resenas(huella_persona)`, `resultado_casos(activo, orden)` y `resultado_sesiones(caso_id, orden)`; se pueden añadir índices adicionales si el volumen lo exige.

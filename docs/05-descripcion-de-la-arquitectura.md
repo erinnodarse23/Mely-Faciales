@@ -36,7 +36,7 @@ La configuración prevista es mantener la VM siempre activa frente a una opción
 | Cliente | Navegar el catálogo, enviar reseñas y abrir WhatsApp | Navegador moderno en Android, iOS, Windows o Linux | 2 GB RAM y conexión a Internet |
 | Servidor Web | Publicar el build estático del frontend | Servidor de archivos estáticos con HTTPS | Servicio gestionado, sin administración de sistema operativo |
 | Servidor de Aplicaciones | Ejecutar la API REST, la lógica de negocio y el almacenamiento de medios | Linux, Java 25 LTS, Spring Boot 4.1, `DiscoMediaStorage` | 2 vCPU, 2 GB RAM, 20 GB SSD |
-| Servidor de Datos | Almacenar `servicios`, `servicio_opciones`, `servicio_fotos`, `publicaciones`, `resenas`, `resena_servicios`, `resena_opciones`, `administradoras` y `sobre_mi` | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
+| Servidor de Datos | Almacenar `servicios`, `servicio_opciones`, `servicio_fotos`, `publicaciones`, `resenas`, `resena_servicios`, `resena_opciones`, `administradoras`, `sobre_mi`, `resultado_casos` y `resultado_sesiones` | Linux, PostgreSQL | 2 vCPU, 4 GB RAM, 20 GB SSD |
 | WhatsApp | Servicio externo de contacto | Aplicación WhatsApp en el dispositivo del cliente | Sin requisitos locales en el sistema |
 
 Los protocolos entre nodos son HTTPS para cliente-servidor y para el deep link a WhatsApp, y JDBC sobre TCP 5432 entre la API y PostgreSQL.
