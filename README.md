@@ -5,19 +5,22 @@
 [![Estado](https://img.shields.io/badge/Estado-Sprint%201%20cerrado-22c55e)](#estado-del-proyecto)
 [![Stack](https://img.shields.io/badge/Stack-Java%20%2B%20React-0ea5e9)](#stack)
 
-Web publicitaria para **Mely Faciales**: catálogo de servicios faciales con video **o** hasta 10 fotos por servicio, bloque «Incluye», opciones variantes, muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
+Web publicitaria para **Mely Faciales**: catálogo de servicios faciales con video **o** hasta 10 fotos por servicio, bloque «Incluye», opciones variantes, sección pública de resultados (evoluciones reales contadas por Mely), muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
 
-Sprint 0 (definición, requisitos, análisis y diseño) y Sprint 1 (implementación) cerrados con el alcance completo: construcciones 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 en **Done**. El modo administrador incluye login discreto en `/acceso`, panel `/panel` protegido por rol `ADMIN`, CRUD de servicios y eliminación de reseñas; no publica, aprueba ni edita reseñas. El despliegue queda pendiente para Sprint 2.
+Sprint 0 (definición, requisitos, análisis y diseño) y Sprint 1 (implementación) cerrados con el alcance completo: construcciones 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 en **Done**. El modo administrador incluye login discreto en `/acceso`, panel `/panel` protegido por rol `ADMIN`, CRUD de servicios, gestión de resultados y eliminación de reseñas; no publica, aprueba ni edita reseñas. El despliegue queda pendiente para Sprint 2.
 
-Verificación vigente: `mvn -B clean test` → **196 pruebas JUnit 5** en verde; `npm test -- --run` → **36 pruebas Vitest** en verde; `npm run build` → OK.
+El menú público es cerrado: `Inicio | Servicios | Resultados | Reseñas` (`/`, `/servicios`, `/resultados`, `/resenas`).
+
+Verificación vigente: `mvn -B clean test` → **208 pruebas JUnit 5** en verde; `npm test -- --run` → **47 pruebas Vitest** en verde; `npm run build` → OK.
 
 ## Alcance implementado
 
 - `Servicio`: nombre, descripción, precio opcional, activo, `incluye` **o** `opciones[]` (nunca ambos), video **o** hasta 10 fotos (nunca ambos) y `orden` interno no editable. No hay campo de portada en la UI: la imagen de portada se deriva de la primera foto. Tipos: **Servicio común** y **Servicio con opciones**.
 - `ServicioOpcion`: `id` estable, nombre, descripción, `incluye`, activo y orden interno. Al desactivar o quitar una opción se conserva la fila y su ID; un ID ajeno al servicio responde 400 con `La opción no pertenece al servicio`.
 - `Resena`: foto opcional (0..3), varias servicios y opciones por reseña, una reseña por persona (huella) e IP con el mensaje exacto `Solo se permite una reseña por persona.` y edición de todos los campos solo durante 5 minutos mediante token seguro. El admin solo elimina reseñas.
+- `ResultadoCaso`: historias reales sin nombre de clienta (`titulo` corto opcional, máx. 120, solo identifica la historia), con bloque «Antes» (foto y comentario obligatorios redactados por Mely) y hasta 10 `ResultadoSesion` ordenadas (descripción y foto obligatorias). El público solo lee casos activos; la admin crea, edita y da de baja lógica (`activo=false`) desde `/resultados` con login `ADMIN` y CSRF. Migración manual: `backend/src/main/resources/db/manual/V7__resultado_casos.sql`.
 - Contenido «Sobre mí» fijo en la SPA. La tabla `sobre_mi` se conserva en el esquema, pero no se expone ni se edita desde la API o la UI. Tampoco están vigentes el carrusel global de tratamientos, el deep link `?tratamiento=` ni `MicroServicio`/`servicio_microservicio` como alcance funcional.
 - `GET /api/servicios` devuelve el arreglo de servicios activos (`List<ServicioResumenResponse>`), sin `sobreMi`. El detalle público solo expone opciones activas.
 - Enlaces de WhatsApp configurables mediante `MELY_WHATSAPP_NUMERO`; el número no se versiona en el código fuente.
@@ -65,7 +68,7 @@ mvn -B clean test
 mvn -DskipTests package
 ```
 
-`mvn -B clean test` ejecuta 196 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
+`mvn -B clean test` ejecuta 208 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
 
 ```bash
 cd frontend
@@ -73,7 +76,7 @@ npm test -- --run
 npm run build
 ```
 
-`npm test -- --run` ejecuta 36 pruebas Vitest en verde y `npm run build` genera `frontend/dist/` con el PNG `/tratamientos.png` copiado a la raíz del bundle.
+`npm test -- --run` ejecuta 47 pruebas Vitest en verde y `npm run build` genera `frontend/dist/` con el PNG `/tratamientos.png` copiado a la raíz del bundle.
 
 ## Enlaces
 
@@ -83,4 +86,4 @@ npm run build
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 1 cerrado · Actualizado: 2026-12-21*
+*Mely Faciales · Documentación oficial · Sprint 1 cerrado · Actualizado: 2026-12-28*

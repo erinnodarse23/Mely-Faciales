@@ -4,6 +4,17 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 
 ## [Unreleased]
+### Added
+- Sección pública «Resultados» en `/resultados` con menú cerrado `Inicio | Servicios | Resultados | Reseñas`: cada historia muestra «Antes» (foto + comentario de Mely) y `Sesión 1`, `Sesión 2`, … con descripción y foto en orden, sin nombre de clienta ni imágenes decorativas; `titulo` corto opcional (máx. 120) solo identifica la historia.
+- Migración manual `V7__resultado_casos.sql` (`resultado_casos`, `resultado_sesiones` con FK `ON DELETE CASCADE`, checks de `orden >= 0` y campos no vacíos, índices); `schema.sql` y `V1..V6` sin cambios.
+- API pública `GET /api/resultados` y `GET /api/resultados/{id}` (404 si inexistente o inactivo) y API admin `GET /api/admin/resultados`, `GET /api/admin/resultados/{id}`, `POST /api/resultados`, `PUT /api/resultados/{id}`, `DELETE /api/resultados/{id}` (baja lógica, sin borrado físico), con multipart `datos` + `fotoAntes` + `fotosSesiones` repetidas y regla determinista de conservación/reemplazo según `id` y `nuevaFoto`; máximo 10 sesiones y limpieza de media nuevo si falla la persistencia.
+- UI admin en `/resultados` (con login `ADMIN`) para crear, editar (agregar, quitar, reordenar sesiones; conservar o reemplazar fotos) y desactivar casos; 11 pruebas JUnit 5/MockMvc y 11 pruebas Vitest nuevas.
+
+### Changed
+- `Header.tsx` y `App.tsx`: menú cerrado de cuatro enlaces y ruta `/resultados` (la etiqueta de inicio pasa de «Sobre mí» a «Inicio»); `App.test.tsx` actualizado en consecuencia.
+- `SecurityConfig.java`: `/resultados` permitAll junto a `/servicios` y `/resenas`; GET público `/api/resultados` y `/api/resultados/*` permitAll; escrituras `/api/resultados*` restringidas a `hasRole("ADMIN")` con CSRF activo.
+- Verificación vigente: `mvn -B clean test` → 208 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK.
+
 ### Fixed
 - Contrato 5B compactado: el detalle público oculta servicios inactivos y se añade `GET /api/admin/servicios/{id}` para gestión admin; `activo` se preserva en PUT cuando se omite.
 - Errores `ResponseStatusException` unificados como JSON con `mensaje`; media nueva se elimina best-effort si falla la persistencia, sin borrar la anterior.
@@ -110,7 +121,8 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Servicio = video **o** hasta 10 fotos; `incluye` **o** `opciones[]`; `orden` interno no editable; sin portada explícita en la UI.
 - Reseña = 0..3 fotos, una por persona (huella) e IP con `Solo se permite una reseña por persona.`, edición de todos los campos solo 5 minutos con token seguro; admin solo elimina.
 - Seguridad: CSRF con `X-XSRF-TOKEN`, login discreto, footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, logout POST `/salir` → 204 y WhatsApp configurable mediante `MELY_WHATSAPP_NUMERO`.
-- Verificación vigente: `mvn -B clean test` → 196 pruebas JUnit 5; `npm test -- --run` → 36 pruebas Vitest; `npm run build` → OK; `git diff --check` → limpio.
+- Menú público cerrado: `Inicio | Servicios | Resultados | Reseñas`; footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>` intacto.
+- Verificación vigente: `mvn -B clean test` → 208 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK; `git diff --check` → limpio.
 
 ## [0.1.0] - 2026-11-25
 
@@ -123,4 +135,4 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-11-25*
+*Mely Faciales · Documentación oficial · Sprint 0 · Actualizado: 2026-12-28*

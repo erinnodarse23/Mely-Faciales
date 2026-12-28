@@ -1,6 +1,6 @@
 # Mely Faciales · Frontend
 
-Vite + React + TypeScript para la SPA de Mely Faciales: Inicio (con «Sobre mí» fijo), Servicios y Reseñas.
+Vite + React + TypeScript para la SPA de Mely Faciales: menú cerrado `Inicio | Servicios | Resultados | Reseñas` (Inicio con «Sobre mí» fijo).
 
 ## Desarrollo
 
@@ -11,16 +11,16 @@ npm install
 npm run dev
 ```
 
-Vite sirve en `http://localhost:5173` y redirige `/api`, `/acceso`, `/salir` y `/media` al backend (sin CORS). Las rutas son `/` (inicio), `/servicios` (tarjetas de servicio con `incluye`, opciones embebidas, precio opcional, video **o** hasta 10 fotos, selector de medio en el formulario admin) y `/resenas` (muro, formulario con 0..3 fotos y edición segura por 5 minutos mediante token).
+Vite sirve en `http://localhost:5173` y redirige `/api`, `/acceso`, `/salir` y `/media` al backend (sin CORS). Las rutas son `/` (inicio), `/servicios` (tarjetas de servicio con `incluye`, opciones embebidas, precio opcional, video **o** hasta 10 fotos, selector de medio en el formulario admin), `/resultados` (evoluciones con «Antes» y sesiones ordenadas, CRUD admin con hasta 10 sesiones y baja lógica) y `/resenas` (muro, formulario con 0..3 fotos y edición segura por 5 minutos mediante token).
 
-El acceso de administradoras es discreto: `/acceso`, con footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`. El panel usa el mismo origen y el redirect posterior es relativo, saneado mediante `volver` o `Referer`. El admin gestiona servicios y elimina reseñas; no publica ni edita reseñas.
+El acceso de administradoras es discreto: `/acceso`, con footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`. El panel usa el mismo origen y el redirect posterior es relativo, saneado mediante `volver` o `Referer`. El admin gestiona servicios y resultados y elimina reseñas; no publica ni edita reseñas.
 
 ## Comandos
 
 - `npm run dev`: servidor de desarrollo.
 - `npm run build`: comprobación TypeScript y bundle en `dist/` (incluye los assets públicos restantes).
 - `npm run preview`: servir el bundle ya generado.
-- `npm test`: 36 pruebas Vitest + React Testing Library en verde.
+- `npm test`: 47 pruebas Vitest + React Testing Library en verde.
 
 Las peticiones POST/PUT/DELETE envían `X-XSRF-TOKEN` leído de la cookie CSRF del backend.
 

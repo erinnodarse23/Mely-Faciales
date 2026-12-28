@@ -22,7 +22,7 @@ Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde
 - El artefacto o código está creado y en el repositorio.
 - La documentación correspondiente está actualizada.
 - Si es un documento, ha sido revisado contra los lineamientos de análisis del proyecto.
-- Si es código, compila y pasa las pruebas automatizadas (196 pruebas JUnit 5 y 36 pruebas Vitest en verde, `npm run build` correcto y `git diff --check` limpio).
+- Si es código, compila y pasa las pruebas automatizadas (208 pruebas JUnit 5 y 47 pruebas Vitest en verde, `npm run build` correcto y `git diff --check` limpio).
 
 ## Backlog del producto (priorizado)
 | ID | Historia / tarea | Prioridad | Estimación | Sprint |
@@ -126,6 +126,8 @@ Construcción 5B verificada (CU-08, API admin de servicios): GET/POST/PUT/DELETE
 
 Construcción 6 verificada (SPA pública): rutas `/`, `/servicios` y `/resenas`; la home muestra «Sobre mí» fijo; `/servicios` consume el arreglo de servicios activos de `GET /api/servicios` y muestra tarjetas con video o fotos, «Incluye» multilínea u opciones embebidas y precio solo si no es nulo; sin carrusel global ni deep link `?tratamiento=`. El formulario admin ofrece un selector excluyente Fotos/Video, admite hasta 10 fotos con el mensaje `Máximo 10 fotos por servicio.` y conserva el `orden` interno sin exponerlo. `mvn -B clean test` → 196 pruebas JUnit 5 en verde; `npm test -- --run` → 36 pruebas Vitest en verde; `npm run build` correcto; despliegue de `frontend/dist/` pendiente para Sprint 2.
 
+Incremento «Resultados» (Sprint 1, Done): menú cerrado `Inicio | Servicios | Resultados | Reseñas` con ruta `/resultados`; migración manual `V7__resultado_casos.sql`; API pública de lectura y CRUD admin con baja lógica, multipart `datos` + `fotoAntes` + `fotosSesiones`, máximo 10 sesiones y regla determinista de fotos; UI pública y admin con login `ADMIN` y CSRF; sin nombre de clienta. Verificación vigente: `mvn -B clean test` → 208 pruebas JUnit 5 en verde; `npm test -- --run` → 47 pruebas Vitest en verde; `npm run build` correcto; `git diff --check` limpio.
+
 ## Sprint 2 — Planificado
 - Sprint 2: despliegue y ADRs operativos.
 
@@ -136,4 +138,4 @@ Construcción 6 verificada (SPA pública): rutas `/`, `/servicios` y `/resenas`;
 
 ---
 
-*Mely Faciales - Documentación oficial - Sprint 1 cerrado - Actualizado: 2026-12-21*
+*Mely Faciales - Documentación oficial - Sprint 1 cerrado - Actualizado: 2026-12-28*
