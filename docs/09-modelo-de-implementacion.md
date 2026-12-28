@@ -87,7 +87,7 @@ Esta vista complementa el modelo de despliegue documentado en `docs/05-descripci
 | Estado de la construcción 1 | 35 pruebas JUnit 5 en verde: 4 de dominio, 12 de repositorios y 19 de almacenamiento; único artefacto `mely-faciales.jar`. |
 | Estado de la construcción 2 | 8 pruebas JUnit 5 del generador de WhatsApp en verde; 43 pruebas en total y único artefacto `mely-faciales.jar`. |
 | Estado de la construcción 3 | 10 pruebas unitarias JUnit 5 con Mockito de autenticación en verde; 53 pruebas en total y único artefacto `mely-faciales.jar`. |
-| Estado de la construcción 4.1 | Login web CU-07 con Spring Security en `/acceso`, `/panel` protegido por rol `ADMIN`, CSRF activo, límite de intentos, logout POST `/salir` → 204 y redirect relativo al origen. Pruebas integradas en el total vigente de 196. |
+| Estado de la construcción 4.1 | Login web CU-07 con Spring Security en `/acceso`, `/panel` protegido por rol `ADMIN`, CSRF activo, límite de intentos, logout POST `/salir` → 204 y redirect relativo al origen. Pruebas integradas en el total de 196 de esa etapa (el total vigente se indica en la verificación vigente). |
 
 ## 7. Conclusión
 La UI cliente y el CRUD/admin de servicios están implementados; queda pendiente el despliegue de Sprint 2.
