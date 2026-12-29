@@ -14,14 +14,13 @@ export function Resultados({ items, esAdmin = false, onAbrir, onCrear, onEditar,
 
   return (
     <section className="section" id="resultados" aria-labelledby="resultados-titulo">
-      <div className="servicios-hero">
-        <p className="eyebrow">Evoluciones reales</p>
-        <h2 id="resultados-titulo">Resultados</h2>
-        <p className="servicios-hero-lead">Conoce el antes y cada sesión, contados por Mely.</p>
+      <div className="resenas-cabecera">
+        <div className="section-heading">
+          <p className="eyebrow">Evoluciones reales</p>
+          <h2 id="resultados-titulo">Resultados</h2>
+        </div>
         {esAdmin && (
-          <div className="servicios-admin-barra">
-            <button type="button" className="btn btn-primary btn-small" onClick={onCrear}>Agregar caso</button>
-          </div>
+          <button type="button" className="btn btn-primary" onClick={onCrear}>Agregar caso</button>
         )}
       </div>
       {casos.length === 0 ? (

@@ -15,17 +15,13 @@ export function Servicios({ items, esAdmin = false, onAbrir, onCrear, onEditar, 
 
   return (
     <section className="section" id="servicios" aria-labelledby="servicios-titulo">
-      <div className="servicios-hero">
-        <p className="eyebrow">Lo que puedo hacer por ti</p>
-        <h2 id="servicios-titulo">Servicios</h2>
-        <p className="servicios-hero-lead">Conoce cada servicio, su video y lo que incluye.</p>
-        <div className="servicios-hero-decor" aria-hidden="true">
-          <span>✦</span><span>✧</span><span>✦</span>
+      <div className="resenas-cabecera">
+        <div className="section-heading">
+          <p className="eyebrow">Lo que puedo hacer por ti</p>
+          <h2 id="servicios-titulo">Servicios</h2>
         </div>
         {esAdmin && (
-          <div className="servicios-admin-barra">
-            <button type="button" className="btn btn-primary btn-small" onClick={onCrear}>Agregar servicio</button>
-          </div>
+          <button type="button" className="btn btn-primary" onClick={onCrear}>Agregar servicio</button>
         )}
       </div>
       {servicios.length === 0 ? (
