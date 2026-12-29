@@ -243,7 +243,7 @@ class ServicioServiceTest {
         UUID id = UUID.randomUUID();
         Servicio servicio = new Servicio("Facial", "d", "i", "fotos/antes.png", "videos/antes.mp4",
                 new BigDecimal("10.00"), 0, true);
-        when(servicios.findById(id)).thenReturn(Optional.of(servicio));
+        when(servicios.findByIdBloqueada(id)).thenReturn(Optional.of(servicio));
         when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
 
@@ -265,7 +265,7 @@ class ServicioServiceTest {
         UUID id = UUID.randomUUID();
         Servicio servicio = new Servicio("Facial", "d", "i", null, "videos/antes.mp4",
                 new BigDecimal("10.00"), 0, true);
-        when(servicios.findById(id)).thenReturn(Optional.of(servicio));
+        when(servicios.findByIdBloqueada(id)).thenReturn(Optional.of(servicio));
         when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
         when(media.guardarFoto(any(), any())).thenReturn("fotos/nueva.png");
@@ -286,7 +286,7 @@ class ServicioServiceTest {
         Servicio servicio = new Servicio("Facial", "d", "i", "fotos/antes.png", null,
                 new BigDecimal("10.00"), 0, true);
         servicio.agregarFoto(new ServicioFoto("fotos/antes.png", 0));
-        when(servicios.findById(id)).thenReturn(Optional.of(servicio));
+        when(servicios.findByIdBloqueada(id)).thenReturn(Optional.of(servicio));
         when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
         when(media.guardarVideo(any(), any())).thenReturn("videos/nuevo.mp4");
@@ -308,7 +308,7 @@ class ServicioServiceTest {
         ServicioOpcion opcion = new ServicioOpcion("Manual", "d", "i", 0, true);
         ReflectionTestUtils.setField(opcion, "id", UUID.randomUUID());
         servicio.agregarOpcion(opcion);
-        when(servicios.findById(id)).thenReturn(Optional.of(servicio));
+        when(servicios.findByIdBloqueada(id)).thenReturn(Optional.of(servicio));
         when(servicios.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(publicaciones.findByServicioIdOrderByIdAsc(any())).thenReturn(List.of());
 
@@ -326,7 +326,7 @@ class ServicioServiceTest {
         UUID id = UUID.randomUUID();
         Servicio servicio = new Servicio("Facial", "d", null, "fotos/antes.png", "videos/antes.mp4",
                 null, 0, true);
-        when(servicios.findById(id)).thenReturn(Optional.of(servicio));
+        when(servicios.findByIdBloqueada(id)).thenReturn(Optional.of(servicio));
         when(resenas.findByServicioIdIncluyendoRelaciones(id)).thenReturn(List.of());
         when(publicaciones.findByServicioIdOrderByIdAsc(id)).thenReturn(List.of());
 

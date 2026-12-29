@@ -340,7 +340,7 @@ class ResenaServiceTest {
         r.agregarFoto(new ResenaFoto("/media/fotos/1.png", 0));
         r.agregarFoto(new ResenaFoto("/media/fotos/2.png", 1));
         UUID id = UUID.randomUUID();
-        when(repo.findById(id)).thenReturn(Optional.of(r));
+        when(repo.findByIdBloqueada(id)).thenReturn(Optional.of(r));
 
         new ResenaService(repo, huellas(), servicios, mock(ServicioOpcionRepository.class), media).eliminar(id);
 
@@ -394,7 +394,7 @@ class ResenaServiceTest {
         r.registrarEnvio("127.0.0.1", "huella");
         r.agregarFoto(new ResenaFoto("/media/fotos/1.png", 0));
         r.configurarEdicion(limite, sha256(token));
-        when(repo.findById(resenaId)).thenReturn(Optional.of(r));
+        when(repo.findByIdBloqueada(resenaId)).thenReturn(Optional.of(r));
         when(repo.save(any(Resena.class))).thenAnswer(inv -> inv.getArgument(0));
         when(servicios.findById(servicioId)).thenReturn(Optional.of(s));
         when(opcionesRepo.findAllById(List.of(opcionId))).thenReturn(List.of(opcion));
@@ -423,7 +423,7 @@ class ResenaServiceTest {
         Resena r = new Resena(new Servicio("Facial", "d", null, null, true), "Ana", "Ruiz", 5,
                 "Bien", EstadoResena.PUBLICADA);
         r.configurarEdicion(Instant.now().plus(Duration.ofMinutes(3)), sha256("token-real"));
-        when(repo.findById(id)).thenReturn(Optional.of(r));
+        when(repo.findByIdBloqueada(id)).thenReturn(Optional.of(r));
         EditarResenaRequest req = new EditarResenaRequest("Ana", "Ruiz", List.of(UUID.randomUUID()),
                 List.of(), 5, "Bien", "", "token-incorrecto", false);
 
@@ -445,7 +445,7 @@ class ResenaServiceTest {
         Resena r = new Resena(new Servicio("Facial", "d", null, null, true), "Ana", "Ruiz", 5,
                 "Bien", EstadoResena.PUBLICADA);
         r.configurarEdicion(Instant.now().minusSeconds(1), sha256(token));
-        when(repo.findById(id)).thenReturn(Optional.of(r));
+        when(repo.findByIdBloqueada(id)).thenReturn(Optional.of(r));
         EditarResenaRequest req = new EditarResenaRequest("Ana", "Ruiz", List.of(UUID.randomUUID()),
                 List.of(), 5, "Bien", "", token, false);
 
