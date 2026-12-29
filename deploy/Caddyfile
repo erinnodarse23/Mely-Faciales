@@ -1,0 +1,42 @@
+# Plantilla preparada sin ejecutar. Copiar a /etc/caddy/Caddyfile en la VM.
+# Caddy aprovisiona y renueva Let's Encrypt automaticamente para este nombre.
+melyfaciales.duckdns.org {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-server
+	}
+
+	# Un solo origen: SPA estatica y backend en 127.0.0.1:8080, sin CORS cruzado.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	handle /acceso* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	handle /salir* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	handle /panel* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	handle /media/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	# SPA fallback para /, /servicios, /resultados y /resenas.
+	handle {
+		root * /var/www/mely-faciales/dist
+		try_files {path} /index.html
+		file_server
+	}
+}

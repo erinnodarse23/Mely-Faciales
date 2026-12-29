@@ -1,0 +1,29 @@
+# Plantilla preparada sin ejecutar. Copiar a /etc/systemd/system/mely-faciales.service.
+# Las claves se leen desde /etc/mely-faciales.env (chmod 600, nunca versionado).
+[Unit]
+Description=Mely Faciales backend (Spring Boot)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mely
+Group=mely
+EnvironmentFile=/etc/mely-faciales.env
+Environment=SPRING_PROFILES_ACTIVE=prod
+WorkingDirectory=/opt/mely-faciales
+ExecStart=/usr/bin/java -jar /opt/mely-faciales/mely-faciales.jar
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/mely-faciales/media
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mely-faciales
+
+[Install]
+WantedBy=multi-user.target
