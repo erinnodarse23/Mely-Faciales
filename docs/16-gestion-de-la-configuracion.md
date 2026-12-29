@@ -134,7 +134,7 @@ Los registros permiten recuperar cualquier versión desde Git y explicar su cont
 | CCC formal | Sin comité constituido | Referencia para Sprint 1 |
 | Registros y auditorías | Historial de Git y lista de chequeo de integridad | Aplicado |
 | Ramas `feature-*`, `release-*` y `hotfix-*` | Política documentada, sin uso real | Referencia para Sprint 1 o 2 |
-| Ejecución de código y pruebas | Construcciones 1-3, 4.1, 4.2, 5A, 5B, 6 e incrementos V7/V8 del documento 10 y `SPRINTBOARD.md`; 210 pruebas JUnit 5 y 47 pruebas Vitest en verde | Aplicado |
+| Ejecución de código y pruebas | Construcciones 1-3, 4.1, 4.2, 5A, 5B, 6 e incrementos V7/V8 del documento 10 y `SPRINTBOARD.md`; 220 pruebas JUnit 5 y 47 pruebas Vitest en verde | Aplicado |
 
 La trazabilidad se apoya en los documentos 12 a 17, en `SPRINTBOARD.md` y en `CHANGELOG.md`: los roles y la mejora de proceso explican quién participa, la planificación define cómo se decide, y Git conserva la evidencia de cada cierre.
 

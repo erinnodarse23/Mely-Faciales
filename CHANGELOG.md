@@ -4,6 +4,14 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 
 ## [Unreleased]
+### Fixed (QA 2026-12-29 y preparación de Sprint 2)
+- INC-07: serialized la baja y la edición concurrente de servicios y reseñas con `@Lock(LockModeType.PESSIMISTIC_WRITE)` sobre la fila en `ResenaService.editar/eliminar` y `ServicioService.actualizarServicio/eliminarServicio`, y tradujo los conflictos residuales (`ObjectOptimisticLockingFailureException`, `ObjectDeletedException`, `StaleStateException`, `EntityNotFoundException`, `PessimisticLockingFailureException` y `DataIntegrityViolationException`) a `404`/`409` en servicios y `ApiExceptionHandler`, sin `500` ni archivos huérfanos. La limpieza `afterCommit` permanece idempotent y best-effort y la lectura `/media/**` no se modifica. `ConcurrenciaInc07Test` añade 3 pruebas con `CountDownLatch` sobre H2 (`mely.media.dir=target/test-media`) para doble `DELETE /api/servicios/{id}`, doble `DELETE /api/resenas/{id}` (una sola huella bloqueada) y doble `PUT /api/resenas/{id}` con el mismo token.
+- `3418d45` — INC-02: mensaje determinista para comentario vacío en reseñas.
+- `3234856` — INC-04: `incluye` y `opciones[]` activas son excluyentes en el catálogo.
+- `81d692c` — INC-06: CORS local amplía el origen IPv6 de Vite (`http://[::1]:5175`) junto a `http://localhost:5173` en `application-local.properties`.
+- `d2713bb` — acta de la QA en vivo del 29 de diciembre de 2026 y registro de los 15 CP ejecutados en `docs/11-gestion-de-la-calidad-y-pruebas.md`.
+- Verificación vigente: `mvn -B test` → 220 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK; `mvn -B -DskipTests package` → `backend/target/mely-faciales.jar`.
+
 ### Added
 - Sección pública «Resultados» en `/resultados` con menú cerrado `Inicio | Servicios | Resultados | Reseñas`: cada historia muestra «Antes» (foto + comentario de Mely) y `Sesión 1`, `Sesión 2`, … con descripción y foto en orden, sin nombre de clienta ni imágenes decorativas; `titulo` corto opcional (máx. 120) solo identifica la historia.
 - Migración manual `V7__resultado_casos.sql` (`resultado_casos`, `resultado_sesiones` con FK `ON DELETE CASCADE`, checks de `orden >= 0` y campos no vacíos, índices); `schema.sql` y `V1..V6` sin cambios.
@@ -17,7 +25,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - `DELETE /api/servicios/{id}` pasa de baja lógica (`activo=false`) a **borrado físico**: elimina el servicio, opciones, fotos, publicaciones y reseñas asociadas junto con sus archivos de media, y bloquea las `huella_persona` de esas reseñas en `resena_huellas_bloqueadas`. `ResenaService.publicar/editar` consulta esa tabla y responde 400 `Solo se permite una reseña por persona.` a las personas bloqueadas, igual que tras `DELETE /api/resenas/{id}`.
 - Frontend: «Desactivar» sustituido por «Eliminar» en tarjetas y detalles de `Servicios` y `Resultados`, con confirmaciones explícitas de borrado definitivo y clientes `eliminarServicio`/`eliminarResultado`.
 - Las columnas `activo` permanecen en entidades, DTOs y esquema por `ddl-auto=validate` y el GET público sigue filtrando `activo=true`, pero ya no se usan para ocultar servicios ni casos desde la UI admin.
-- Verificación vigente: `mvn -B clean test` → 210 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK.
+- Verificación vigente: `mvn -B test` → 220 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK.
 
 ### Fixed
 - Contrato 5B compactado: el detalle público oculta servicios inactivos y se añade `GET /api/admin/servicios/{id}` para gestión admin; `activo` se preserva en PUT cuando se omite.
@@ -126,7 +134,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - Reseña = 0..3 fotos, una por persona (huella) e IP con `Solo se permite una reseña por persona.`, edición de todos los campos solo 5 minutos con token seguro; admin solo elimina.
 - Seguridad: CSRF con `X-XSRF-TOKEN`, login discreto, footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, logout POST `/salir` → 204 y WhatsApp configurable mediante `MELY_WHATSAPP_NUMERO`.
 - Menú público cerrado: `Inicio | Servicios | Resultados | Reseñas`; footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>` intacto.
-- Verificación vigente: `mvn -B clean test` → 210 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK; `git diff --check` → limpio.
+- Verificación vigente: `mvn -B test` → 220 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK; `git diff --check` → limpio.
 
 ## [0.1.0] - 2026-11-25
 

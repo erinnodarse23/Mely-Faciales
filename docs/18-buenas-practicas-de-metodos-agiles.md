@@ -32,7 +32,7 @@ Los cuatro valores se interpretan en la realidad de un proyecto con una sola des
 | Valor | Interpretación en Mely Faciales | Estado |
 |---|---|---|
 | Personas e interacción | Mely participa en la definición y revisión del incremento | Aplicado de forma simplificada |
-| Software que funciona | Incremento con código de 1-3, 4.1, 4.2, 5A, 5B, 6 y los incrementos V7/V8 implementado; 210 pruebas JUnit 5 y 47 pruebas Vitest en verde | Aplicado |
+| Software que funciona | Incremento con código de 1-3, 4.1, 4.2, 5A, 5B, 6 y los incrementos V7/V8 implementado; 220 pruebas JUnit 5 y 47 pruebas Vitest en verde | Aplicado |
 | Colaboración con la clienta | Revisiones de sprint y decisiones registradas por Mely y Erin | Aplicado de forma simplificada |
 | Respuesta al cambio | Cambios evaluados por impacto y registrados en Git y en el changelog | Aplicado de forma simplificada |
 
@@ -99,10 +99,10 @@ XP se usa solo como lista de prácticas útiles. Cada una se evalúa con el esta
 | Estándares de codificación | Convención de nombres aplicada en el código de backend y frontend | Aplicado |
 | Versiones pequeñas | Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 del documento 10 como entregas reducidas | Aplicado |
 | Refactorización | Selector excluyente fotos/video en el formulario admin y alineación documental | Aplicado |
-| Desarrollo guiado por pruebas | 210 pruebas JUnit 5 y 47 pruebas Vitest en verde; CP del documento 11 sin ejecución registrada | Aplicado (automatización) |
+| Desarrollo guiado por pruebas | 220 pruebas JUnit 5 y 47 pruebas Vitest en verde; 15 CP del documento 11 ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
 | Programación en pareja | Una sola desarrolladora en el proyecto | No aplicable con una sola desarrolladora |
 | Código de todos | Código versionado en Git, con una sola desarrolladora | Aplicado de forma simplificada |
-| Integración continua | Sin canal automatizado; verificación local con `mvn -B clean test`, `npm test -- --run` y `npm run build` | Parcial |
+| Integración continua | Sin canal automatizado; verificación local con `mvn -B test`, `npm test -- --run` y `npm run build` | Parcial |
 | Ritmo sostenible | Sprint 0 documental con entregas acotadas | Aplicado de forma simplificada |
 | Cliente in situ | Mely valida el contenido en las revisiones | Aplicado de forma simplificada |
 | Prueba del cliente | Aceptación formal prevista para Sprint 1 | Referencia para Sprint 1 |
@@ -114,13 +114,13 @@ La calidad se sostiene con pruebas automáticas, integración continua y mini-ve
 
 | Elemento | Evidencia real | Estado |
 |---|---|---|
-| Pruebas automáticas | 210 pruebas JUnit 5 y 47 pruebas Vitest en verde; casos CP del documento 11 sin ejecución registrada | Aplicado (automatización) |
-| Integración continua | Sin canal automatizado; ejecución local de `mvn -B clean test`, `npm test -- --run` y `npm run build` | Parcial |
+| Pruebas automáticas | 220 pruebas JUnit 5 y 47 pruebas Vitest en verde; 15 CP del documento 11 ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
+| Integración continua | Sin canal automatizado; ejecución local de `mvn -B test`, `npm test -- --run` y `npm run build` | Parcial |
 | Mini-versiones | Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 del documento 10 | Aplicado |
 | Definition of Done | Lista de chequeo del sprintboard | Aplicado de forma simplificada |
 | Registro de cada entrega | Git y `CHANGELOG.md`, según el documento 16 | Aplicado |
 
-En Sprint 1 se ejecutaron `mvn -B clean test`, `npm test -- --run` y `npm run build` antes de cerrar cada entrega; los casos CP del documento 11 siguen pendientes de ejecución registrada. La entrega continua automatizada y la integración automática no se presentan como prácticas activas.
+En Sprint 1 se ejecutaron `mvn -B test`, `npm test -- --run` y `npm run build` antes de cerrar cada entrega; los casos CP del documento 11 siguen pendientes de ejecución registrada. La entrega continua automatizada y la integración automática no se presentan como prácticas activas.
 
 ![Flujo de calidad y mejora continua](<images/buenas-practicas-de-metodos-agiles/flujo-calidad-y-mejora-continua.png>)
 
@@ -131,7 +131,7 @@ Los roles que XP reparte entre varias personas se concentran en Erin y Mely. No 
 |---|---|---|
 | Programador | Erin, autora de la documentación y de las construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 | Aplicado |
 | Cliente | Mely, dueña del negocio y priorizadora del alcance | Aplicado de forma simplificada |
-| Pruebas | Erin, con 210 pruebas JUnit 5 y 47 pruebas Vitest; casos CP pendientes | Aplicado (automatización) |
+| Pruebas | Erin, con 220 pruebas JUnit 5, 47 pruebas Vitest y 15 CP ejecutados | Aplicado (automatización y CP) |
 | Seguimiento | Erin, con progreso y estimaciones en el sprintboard | Aplicado de forma simplificada |
 | Entrenador | Sin figura asignada; acompañamiento documental en Sprint 1 (1-3, 4.1, 4.2, 5A, 5B y 6) | Aplicado de forma simplificada |
 | Consultor | Mely como fuente de decisiones de producto | Aplicado de forma simplificada |
@@ -151,7 +151,7 @@ La concentración de roles reduce la coordinación, pero también concentra el r
 | Formato literal de historia | Sin redacción «Como...» registrada | Referencia para Sprint 1 |
 | Prácticas de ingeniería de XP | Diseño simple, estándares y ritmo sostenible | Preparado para Sprint 1 |
 | Programación en pareja | Una sola desarrolladora | No aplicable con una sola desarrolladora |
-| Pruebas automatizadas e integración continua | 210 pruebas JUnit 5 y 47 pruebas Vitest en verde; sin CI | Parcial |
+| Pruebas automatizadas e integración continua | 220 pruebas JUnit 5 y 47 pruebas Vitest en verde; sin CI | Parcial |
 | Definition of Done | Lista de chequeo del sprintboard y registro en Git | Aplicado de forma simplificada |
 
 La trazabilidad se apoya en los documentos 12 a 17, en `SPRINTBOARD.md` y en `CHANGELOG.md`: los roles y el monitoreo explican quién decide y cómo se mide, la gestión de la configuración conserva la evidencia, y el PSP aporta la disciplina individual que complementa a Scrum sin sustituirlo.
