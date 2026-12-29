@@ -73,7 +73,7 @@ class CatalogoAdminTest {
     @Test
     void crearServicioComoAdminDevuelve201ConVideoYOpciones() throws Exception {
         String datos = """
-                {"nombre":"Facial premium","descripcion":"Desc","incluye":"Limpieza y masaje",
+                {"nombre":"Facial premium","descripcion":"Desc","incluye":null,
                  "precio":25.50,"orden":1,"activo":true,
                  "opciones":[{"nombre":"Limpieza","descripcion":"Suave","incluye":"Vapor","orden":0,"activo":true}]}
                 """;
@@ -86,7 +86,6 @@ class CatalogoAdminTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nombre").value("Facial premium"))
                 .andExpect(jsonPath("$.precio").value(25.50))
-                .andExpect(jsonPath("$.incluye").value("Limpieza y masaje"))
                 .andExpect(jsonPath("$.videoUrl").isNotEmpty())
                 .andExpect(jsonPath("$.opciones[0].nombre").value("Limpieza"))
                 .andReturn();
@@ -238,7 +237,7 @@ class CatalogoAdminTest {
         Servicio servicio = servicioRepository.save(new Servicio("Facial", "desc", null,
                 "fotos/antes.png", "videos/antes.mp4", new BigDecimal("10.00"), 1, true));
         String datos = """
-                {"nombre":"Facial actualizado","descripcion":"Nueva","incluye":"Incluye nuevo",
+                {"nombre":"Facial actualizado","descripcion":"Nueva","incluye":null,
                  "precio":30.00,"orden":2,"activo":true,
                  "opciones":[{"nombre":"Opción","orden":0,"activo":true}]}
                 """;
@@ -434,6 +433,58 @@ class CatalogoAdminTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.mensaje").value("No autenticado"));
+    }
+
+    @Test
+    void crearServicioConIncluyeYOpcionActivaDevuelve400() throws Exception {
+        String datos = """
+                {"nombre":"Facial","incluye":"Vapor",
+                 "opciones":[{"nombre":"Manual","orden":0,"activo":true}]}
+                """;
+
+        mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson(datos))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.mensaje").value("Datos inválidos"))
+                .andExpect(jsonPath("$.campos.tipoExclusivo")
+                        .value("El servicio puede tener incluye o opciones, no ambos"));
+        assertThat(servicioRepository.count()).isZero();
+    }
+
+    @Test
+    void actualizarDeConOpcionesAComunConOpcionesInactivasEsValido() throws Exception {
+        MvcResult creado = mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson("""
+                                {"nombre":"Facial","incluye":null,
+                                 "opciones":[{"nombre":"Manual","orden":0,"activo":true}]}
+                                """))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String id = JsonPath.read(creado.getResponse().getContentAsString(), "$.id");
+        String opcionId = JsonPath.read(creado.getResponse().getContentAsString(), "$.opciones[0].id");
+
+        String actualizado = """
+                {"nombre":"Facial","incluye":"Vapor",
+                 "opciones":[{"id":"%s","nombre":"Manual","orden":0,"activo":false}]}
+                """.formatted(opcionId);
+
+        mockMvc.perform(multipartPut("/api/servicios/{id}", id)
+                        .file(datosJson(actualizado))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.incluye").value("Vapor"))
+                .andExpect(jsonPath("$.opciones[0].activo").value(false));
+
+        mockMvc.perform(get("/api/servicios/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.incluye").value("Vapor"))
+                .andExpect(jsonPath("$.opciones.length()").value(0));
     }
 
     private MockMultipartFile datosJson(String json) {

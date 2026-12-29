@@ -125,6 +125,32 @@ class ValidacionRequestTest {
     }
 
     @Test
+    void servicioConIncluyeYOpcionActivaEsInvalido() {
+        ServicioRequest req = new ServicioRequest("Facial", "d", "Vapor",
+                new BigDecimal("10.00"), 0, true,
+                List.of(new OpcionRequest(null, "Manual", "d", "i", 0, true)));
+        assertTrue(tieneViolacionConMensaje(req, "tipoExclusivo",
+                "El servicio puede tener incluye o opciones, no ambos"));
+    }
+
+    @Test
+    void servicioConIncluyeYOpcionConActivoNuloEsInvalido() {
+        ServicioRequest req = new ServicioRequest("Facial", "d", "Vapor",
+                new BigDecimal("10.00"), 0, true,
+                List.of(new OpcionRequest(null, "Manual", "d", "i", 0, null)));
+        assertTrue(tieneViolacionConMensaje(req, "tipoExclusivo",
+                "El servicio puede tener incluye o opciones, no ambos"));
+    }
+
+    @Test
+    void servicioConIncluyeYSoloOpcionesInactivasEsValido() {
+        ServicioRequest req = new ServicioRequest("Facial", "d", "Vapor",
+                new BigDecimal("10.00"), 0, true,
+                List.of(new OpcionRequest(null, "Manual", "d", "i", 0, false)));
+        assertTrue(validator.validate(req).isEmpty());
+    }
+
+    @Test
     void crearResenaConComentarioVacioMuestraSoloMensajeObligatorio() {
         CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(UUID.randomUUID()), List.of(),
                 5, "", "");
@@ -136,6 +162,12 @@ class ValidacionRequestTest {
         EditarResenaRequest req = new EditarResenaRequest("Ana", "Ruiz", List.of(UUID.randomUUID()), List.of(),
                 5, "", "", "token", false);
         assertEquals("El comentario es obligatorio", mensajeViolacion(req, "comentario"));
+    }
+
+    private boolean tieneViolacionConMensaje(Object target, String propiedad, String mensaje) {
+        return validator.validate(target).stream()
+                .anyMatch(v -> v.getPropertyPath().toString().equals(propiedad)
+                        && v.getMessage().equals(mensaje));
     }
 
     private String mensajeViolacion(Object target, String propiedad) {

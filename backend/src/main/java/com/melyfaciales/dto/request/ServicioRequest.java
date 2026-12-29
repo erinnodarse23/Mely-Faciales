@@ -1,6 +1,7 @@
 package com.melyfaciales.dto.request;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
@@ -36,4 +37,11 @@ public record ServicioRequest(
 
         @Size(max = 50, message = "No se pueden registrar más de 50 opciones")
         List<@NotNull(message = "La opción es inválida") @Valid OpcionRequest> opciones) {
+
+    @AssertTrue(message = "El servicio puede tener incluye o opciones, no ambos")
+    public boolean isTipoExclusivo() {
+        return incluye == null || incluye.isBlank()
+                || opciones == null
+                || opciones.stream().noneMatch(o -> o != null && (o.activo() == null || o.activo()));
+    }
 }
