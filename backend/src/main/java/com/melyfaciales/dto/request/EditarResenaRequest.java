@@ -28,7 +28,7 @@ public record EditarResenaRequest(
         @Max(value = 5, message = "La valoración no debe superar 5")
         int valoracion,
         @NotBlank(message = "El comentario es obligatorio")
-        @Size(min = 1, max = 2000, message = "El comentario no debe superar 2000 caracteres")
+        @Size(max = 2000, message = "El comentario no debe superar 2000 caracteres")
         String comentario,
         String honeypot,
         @NotBlank(message = "El token de edición es obligatorio")

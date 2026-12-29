@@ -1,5 +1,6 @@
 package com.melyfaciales.dto.request;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -121,6 +122,28 @@ class ValidacionRequestTest {
     void opcionOrdenFueraDeRangoEsInvalido() {
         OpcionRequest req = new OpcionRequest(null, "Manual", "d", "i", -1, true);
         assertTrue(tieneViolacion(req, "orden"));
+    }
+
+    @Test
+    void crearResenaConComentarioVacioMuestraSoloMensajeObligatorio() {
+        CrearResenaRequest req = new CrearResenaRequest("Ana", "Ruiz", List.of(UUID.randomUUID()), List.of(),
+                5, "", "");
+        assertEquals("El comentario es obligatorio", mensajeViolacion(req, "comentario"));
+    }
+
+    @Test
+    void editarResenaConComentarioVacioMuestraSoloMensajeObligatorio() {
+        EditarResenaRequest req = new EditarResenaRequest("Ana", "Ruiz", List.of(UUID.randomUUID()), List.of(),
+                5, "", "", "token", false);
+        assertEquals("El comentario es obligatorio", mensajeViolacion(req, "comentario"));
+    }
+
+    private String mensajeViolacion(Object target, String propiedad) {
+        return validator.validate(target).stream()
+                .filter(v -> v.getPropertyPath().toString().equals(propiedad))
+                .map(ConstraintViolation::getMessage)
+                .findFirst()
+                .orElse(null);
     }
 
     private boolean tieneViolacion(Object target, String propiedad) {
