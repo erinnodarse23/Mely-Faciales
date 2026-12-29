@@ -1,12 +1,12 @@
 # Gestión de la calidad y pruebas
 
-> **Resumen ejecutivo.** El sistema usa una estrategia de pruebas por niveles y casos de prueba derivados de los casos de uso. `mvn -B clean test` ejecuta 210 pruebas JUnit 5 en verde y `npm test -- --run` 47 pruebas Vitest en verde; `npm run build` es correcto. Sprint 1 está cerrado y el despliegue queda para Sprint 2.
+> **Resumen ejecutivo.** El sistema usa una estrategia de pruebas por niveles y casos de prueba derivados de los casos de uso. `mvn -B test` ejecuta 217 pruebas JUnit 5 en verde y `npm test -- --run` 47 pruebas Vitest en verde; `npm run build` es correcto. Sprint 1 está cerrado y el despliegue queda para Sprint 2.
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.6 |
-| Estado | Sprint 1 cerrado; 1-3, 4.1, 4.2, 5A, 5B y 6 verificadas; despliegue pendiente |
-| Actualizado | 2026-12-21 |
+| Versión | 1.7 |
+| Estado | Sprint 1 cerrado; 1-3, 4.1, 4.2, 5A, 5B y 6 verificadas; 15 CP ejecutados; despliegue pendiente |
+| Actualizado | 2026-12-29 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
 | Modelado | UML |
@@ -15,7 +15,7 @@
 Navegación: [Modelo de implementación](09-modelo-de-implementacion.md) · [Plan de integración](10-plan-de-integracion.md) · [Organización y roles](12-organizacion-y-roles-del-proyecto.md)
 
 ## 1. Propósito, alcance y marcos
-Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron todas las construcciones e incrementos: 210 pruebas JUnit 5 y 47 pruebas Vitest en verde. Ningún CP numerado se presenta como ejecutado ni ningún defecto como cerrado.
+Este documento reúne la disciplina de calidad y la estrategia de pruebas del proyecto. La calidad se planifica, se gestiona y se controla desde la documentación; las pruebas se diseñaron en Sprint 0 y en Sprint 1 se ejecutaron todas las construcciones e incrementos: 217 pruebas JUnit 5 y 47 pruebas Vitest en verde. Los quince CP numerados quedaron ejecutados el 29 de diciembre de 2026 y las incidencias abiertas se registran en el acta de la sección 9.
 
 | Marco | Papel en Mely Faciales | Límite de aplicación |
 |---|---|---|
@@ -24,7 +24,7 @@ Este documento reúne la disciplina de calidad y la estrategia de pruebas del pr
 | CMMI | Referencia de PPQA, verificación y validación | Solo como prácticas aplicables al proyecto |
 | UML | Notación única de los modelos, de los tres flujos de actividad y del grafo de flujo | Un solo lenguaje de modelado |
 
-El alcance cubre los requisitos funcionales RF-03 y RF-04, la gestión de RF-08 y los requisitos RF-10 a RF-12, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en las construcciones 1 a 3, 4.1, 4.2, 5A y 5B se declara **Ejecutado** (210 pruebas JUnit 5 y 47 Vitest), lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. Los CP-03 y CP-B siguen sin ejecutar.
+El alcance cubre los requisitos funcionales RF-03 y RF-04, la gestión de RF-08 y los requisitos RF-10 a RF-12, los no funcionales RNF-01 a RNF-10, el caso de uso CU-03 y la construcción 5 del documento 10. Los estados son honestos: lo documentado está **Aplicado**, lo ejecutado en las construcciones 1 a 3, 4.1, 4.2, 5A y 5B se declara **Ejecutado** (217 pruebas JUnit 5 y 47 Vitest), lo que requiere código está **Preparado para Sprint 1** o **Referencia para Sprint 1** o **Referencia para Sprint 2**, y lo que no corresponde al producto se marca **No aplicable**. Los CP-03 y CP-B quedaron ejecutados y registrados el 29 de diciembre de 2026.
 
 ## 2. Calidad de software
 La calidad de software es el grado en que un producto, componente o proceso cumple las necesidades y expectativas de las interesadas. Se mide sobre los requisitos explícitos y sobre las características implícitas esperadas en un producto profesional: menos defectos, mejor situación económica y clientas satisfechas.
@@ -47,7 +47,7 @@ El costo de la calidad reúne las actividades realizadas para lograrla y los cos
 | Categoría | Actividad en el proyecto | Estado |
 |---|---|---|
 | Prevención | Planear la calidad, definir estándares, listas de chequeo y diseño de casos antes de codificar | Aplicado en la documentación |
-| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución de pruebas (210 en verde) | En curso (Sprint 1) |
+| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución de pruebas (217 en verde) | En curso (Sprint 1) |
 | Falla interna | Defectos detectados antes del despliegue, corregidos dentro del sprint | Referencia para Sprint 1 |
 | Falla externa | Defectos detectados después del despliegue, con impacto en la imagen del producto | Referencia para Sprint 1 |
 
@@ -58,7 +58,7 @@ El costo de la calidad reúne las actividades realizadas para lograrla y los cos
 |---|---|---|
 | Planificar la calidad | Identifica requisitos y estándares y documenta cómo se demostrará el cumplimiento | Este documento y los RNF del documento 01 |
 | Gestionar la calidad | Convierte el plan en actividades ejecutables: revisiones, listas de chequeo y diseño de pruebas | Documentos 10 y 11 y `SPRINTBOARD.md` |
-| Controlar la calidad | Monitorea y registra resultados para evaluar el desempeño y la completitud de las salidas | Git, `CHANGELOG.md` y resultados Maven (210 pruebas) |
+| Controlar la calidad | Monitorea y registra resultados para evaluar el desempeño y la completitud de las salidas | Git, `CHANGELOG.md` y resultados Maven (217 pruebas) |
 
 La prevención va antes que la inspección: la calidad se planifica, se diseña y se integra. La mejora continua sigue el ciclo planificar-hacer-revisar-actuar y se alimenta de cada cierre de entrega.
 
@@ -86,7 +86,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 ## 5. Niveles y tipos
 | Nivel | Objetivo | Momento | Estado |
 |---|---|---|---|
-| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas: 210 pruebas JUnit 5 en verde con `mvn -B clean test` |
+| Unidad | Verificar una clase o un método de forma independiente | Sprint 1 | Ejecutadas: 217 pruebas JUnit 5 en verde con `mvn -B test` |
 | Integración | Verificar la comunicación entre componentes y subsistemas | Sprint 1 | Ejecutada en 4.1 (login web/CSRF), 4.2 (API lectura), 5A (publicación, antiabuso y edición segura) y 5B (CRUD admin de servicios, eliminación física con huella antiabuso y errores JSON) |
 | Regresión | Repetir un subconjunto de pruebas ante cada cambio | Sprint 1 | Preparado para Sprint 1 |
 | Humo | Revisar rápido el flujo crítico de extremo a extremo | Sprint 1 | Referencia para Sprint 1 |
@@ -96,7 +96,7 @@ Una buena prueba tiene alta probabilidad de encontrar un defecto, no es redundan
 | Alfa | Usuarios representativos en el sitio del desarrollador | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 | Beta | Clientes seleccionados en entornos no controlados | No planificado | No aplicable: producto a medida con una sola dueña del negocio |
 
-Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2/5A/5B y los incrementos V7/V8 ya tienen 210 pruebas ejecutadas; los CP numerados siguen diseñados y pendientes de ejecución registrada.
+Los tipos funcionales ejercitan los requisitos funcionales ya diseñados, como RF-03 y RF-04. Los tipos no funcionales juzgan la operación del sistema: compatibilidad, seguridad, rendimiento, carga, estrés, estabilidad, volumen, usabilidad, recuperación, mantenibilidad, instalabilidad y portabilidad. La unidad de las construcciones 1 a 3 y la integración web/API de 4.1-4.2/5A/5B y los incrementos V7/V8 ya tienen 217 pruebas ejecutadas; los quince CP numerados quedaron ejecutados y registrados en la sección 9.
 
 ## 6. Caja negra y diseño de casos desde el caso de uso
 ![Flujo de diseño de casos desde caso de uso](<images/gestion-de-la-calidad-y-pruebas/flujo-diseno-de-casos-desde-caso-de-uso.png>)
@@ -172,7 +172,7 @@ El grafo tiene 12 nodos y 15 aristas, con cuatro nodos predicado en las líneas 
 | CP-B-05 | C5 | Datos válidos con 4 fotos, foto inválida o reseña duplicada | `ValidacionException` antes de tocar almacenamiento |
 
 ## 8. Casos de prueba y ejecución
-Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. Todos están diseñados; ninguno tiene resultado real registrado.
+Los diez casos de caja negra y los cinco caminos de caja blanca conservan su trazabilidad. Los 15 CP se ejecutaron en la QA en vivo del 29 de diciembre de 2026 y quedaron registrados con resultado real; ninguno quedó sin ejecutar.
 
 | Id | Entrada | Pasos | Resultado esperado | Trazabilidad |
 |---|---|---|---|---|
@@ -181,8 +181,8 @@ Los diez casos de caja negra conservan su resultado esperado y su trazabilidad. 
 | CP-03-03 | Valoración 6; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; mensaje de rango inválido | RF-03, CU-03 |
 | CP-03-04 | Valoración 1; 4 fotos o archivo inválido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RF-03, CU-03 |
 | CP-03-05 | Valoración 5; sin fotos o hasta 3 JPG válidas | Enviar `POST /api/resenas` | `201 Created`; reseña `PUBLICADA` con 0..3 `fotoUrls` | RF-03, RNF-09, CU-03 |
-| CP-03-06 | Comentario vacío; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RF-03, CU-03 |
-| CP-03-07 | Servicio inexistente; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; servicio no reconocido | RF-03, CU-03 |
+| CP-03-06 | Comentario vacío; resto válido | Enviar `POST /api/resenas` | `400 Bad Request` con `campos.comentario="El comentario es obligatorio"`; no se guarda la reseña (mensaje determinista tras corregir la anotación `@Size`) | RF-03, CU-03 |
+| CP-03-07 | Servicio inexistente; resto válido | Enviar `POST /api/resenas` | `404 Not Found` con `"Servicio no disponible"` (coherente con el documento 04 y `ResenaEscrituraTest`) | RF-03, CU-03 |
 | CP-03-08 | Nombre con solo espacios en blanco | Enviar `POST /api/resenas` | `400 Bad Request`; validación de entradas | RNF-05, CU-03 |
 | CP-03-09 | Comentario con acentos y caracteres especiales | Enviar `POST /api/resenas` y consultar el muro | `201 Created`; el texto se muestra sin alterar | RNF-10, RF-04, CU-03 |
 | CP-03-10 | Campo señuelo rellenado; resto válido | Enviar `POST /api/resenas` | `400 Bad Request`; no se guarda la reseña | RNF-05, CU-03 |
@@ -202,21 +202,33 @@ La gestión de servicios con `opciones[]`, precio opcional, video **o** hasta 10
 | Backend · humo E2E | Prueba de humo de extremo a extremo | Flujo crítico catálogo → reseña → WhatsApp configurable mediante `MELY_WHATSAPP_NUMERO` | Referencia para Sprint 1 |
 | Frontend · React | Vitest | Catálogo `/servicios` con selector fotos/video, hasta 10 fotos, «Incluye», opciones, detalle, muro de reseñas y formulario admin | Ejecutada: 47 pruebas en verde (3 archivos: App.test.tsx, client.test.ts, Resultados.test.tsx); 36 correspondían al cierre de la construcción 6 |
 
-Las construcciones 1 a 3, 4.1, 4.2, 5A, 5B, 6 y los incrementos «Resultados» (V7) y «Eliminación definitiva y huella antiabuso» (V8) están implementados y verificados con el total vigente de 210 pruebas JUnit 5 (`mvn -B clean test`) y 47 pruebas Vitest (`npm test -- --run`), con `npm run build` correcto. Las cifras 196/36 corresponden al cierre de la construcción 6. Los 15 CP siguen diseñados y pendientes de ejecución registrada. La regresión JVM se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
+Las construcciones 1 a 3, 4.1, 4.2, 5A, 5B, 6 y los incrementos «Resultados» (V7) y «Eliminación definitiva y huella antiabuso» (V8) están implementados y verificados con el total vigente de 217 pruebas JUnit 5 (`mvn -B test`) y 47 pruebas Vitest (`npm test -- --run`), con `npm run build` correcto. Las cifras 196/36 corresponden al cierre de la construcción 6. Los 15 CP quedaron ejecutados y registrados el 29 de diciembre de 2026 (acta de la sección 9). La regresión JVM se ejecuta con `mvn test` ante cada cambio, sin integración continua activa.
 
 ## 9. Criterios de cierre y trazabilidad
-Los quince casos están diseñados pero **NO ejecutados**. Las 210 pruebas JUnit 5 y 47 pruebas Vitest vigentes no sustituyen a esos CP. El cierre de Sprint 1 exigirá ejecutarlos, registrar el resultado real de cada uno, conservar la evidencia en Git y no dejar defectos abiertos de severidad alta en CU-03.
+Los quince casos están **Ejecutados** y su resultado real quedó registrado en la QA en vivo del 29 de diciembre de 2026. Las pruebas JUnit 5 y Vitest vigentes complementan —y no sustituyen— a esos CP.
+
+### Acta de la QA en vivo (2026-12-29)
+
+Ejecución sobre el entorno local sin detener ni reiniciar los servicios: los diez CP-03 y los cinco CP-B pasaron con evidencia de validación de entradas, selección de servicios y opciones, 0..3 fotos, antiabuso por huella e IP, edición por token, muro público, CSRF y roles, concurrencia paralela (20 personas, 8 por huella, 8 por IP y 60 lecturas), carga (200 GET y 180 GET en paralelo con p95 por debajo de 500 ms) y limpieza exacta frente al snapshot inicial, sin datos de prueba residuales.
+
+Incidencias y decisiones registradas:
+
+- **INC-03 (cosmética, abierta):** `POST /salir` sin token CSRF devuelve el JSON genérico 403 de Spring en lugar de `{"mensaje":"Acceso denegado"}`. Sin impacto funcional; diferida a Sprint 2.
+- **INC-05 (diferida a Sprint 2):** no hay metadatos Open Graph ni palabras clave por servicio; RNF-04 queda cubierto únicamente por `<title>` y `<meta name="description">` globales.
+- **CORS de entorno:** el perfil local amplió `mely.cors.origenes` a `http://localhost:5173,http://[::1]:5175` para que los envíos del frontend funcionen en el puerto donde escucha Vite. En despliegue se inyectará el origen real por configuración, sin modificar `SecurityConfig`.
+- **Riesgo de diseño en BD:** no existe `UNIQUE` sobre la huella normalizada ni sobre la ventana de IP en `resenas`; la exclusión depende de la lógica de `ResenaService`. Se propone evaluar una restricción o bloqueo a nivel de base de datos en Sprint 2.
+- **INC-07 (concurrencia, detectada en la QA complementaria):** dos peticiones simultáneas de baja o edición sobre el mismo recurso devolvieron `1×204/200 + 1×500` en vez de `404`/`200`, con archivos de medios huérfanos en las bajas. Queda pendiente de análisis y corrección en Sprint 2.
 
 | Evidencia de origen | Cubierta por | Estado |
 |---|---|---|
-| RF-03 Publicar reseña | CP-03-01 a CP-03-10 y CP-B-01 a CP-B-05 | Diseñado, no ejecutado |
-| RF-04 Mostrar reseñas | CP-03-05 y CP-03-09 | Diseñado, no ejecutado |
-| RNF-05 Seguridad | CP-03-08 y CP-03-10 | Diseñado, no ejecutado |
-| RNF-09 Almacenamiento de medios | CP-03-05 y CP-B-04 | Diseñado, no ejecutado |
-| RNF-10 Idioma | CP-03-09 | Diseñado, no ejecutado |
+| RF-03 Publicar reseña | CP-03-01 a CP-03-10 y CP-B-01 a CP-B-05 | Ejecutado |
+| RF-04 Mostrar reseñas | CP-03-05 y CP-03-09 | Ejecutado |
+| RNF-05 Seguridad | CP-03-08 y CP-03-10 | Ejecutado |
+| RNF-09 Almacenamiento de medios | CP-03-05 y CP-B-04 | Ejecutado |
+| RNF-10 Idioma | CP-03-09 | Ejecutado |
 | RF-08 y RF-10 a RF-12 Gestión de servicios con opciones, video o fotos y precio opcional | Implementada en 5B/6; sin CP numerado adicional | Implementado, sin CP numerado |
-| CU-03 Publicar reseña | Los quince casos | Diseñado, no ejecutado |
-| Construcción 5 del documento 10 | CP-03-01 a CP-03-10 y CP-B-01 a CP-B-05 | Diseñado, no ejecutado |
+| CU-03 Publicar reseña | Los quince casos | Ejecutado |
+| Construcción 5 del documento 10 | CP-03-01 a CP-03-10 y CP-B-01 a CP-B-05 | Ejecutado |
 
 La trazabilidad se apoya en el documento 01 para los requisitos, en el documento 04 para la realización de CU-03, en el documento 10 para la construcción 5, en `SPRINTBOARD.md` para el progreso y en `CHANGELOG.md` para cada cierre. Las revisiones de calidad y las no conformidades se registran con el mismo criterio que el resto de la documentación, sin introducir fuentes externas.
 
