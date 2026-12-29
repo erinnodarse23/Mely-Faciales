@@ -26,9 +26,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
+import jakarta.persistence.EntityNotFoundException;
+import org.hibernate.ObjectDeletedException;
+import org.hibernate.StaleStateException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -135,7 +141,14 @@ public class ServicioService implements GestionServicios {
     public ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen,
                                                        byte[] video, String nombreVideo,
                                                        List<byte[]> fotos, List<String> nombresFotos) {
-        Servicio servicio = servicios.findById(id)
+        return conConflictoServicio(() -> actualizarServicioBloqueada(
+                id, datos, imagen, nombreImagen, video, nombreVideo, fotos, nombresFotos));
+    }
+
+    private ServicioDetalleResponse actualizarServicioBloqueada(UUID id, ServicioRequest datos, byte[] imagen,
+                                                                 String nombreImagen, byte[] video, String nombreVideo,
+                                                                 List<byte[]> fotos, List<String> nombresFotos) {
+        Servicio servicio = servicios.findByIdBloqueada(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         List<FotoNueva> fotosNuevas = fotosNuevas(imagen, nombreImagen, fotos, nombresFotos);
         validarMediosNuevos(fotosNuevas, video);
@@ -194,7 +207,14 @@ public class ServicioService implements GestionServicios {
     @Override
     @Transactional
     public void eliminarServicio(UUID id) {
-        Servicio servicio = servicios.findById(id)
+        conConflictoServicio(() -> {
+            eliminarServicioBloqueada(id);
+            return null;
+        });
+    }
+
+    private void eliminarServicioBloqueada(UUID id) {
+        Servicio servicio = servicios.findByIdBloqueada(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         List<String> rutas = new ArrayList<>();
         for (Resena resena : resenas.findByServicioIdIncluyendoRelaciones(id)) {
@@ -211,6 +231,18 @@ public class ServicioService implements GestionServicios {
         publicaciones.findByServicioIdOrderByIdAsc(id).forEach(publicacion -> rutas.add(publicacion.getUrl()));
         servicios.delete(servicio);
         rutas.stream().distinct().forEach(this::eliminarMediaTrasCommit);
+    }
+
+    private <T> T conConflictoServicio(Supplier<T> operacion) {
+        try {
+            return operacion.get();
+        } catch (ObjectOptimisticLockingFailureException | ObjectDeletedException
+                | StaleStateException | EntityNotFoundException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado");
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Conflicto de concurrencia al modificar el servicio");
+        }
     }
 
     private record FotoNueva(byte[] contenido, String nombre) {

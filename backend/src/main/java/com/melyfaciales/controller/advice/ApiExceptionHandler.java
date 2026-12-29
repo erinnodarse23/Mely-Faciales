@@ -1,8 +1,13 @@
 package com.melyfaciales.controller.advice;
 
 import com.melyfaciales.infrastructure.exception.MediaInvalidoException;
+import jakarta.persistence.EntityNotFoundException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.hibernate.ObjectDeletedException;
+import org.hibernate.StaleStateException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -14,6 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
@@ -70,5 +76,15 @@ public class ApiExceptionHandler {
     @ExceptionHandler(MultipartException.class)
     public ResponseEntity<Map<String, String>> multipartInvalido(MultipartException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", "Solicitud multipart inválida"));
+    }
+
+    @ExceptionHandler({ObjectOptimisticLockingFailureException.class, ObjectDeletedException.class,
+            StaleStateException.class, EntityNotFoundException.class, PessimisticLockingFailureException.class,
+            DataIntegrityViolationException.class})
+    public ResponseEntity<Map<String, Object>> conflictoConcurrencia(Exception ex) {
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
+        cuerpo.put("mensaje", "Conflicto de concurrencia; reintenta la operación");
+        cuerpo.put("campos", Map.of());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(cuerpo);
     }
 }

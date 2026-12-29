@@ -33,7 +33,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Supplier;
+import jakarta.persistence.EntityNotFoundException;
+import org.hibernate.ObjectDeletedException;
+import org.hibernate.StaleStateException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -134,7 +140,12 @@ public class ResenaService implements GestionResenas {
     @Transactional
     public ResenaResponse editar(UUID id, EditarResenaRequest datos, List<byte[]> fotos,
                                  List<String> nombresArchivo) {
-        Resena resena = resenas.findById(id)
+        return conConflictoResena(() -> editarBloqueada(id, datos, fotos, nombresArchivo));
+    }
+
+    private ResenaResponse editarBloqueada(UUID id, EditarResenaRequest datos, List<byte[]> fotos,
+                                           List<String> nombresArchivo) {
+        Resena resena = resenas.findByIdBloqueada(id)
                 .filter(r -> r.getEstado() == EstadoResena.PUBLICADA)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reseña no encontrada"));
         if (datos.tokenEdicion() == null || datos.tokenEdicion().isBlank()) {
@@ -195,7 +206,14 @@ public class ResenaService implements GestionResenas {
     @Override
     @Transactional
     public void eliminar(UUID id) {
-        Resena resena = resenas.findById(id)
+        conConflictoResena(() -> {
+            eliminarBloqueada(id);
+            return null;
+        });
+    }
+
+    private void eliminarBloqueada(UUID id) {
+        Resena resena = resenas.findByIdBloqueada(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reseña no encontrada"));
         String huella = resena.getHuellaPersona();
         if (huella != null && !huella.isBlank() && !huellasBloqueadas.existsById(huella)) {
@@ -203,6 +221,18 @@ public class ResenaService implements GestionResenas {
         }
         eliminarArchivosTrasCommit(new ArrayList<>(resena.getFotoUrls()));
         resenas.delete(resena);
+    }
+
+    private <T> T conConflictoResena(Supplier<T> operacion) {
+        try {
+            return operacion.get();
+        } catch (ObjectOptimisticLockingFailureException | ObjectDeletedException
+                | StaleStateException | EntityNotFoundException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reseña no encontrada");
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Conflicto de concurrencia al modificar la reseña");
+        }
     }
 
     private record ValidacionBasica(
