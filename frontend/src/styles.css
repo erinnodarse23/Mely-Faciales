@@ -57,7 +57,9 @@ a { color: var(--rosa-oscuro); }
 .hero-imagen {
   width: 100%;
   max-height: 28rem;
+  height: 26rem;
   object-fit: cover;
+  object-position: 100% 50%;
   border: 0;
   border-radius: 0;
   box-shadow: none;
