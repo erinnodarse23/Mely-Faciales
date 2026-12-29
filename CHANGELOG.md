@@ -4,6 +4,17 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 
 ## [Unreleased]
+### Added (visual y SEO, 2026-12-29)
+- `cabdf61` — imágenes decorativas `hero-facial.webp`, `banner-skincare.webp` y `og-image.png` integradas en el hero y los encabezados, con paleta rosa/skincare y sin regenerar los assets protegidos con IA.
+- `703cce5` — metadatos globales Open Graph (`og:type`, `og:title`, `og:description`, `og:image=/og-image.png`, `og:image:width=1200`, `og:image:height=630`, `og:image:alt`) y `keywords` en `index.html`; hueco `FOTO_SOBRE_MI = ''` en «Sobre mí» a la espera de la foto real de Mely.
+- `b4cd99c` — `logo.jpg` compuesto dentro del círculo izquierdo de `og-image.png`, conservando 1200×630, el degradado crema, el círculo tenue y los frascos/pétalos de la derecha; PNG real de 178.327 B sin texto añadido.
+- `1efd475` — borde difuminado del hero sin marco: `border: 0`, `border-radius: 0`, `box-shadow: none` y máscara lineal por lados para fundar la foto con el degradado crema.
+- `701175d` — encuadre del hero recortando el espacio lino izquierdo solo por CSS (`height: 26rem` y `object-position: 100% 50%`), aprobado por la clienta junto al difuminado.
+- `e771fa5` — `banner-skincare.webp` como fondo global de `body` bajo un velo `.82` (contraste AA 4,55:1 con `--texto-suave`), retirándolo de los encabezados `.servicios-hero`.
+- `8ec00cb` — encabezados de Servicios y Resultados unificados con Reseñas (`.resenas-cabecera` + `.section-heading`, sin tarjeta ni borde), `#resenas` transparente para mostrar el fondo de `body` y reglas `.servicios-hero*` retiradas, dejando «Sobre mí» intacto.
+
+Sin cambios en el alcance funcional ni en las cifras vigentes (ver «Alcance cerrado»).
+
 ### Fixed (QA 2026-12-29 y preparación de Sprint 2)
 - INC-07: serialized la baja y la edición concurrente de servicios y reseñas con `@Lock(LockModeType.PESSIMISTIC_WRITE)` sobre la fila en `ResenaService.editar/eliminar` y `ServicioService.actualizarServicio/eliminarServicio`, y tradujo los conflictos residuales (`ObjectOptimisticLockingFailureException`, `ObjectDeletedException`, `StaleStateException`, `EntityNotFoundException`, `PessimisticLockingFailureException` y `DataIntegrityViolationException`) a `404`/`409` en servicios y `ApiExceptionHandler`, sin `500` ni archivos huérfanos. La limpieza `afterCommit` permanece idempotent y best-effort y la lectura `/media/**` no se modifica. `ConcurrenciaInc07Test` añade 3 pruebas con `CountDownLatch` sobre H2 (`mely.media.dir=target/test-media`) para doble `DELETE /api/servicios/{id}`, doble `DELETE /api/resenas/{id}` (una sola huella bloqueada) y doble `PUT /api/resenas/{id}` con el mismo token.
 - `3418d45` — INC-02: mensaje determinista para comentario vacío en reseñas.

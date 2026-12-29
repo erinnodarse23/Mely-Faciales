@@ -83,22 +83,31 @@ npm run build
 
 ## Despliegue (Sprint 2)
 
-ADR operativo y checklist previos al despliegue; **nada de esto se ejecuta ni se reinicia desde el repositorio**. El artefacto verificado es `backend/target/mely-faciales.jar` (`mvn -B -DskipTests package`) y el estático es `frontend/dist/` (`npm run build`).
+Decisión de despliegue (ADR operativo en `deploy/GUIA-DESPLIEGUE.md`): **Oracle Cloud Always Free** (VM Ampere A1, Ubuntu 24.04, 0 USD/mes) + subdominio gratuito **`melyfaciales.duckdns.org`** + **Caddy** con Let's Encrypt automático, todo en un solo origen HTTPS. El dominio propio queda diferido si la clienta lo solicita. El paquete de `deploy/` está **preparado sin ejecutar**: nada de esto se aprovisiona ni se reinicia desde el repositorio. Los artefactos verificados son `backend/target/mely-faciales.jar` (`mvn -B -DskipTests package`) y `frontend/dist/` (`npm run build`).
+
+**Topología en un solo origen (sin CORS cruzado):**
+- Caddy en `:80/:443` sirve `frontend/dist/` con `root * /var/www/mely-faciales/dist`, `file_server` y `try_files {path} /index.html` (SPA fallback para `/servicios`, `/resultados`, `/resenas`, `/acceso` y `/panel`).
+- Un `handle` envía `/api/*`, `/acceso*`, `/salir*` y `/media/*` a `reverse_proxy 127.0.0.1:8080` (Spring sirve también `/media` desde `MELY_MEDIA_DIR`).
+- PostgreSQL en la propia VM, puerto 5432 solo por red interna; respaldo diario con `deploy/backup.sh` (retención 14 días) y actualización dinámica de IP con `deploy/duckdns-update.sh` cada 5 min.
+
+**Perfil y configuración obligatoria:**
+- `SPRING_PROFILES_ACTIVE=prod` es obligatorio en producción: `application.properties` declara `spring.profiles.default=local` y `application-local.properties` fija la BD local y `mely.cors.origenes` local; sin el perfil `prod` se activarían esos valores.
+- `MELY_CORS_ORIGENES=https://melyfaciales.duckdns.org` y `MELY_COOKIE_SECURE=true` para la cookie CSRF sobre HTTPS.
+- `/etc/mely-faciales.env` (`chmod 600`, nunca versionado) a partir de la plantilla `deploy/env.example`: `MELY_DB_URL`, `MELY_DB_USER`, `MELY_DB_PASSWORD`, `MELY_ADMIN_CLAVE`, `MELY_ADMIN_USUARIO=mely`, `MELY_WHATSAPP_NUMERO`, `MELY_MEDIA_DIR=/var/lib/mely-faciales/media`, `MELY_CORS_ORIGENES`, `MELY_COOKIE_SECURE=true`, `SPRING_PROFILES_ACTIVE=prod` y, si se ajustan, `MELY_AUTH_INTENTOS`/`MELY_AUTH_BLOQUEO`.
 
 **Pendiente de aportar antes de publicar:**
-- Hosting/VM siempre activa (RNF-07, sin cold starts visibles), dominio y certificado HTTPS.
-- Origen HTTPS real para `mely.cors.origenes` (en local se usa `http://localhost:5173,http://[::1]:5175`; `SecurityConfig` no se toca).
-- Credenciales y configuración reales por entorno, nunca versionadas: `MELY_DB_URL`, `MELY_DB_USER`, `MELY_DB_PASSWORD`, `MELY_ADMIN_CLAVE` (y `MELY_ADMIN_USUARIO` si difiere del valor por defecto), `MELY_WHATSAPP_NUMERO`, `MELY_MEDIA_DIR`, `MELY_COOKIE_SECURE=true`, y opcionalmente `MELY_AUTH_INTENTOS`/`MELY_AUTH_BLOQUEO`.
+- VM Oracle creada y su IP pública; token de DuckDNS y los valores `MELY_*` reales (no se versionan claves, tokens ni IPs).
 
 **Checklist de despliegue:**
-1. Aprovisionar PostgreSQL y ejecutar a mano, en orden, `backend/src/main/resources/db/manual/V7__resultado_casos.sql` y `V8__resena_huellas_bloqueadas.sql` sobre la base creada por `schema.sql` (`spring.jpa.hibernate.ddl-auto=validate`).
-2. Configurar HTTPS y el origen exacto del frontend en `mely.cors.origenes`; activar `MELY_COOKIE_SECURE=true` para la cookie CSRF.
-3. Exportar las variables `MELY_*` reales y arrancar `mely-faciales.jar` con el perfil adecuado; servir `frontend/dist/` desde el mismo dominio HTTPS.
-4. Comprobar en vivo: `GET /api/csrf` y `X-XSRF-TOKEN` en POST/PUT/DELETE, login en `/acceso` con la clave real (sin exponerla ni superar el límite de intentos), footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, carga de medios y limpieza tras bajas/duplicados concurrentes (INC-07).
-5. Verificar que `spring.servlet.multipart.max-file-size=6MB` es el límite efectivo por parte (fotos y videos) frente a `MAX_VIDEO=20 MB` de `DiscoMediaStorage`; ajustarlo por configuración antes de publicar videos mayores.
-6. Confirmar que no quedan datos QA ni archivos huérfanos y registrar la fecha/versión desplegada en `CHANGELOG.md` y `SPRINTBOARD.md`.
+1. Aprovisionar VM Ampere A1 (Ubuntu 24.04, volumen 20 GB, puertos 80/443 abiertos) y PostgreSQL; ejecutar a mano y en orden `backend/src/main/resources/db/manual/V7__resultado_casos.sql` y `V8__resena_huellas_bloqueadas.sql` sobre la base creada por `schema.sql` (`spring.jpa.hibernate.ddl-auto=validate`).
+2. Configurar DuckDNS + Caddy/Let's Encrypt (`deploy/Caddyfile`) con el `handle` de reverse proxy; comprobar el SPA fallback y que `/api`, `/acceso`, `/salir` y `/media` alcanzan `127.0.0.1:8080` en el mismo origen.
+3. Copiar `backend/target/mely-faciales.jar` a `/opt/mely-faciales/` y `frontend/dist/` a `/var/www/mely-faciales/dist/`; crear `/etc/mely-faciales.env` con permisos `600` e instalar `deploy/mely-faciales.service` con `SPRING_PROFILES_ACTIVE=prod`.
+4. SEO y visibilidad: sustituir `og:image` por la URL absoluta `https://melyfaciales.duckdns.org/og-image.png`, añadir `canonical` y `sitemap.xml` con ese origen y dar de alta el sitio en Search Console y Google Business Profile.
+5. Backups y mantenimiento: programar `deploy/backup.sh` (`pg_dump` en formato custom + copia de `$MELY_MEDIA_DIR`, 14 días de retención) y `deploy/duckdns-update.sh` cada 5 min según `deploy/duckdns-cron.txt`.
+6. Comprobar en vivo `GET /api/csrf` y `X-XSRF-TOKEN` en POST/PUT/DELETE, login en `/acceso` con la clave real (sin exponerla ni agotar intentos), footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, carga de medios y limpieza tras bajas/duplicados concurrentes (INC-07); verificar que `spring.servlet.multipart.max-file-size=6MB` es el límite efectivo por parte frente a `MAX_VIDEO=20 MB` de `DiscoMediaStorage`.
+7. Ejecutar un smoke controlado de INC-02/04/06/07 con marcador QA y limpieza total, sin claves ni datos QA en commits, y registrar la fecha/versión desplegada en `CHANGELOG.md` y `SPRINTBOARD.md`.
 
-Incidencias aún abiertas para Sprint 2: INC-03 (cosmética del 403 de `/salir`), INC-05 (OG/keywords por servicio), CORS de despliegue y evaluación de `UNIQUE`/bloqueo a nivel de BD para la huella y la ventana de IP.
+Incidencias aún abiertas para Sprint 2: INC-03 (cosmética del 403 de `/salir`), INC-05 restante (OG/keywords por servicio, `canonical` y `sitemap.xml`), CORS de despliegue y evaluación de `UNIQUE`/bloqueo a nivel de BD para la huella y la ventana de IP.
 
 ## Enlaces
 

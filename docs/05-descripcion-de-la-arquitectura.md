@@ -20,13 +20,13 @@ La vista de arquitectura describe el modelo de despliegue, la asignación de los
 
 ### 1.1 Requisitos de distribución y configuración de red
 - La aplicación es web pública: cliente móvil o escritorio con navegador, sin instalación.
-- El frontend se sirve como sitio estático por HTTPS; el backend se ejecuta en una VM siempre activa para evitar cold starts (RNF-07). La decisión definitiva de alojamiento se difiere a un ADR del Sprint 2.
+- El frontend se sirve como sitio estático por HTTPS desde el mismo origen que el backend en una VM siempre activa, para evitar cold starts (RNF-07). La decisión de alojamiento quedó registrada en el ADR de `deploy/GUIA-DESPLIEGUE.md`.
 - PostgreSQL se despliega en el entorno del servidor de datos y solo es accesible por red interna; el puerto 5432 no se expone a Internet.
 - Las fotos y los videos se guardan en un volumen del servidor de aplicaciones mediante `DiscoMediaStorage`, detrás de la interfaz `MediaStorage` (RNF-09).
 - WhatsApp es un servicio externo: se emplea un deep link HTTPS, sin API de negocio ni credenciales.
 - No se justifican enlaces redundantes en la configuración actual; su incorporación queda registrada para el ADR de despliegue.
 
-La configuración prevista es mantener la VM siempre activa frente a una opción serverless: así se evitan los cold starts de RNF-07 en un catálogo con reseñas que debe responder de inmediato. El coste es un cargo fijo mensual predecible, superior al de una ejecución bajo demanda, que se acepta a cambio de disponibilidad. El ADR operativo con la confirmación del dimensionamiento orientativo y del coste queda pendiente para Sprint 2; hasta entonces esta configuración es una referencia, no un despliegue ejecutado.
+La decisión operativa (ADR) es una **VM Oracle Cloud Always Free Ampere A1 con Ubuntu 24.04 y coste 0 USD/mes**, frente a una opción serverless o de PaaS de pago: así se evitan los cold starts de RNF-07 en un catálogo con reseñas que debe responder de inmediato y se mantiene un coste fijo nulo dentro de la capa gratuita. Se publica bajo el subdominio gratuito `melyfaciales.duckdns.org` con **Caddy + Let's Encrypt en un solo origen**: Caddy sirve `frontend/dist/` con SPA fallback y hace `reverse_proxy` de `/api/*`, `/acceso*`, `/salir*` y `/media/*` hacia `127.0.0.1:8080`, evitando CORS entre orígenes. El dominio propio queda diferido si la clienta lo solicita. El ADR y el procedimiento paso a paso están en `deploy/GUIA-DESPLIEGUE.md`; el paquete de `deploy/` está preparado **sin ejecutar**, por lo que esta configuración todavía no está desplegada.
 
 ### 1.2 Modelo de despliegue
 ![Modelo de despliegue](<images/descripcion-de-la-arquitectura/modelo-despliegue-diseno.png>)

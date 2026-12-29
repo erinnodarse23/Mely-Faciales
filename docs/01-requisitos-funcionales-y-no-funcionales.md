@@ -36,7 +36,7 @@ Actores del sistema: **Cliente** (primario), **Administradora** = Mely (secundar
 
 ## 4. Supuestos y datos pendientes
 - WhatsApp: número configurable mediante `MELY_WHATSAPP_NUMERO`; no se versionan números literales.
-- Logo y paleta exacta pendientes: rosa/skincare como línea base.
+- Logo, `favicon`, `og-image` y paleta rosa/skincare implementados; imágenes decorativas del hero (`hero-facial.webp`) y del fondo (`banner-skincare.webp`) aprobadas por la clienta. Único pendiente visual: la foto real de Mely para `FOTO_SOBRE_MI` en «Sobre mí».
 - Catálogo vigente: servicios con nombre, descripción, precio opcional, activo, `incluye` **o** `opciones[]` (nunca ambos), video **o** hasta 10 fotos (nunca ambos); `orden` es interno.
 - Contenido «Sobre mí» fijo en la SPA; la tabla `sobre_mi` se conserva en esquema pero no se expone ni se edita desde la API/UI.
 - Idioma: español neutro. Sin moneda definida todavía.
