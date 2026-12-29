@@ -13,7 +13,7 @@ Sprint 0 (definición, requisitos, análisis y diseño) y Sprint 1 (implementaci
 
 El menú público es cerrado: `Inicio | Servicios | Resultados | Reseñas` (`/`, `/servicios`, `/resultados`, `/resenas`).
 
-Verificación vigente: `mvn -B clean test` → **210 pruebas JUnit 5** en verde; `npm test -- --run` → **47 pruebas Vitest** en verde; `npm run build` → OK.
+Verificación vigente: `mvn -B test` → **220 pruebas JUnit 5** en verde; `npm test -- --run` → **47 pruebas Vitest** en verde; `npm run build` → OK.
 
 ## Alcance implementado
 
@@ -57,7 +57,7 @@ cd backend
 mvn spring-boot:run
 ```
 
-Requiere PostgreSQL corriendo en `localhost:5432` con la base `mely_faciales` existente. `application.properties` define `spring.profiles.default=local`, así que el perfil `local` se activa automáticamente: aporta la conexión de desarrollo, CORS para `http://localhost:5173` y la configuración local de autenticación mediante variables de entorno `MELY_ADMIN_USUARIO` y `MELY_ADMIN_CLAVE` (sin valores reales versionados). Las pruebas usan H2 y no necesitan PostgreSQL.
+Requiere PostgreSQL corriendo en `localhost:5432` con la base `mely_faciales` existente. `application.properties` define `spring.profiles.default=local`, así que el perfil `local` se activa automáticamente: aporta la conexión de desarrollo, CORS para `http://localhost:5173,http://[::1]:5175` y la configuración local de autenticación mediante variables de entorno `MELY_ADMIN_USUARIO` y `MELY_ADMIN_CLAVE` (sin valores reales versionados). Las pruebas usan H2 y no necesitan PostgreSQL.
 
 Las migraciones `V7__resultado_casos.sql` y `V8__resena_huellas_bloqueadas.sql` son manuales: sobre una base ya creada, ejecútalas en orden con `psql` antes de arrancar el backend (`V8` crea `resena_huellas_bloqueadas` para conservar el bloqueo antiabuso tras eliminar reseñas o servicios).
 
@@ -67,11 +67,11 @@ Para generar enlaces de WhatsApp, define `MELY_WHATSAPP_NUMERO`; el número no s
 
 ```bash
 cd backend
-mvn -B clean test
+mvn -B test
 mvn -DskipTests package
 ```
 
-`mvn -B clean test` ejecuta 210 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
+`mvn -B test` ejecuta 220 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
 
 ```bash
 cd frontend
@@ -81,6 +81,25 @@ npm run build
 
 `npm test -- --run` ejecuta 47 pruebas Vitest en verde y `npm run build` genera `frontend/dist/`.
 
+## Despliegue (Sprint 2)
+
+ADR operativo y checklist previos al despliegue; **nada de esto se ejecuta ni se reinicia desde el repositorio**. El artefacto verificado es `backend/target/mely-faciales.jar` (`mvn -B -DskipTests package`) y el estático es `frontend/dist/` (`npm run build`).
+
+**Pendiente de aportar antes de publicar:**
+- Hosting/VM siempre activa (RNF-07, sin cold starts visibles), dominio y certificado HTTPS.
+- Origen HTTPS real para `mely.cors.origenes` (en local se usa `http://localhost:5173,http://[::1]:5175`; `SecurityConfig` no se toca).
+- Credenciales y configuración reales por entorno, nunca versionadas: `MELY_DB_URL`, `MELY_DB_USER`, `MELY_DB_PASSWORD`, `MELY_ADMIN_CLAVE` (y `MELY_ADMIN_USUARIO` si difiere del valor por defecto), `MELY_WHATSAPP_NUMERO`, `MELY_MEDIA_DIR`, `MELY_COOKIE_SECURE=true`, y opcionalmente `MELY_AUTH_INTENTOS`/`MELY_AUTH_BLOQUEO`.
+
+**Checklist de despliegue:**
+1. Aprovisionar PostgreSQL y ejecutar a mano, en orden, `backend/src/main/resources/db/manual/V7__resultado_casos.sql` y `V8__resena_huellas_bloqueadas.sql` sobre la base creada por `schema.sql` (`spring.jpa.hibernate.ddl-auto=validate`).
+2. Configurar HTTPS y el origen exacto del frontend en `mely.cors.origenes`; activar `MELY_COOKIE_SECURE=true` para la cookie CSRF.
+3. Exportar las variables `MELY_*` reales y arrancar `mely-faciales.jar` con el perfil adecuado; servir `frontend/dist/` desde el mismo dominio HTTPS.
+4. Comprobar en vivo: `GET /api/csrf` y `X-XSRF-TOKEN` en POST/PUT/DELETE, login en `/acceso` con la clave real (sin exponerla ni superar el límite de intentos), footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, carga de medios y limpieza tras bajas/duplicados concurrentes (INC-07).
+5. Verificar que `spring.servlet.multipart.max-file-size=6MB` es el límite efectivo por parte (fotos y videos) frente a `MAX_VIDEO=20 MB` de `DiscoMediaStorage`; ajustarlo por configuración antes de publicar videos mayores.
+6. Confirmar que no quedan datos QA ni archivos huérfanos y registrar la fecha/versión desplegada en `CHANGELOG.md` y `SPRINTBOARD.md`.
+
+Incidencias aún abiertas para Sprint 2: INC-03 (cosmética del 403 de `/salir`), INC-05 (OG/keywords por servicio), CORS de despliegue y evaluación de `UNIQUE`/bloqueo a nivel de BD para la huella y la ventana de IP.
+
 ## Enlaces
 
 - Repositorio: https://github.com/erinnodarse23/Mely-Faciales.git
@@ -89,4 +108,4 @@ npm run build
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 1 cerrado · Actualizado: 2026-12-28*
+*Mely Faciales · Documentación oficial · Sprint 1 cerrado · Actualizado: 2026-12-29*

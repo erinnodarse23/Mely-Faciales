@@ -22,7 +22,7 @@ Dar visibilidad a Mely Faciales mediante una web rápida, móvil y visual, donde
 - El artefacto o código está creado y en el repositorio.
 - La documentación correspondiente está actualizada.
 - Si es un documento, ha sido revisado contra los lineamientos de análisis del proyecto.
-- Si es código, compila y pasa las pruebas automatizadas (210 pruebas JUnit 5 y 47 pruebas Vitest en verde, `npm run build` correcto y `git diff --check` limpio).
+- Si es código, compila y pasa las pruebas automatizadas (220 pruebas JUnit 5 y 47 pruebas Vitest en verde, `npm run build` correcto y `git diff --check` limpio).
 
 ## Backlog del producto (priorizado)
 | ID | Historia / tarea | Prioridad | Estimación | Sprint |
@@ -124,14 +124,26 @@ Construcción 5A verificada (CU-03/CU-06, API reseñas escritura): `POST /api/re
 
 Construcción 5B verificada (CU-08, API admin de servicios): GET/POST/PUT/DELETE `/api/servicios`, GET `/api/admin/*` (incluye detalle `/api/admin/servicios/{id}`). ADMIN+CSRF; multipart (`datos` + video **o** hasta 10 fotos); baja lógica `activo=false`; 400 validación/media/parte faltante/JSON ilegible/tipo inválido; 401/403 JSON unificado en `mensaje`; 404 inexistente. Detalle público oculta inactivos; PUT conserva `activo` si se omite; las opciones se sincronizan conservando las filas usadas en reseñas; limpieza de media nueva en fallo de persistencia. Ya no existen `/api/microservicios*` ni los endpoints admin de «Sobre mí», cuyo contenido es fijo en el frontend. El `orden` es interno y no se edita desde el formulario. Pruebas de CRUD, baja lógica (posteriormente sustituida por eliminación física en el incremento de borrado definitivo) y errores JSON integradas en el total de 196 de esa etapa (el total vigente se indica en la verificación vigente) y único JAR `mely-faciales.jar`. Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 Done; despliegue pendiente para Sprint 2.
 
-Construcción 6 verificada (SPA pública): rutas `/`, `/servicios` y `/resenas`; la home muestra «Sobre mí» fijo; `/servicios` consume el arreglo de servicios activos de `GET /api/servicios` y muestra tarjetas con video o fotos, «Incluye» multilínea u opciones embebidas y precio solo si no es nulo; sin carrusel global ni deep link `?tratamiento=`. El formulario admin ofrece un selector excluyente Fotos/Video, admite hasta 10 fotos con el mensaje `Máximo 10 fotos por servicio.` y conserva el `orden` interno sin exponerlo. `mvn -B clean test` → 196 pruebas JUnit 5 en verde; `npm test -- --run` → 36 pruebas Vitest en verde (cifras de esa etapa; el total vigente se indica en la verificación vigente); `npm run build` correcto; despliegue de `frontend/dist/` pendiente para Sprint 2.
+Construcción 6 verificada (SPA pública): rutas `/`, `/servicios` y `/resenas`; la home muestra «Sobre mí» fijo; `/servicios` consume el arreglo de servicios activos de `GET /api/servicios` y muestra tarjetas con video o fotos, «Incluye» multilínea u opciones embebidas y precio solo si no es nulo; sin carrusel global ni deep link `?tratamiento=`. El formulario admin ofrece un selector excluyente Fotos/Video, admite hasta 10 fotos con el mensaje `Máximo 10 fotos por servicio.` y conserva el `orden` interno sin exponerlo. `mvn -B test` → 196 pruebas JUnit 5 en verde; `npm test -- --run` → 36 pruebas Vitest en verde (cifras de esa etapa; el total vigente se indica en la verificación vigente); `npm run build` correcto; despliegue de `frontend/dist/` pendiente para Sprint 2.
 
 Incremento «Resultados» (Sprint 1, Done): menú cerrado `Inicio | Servicios | Resultados | Reseñas` con ruta `/resultados`; migración manual `V7__resultado_casos.sql`; API pública de lectura y CRUD admin, multipart `datos` + `fotoAntes` + `fotosSesiones`, máximo 10 sesiones y regla determinista de fotos; UI pública y admin con login `ADMIN` y CSRF; sin nombre de clienta.
 
-Incremento «Eliminación definitiva y huella antiabuso» (Sprint 1, Done): `DELETE /api/servicios/{id}` y `DELETE /api/resultados/{id}` borran físicamente las filas y la media asociada; al eliminar un servicio se borran también sus reseñas y fotos y se registran sus `huella_persona` en `resena_huellas_bloqueadas` (migración manual `V8__resena_huellas_bloqueadas.sql`) para impedir nuevas reseñas de esas personas con el mismo mensaje 400 `Solo se permite una reseña por persona.`. La UI admin sustituye «Desactivar» por «Eliminar» con confirmación de borrado definitivo; `activo` permanece en entidad/DTO/esquema y en el filtro público por compatibilidad. Verificación vigente: `mvn -B clean test` → 210 pruebas JUnit 5 en verde; `npm test -- --run` → 47 pruebas Vitest en verde; `npm run build` correcto; `git diff --check` limpio.
+Incremento «Eliminación definitiva y huella antiabuso» (Sprint 1, Done): `DELETE /api/servicios/{id}` y `DELETE /api/resultados/{id}` borran físicamente las filas y la media asociada; al eliminar un servicio se borran también sus reseñas y fotos y se registran sus `huella_persona` en `resena_huellas_bloqueadas` (migración manual `V8__resena_huellas_bloqueadas.sql`) para impedir nuevas reseñas de esas personas con el mismo mensaje 400 `Solo se permite una reseña por persona.`. La UI admin sustituye «Desactivar» por «Eliminar» con confirmación de borrado definitivo; `activo` permanece en entidad/DTO/esquema y en el filtro público por compatibilidad. Verificación vigente: `mvn -B test` → 220 pruebas JUnit 5 en verde; `npm test -- --run` → 47 pruebas Vitest en verde; `npm run build` correcto; `git diff --check` limpio.
 
-## Sprint 2 — Planificado
-- Sprint 2: despliegue y ADRs operativos.
+## Sprint 2 — Preparado para despliegue (2026-12-29)
+**Objetivo:** cerrar el ADR operativo y desplegar el artefacto verificado sin datos QA ni claves versionadas.
+
+| Tarea | Estado | Detalle |
+|---|---|---|
+| Corrección de INC-02, INC-04, INC-06 e INC-07 | Preparado (verificado por pruebas, pendiente de activar al despliegue) | `3418d45`, `3234856`, `81d692c` y el parche de bloqueo pesimista + traducción de conflictos a `404`/`409` con `ConcurrenciaInc07Test`; el backend local en ejecución conserva bytecode anterior |
+| Cierre de QA en vivo y acta de los 15 CP | Done | `d2713bb` y `docs/11-gestion-de-la-calidad-y-pruebas.md` |
+| Verificación de artefactos | Done | `mvn -B test` → 220 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `mvn -B -DskipTests package` → `backend/target/mely-faciales.jar`; `npm run build` → `frontend/dist/` |
+| ADR de hosting, dominio y HTTPS (RNF-07/RNF-05) | Pendiente de aportar | VM/hosting siempre activa, dominio y certificado; sin cold starts visibles |
+| CORS de producción y variables `MELY_*` | Pendiente de aportar | `mely.cors.origenes=<origen HTTPS real>`, `MELY_DB_URL`, `MELY_DB_USER`, `MELY_DB_PASSWORD`, `MELY_ADMIN_CLAVE`, `MELY_WHATSAPP_NUMERO`, `MELY_MEDIA_DIR`, `MELY_COOKIE_SECURE=true` |
+| Checklist operativo de despliegue | Documentado en `README.md` («Despliegue (Sprint 2)») | Migraciones manuales V7/V8 en orden; HTTPS y cookie segura; CSRF y login real; límite efectivo de 6 MB por parte frente a `MAX_VIDEO=20 MB`; sin datos QA ni huérfanos |
+| INC-03 (403 cosmético de `/salir`) e INC-05 (OG/keywords por servicio) | Abiertas, no bloqueantes | Registradas en `docs/11`; riesgo de `UNIQUE` sobre huella/IP en BD pendiente de evaluar |
+
+La verificación vigente del DoD es `mvn -B test` → 220 pruebas JUnit 5 y `npm test -- --run` → 47 pruebas Vitest en verde, `npm run build` correcto y `git diff --check` limpio.
 
 ## Ceremonias
 - **Daily:** asíncrono, registro breve de avances en este archivo.
@@ -140,4 +152,4 @@ Incremento «Eliminación definitiva y huella antiabuso» (Sprint 1, Done): `DEL
 
 ---
 
-*Mely Faciales - Documentación oficial - Sprint 1 cerrado - Actualizado: 2026-12-28*
+*Mely Faciales - Documentación oficial - Sprint 1 cerrado - Actualizado: 2026-12-29*

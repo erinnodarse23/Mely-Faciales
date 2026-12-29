@@ -1,12 +1,12 @@
 # Modelado de aplicaciones web
 
-> **Resumen ejecutivo.** Estereotipos web y realización web de CU-07 de Mely Faciales. Sprint 1 cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7) y «Eliminación definitiva y huella antiabuso» (V8); backend 210 pruebas JUnit 5 y frontend 47 pruebas Vitest en verde. Despliegue pendiente para Sprint 2. Los PNG conservan el carrusel de tratamientos y nombres históricos; no hay deep link `?tratamiento=` ni edición de «Sobre mí» desde admin en la API/UI vigente.
+> **Resumen ejecutivo.** Estereotipos web y realización web de CU-07 de Mely Faciales. Sprint 1 cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7) y «Eliminación definitiva y huella antiabuso» (V8); backend 220 pruebas JUnit 5 y frontend 47 pruebas Vitest en verde. Despliegue pendiente para Sprint 2. Los PNG conservan el carrusel de tratamientos y nombres históricos; no hay deep link `?tratamiento=` ni edición de «Sobre mí» desde admin en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
 | Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
-| Verificación | Backend 210 pruebas JUnit 5 en verde (`mvn -B clean test`); frontend 47 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Verificación | Backend 220 pruebas JUnit 5 en verde (`mvn -B test`); frontend 47 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
 | Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
