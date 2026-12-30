@@ -253,7 +253,7 @@ class ServicioServiceTest {
 
         ServicioRequest datos = new ServicioRequest("Nuevo", "d2", "i2", null, null, null, null);
         ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null,
-                null, null, List.of(), List.of(), List.of());
+                null, null, List.of(), List.of(), List.of(), false);
 
         assertEquals("fotos/antes.png", actualizado.imagenUrl());
         assertEquals("videos/antes.mp4", actualizado.videoUrl());
@@ -276,7 +276,7 @@ class ServicioServiceTest {
 
         ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("10.00"), 0, true, null);
         ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null,
-                null, null, List.of(new byte[]{1}), List.of("nueva.png"), List.of());
+                null, null, List.of(new byte[]{1}), List.of("nueva.png"), List.of(), false);
 
         assertEquals("fotos/nueva.png", actualizado.imagenUrl());
         assertNull(actualizado.videoUrl());
@@ -297,7 +297,7 @@ class ServicioServiceTest {
 
         ServicioRequest datos = new ServicioRequest("Facial", "d", "i", new BigDecimal("10.00"), 0, true, null);
         ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null,
-                new byte[]{1}, "nuevo.mp4", List.of(), List.of(), List.of());
+                new byte[]{1}, "nuevo.mp4", List.of(), List.of(), List.of(), false);
 
         assertEquals("videos/nuevo.mp4", actualizado.videoUrl());
         assertNull(actualizado.imagenUrl());
@@ -318,7 +318,7 @@ class ServicioServiceTest {
 
         ServicioRequest datos = new ServicioRequest("Facial", "d", "i", null, null, null, List.of());
         ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null,
-                null, null, List.of(), List.of(), List.of());
+                null, null, List.of(), List.of(), List.of(), false);
 
         assertEquals(1, actualizado.opciones().size());
         assertTrue(!actualizado.opciones().get(0).activo());
@@ -433,7 +433,7 @@ class ServicioServiceTest {
         OpcionMedia mediaOpcion = new OpcionMedia(
                 List.of(new OpcionMedia.Archivo(new byte[]{1}, "nueva.png")), null, true);
         ServicioDetalleResponse actualizado = service.actualizarServicio(id, datos, null, null,
-                null, null, List.of(), List.of(), List.of(mediaOpcion));
+                null, null, List.of(), List.of(), List.of(mediaOpcion), false);
 
         assertEquals(List.of("fotos/nueva.png"), actualizado.opciones().get(0).fotoUrls());
         assertNull(actualizado.opciones().get(0).videoUrl());

@@ -13,11 +13,15 @@ import com.jayway.jsonpath.JsonPath;
 import com.melyfaciales.controller.advice.ApiExceptionHandler;
 import com.melyfaciales.domain.Servicio;
 import com.melyfaciales.repository.ServicioRepository;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -261,6 +265,112 @@ class OpcionesMediaTest {
                 .andExpect(jsonPath("$.fotoUrls.length()").value(0));
 
         assertThat(Files.notExists(tempDir.resolve("fotos/general.png"))).isTrue();
+    }
+
+    @Test
+    void servicioComunConReemplazarSinFotosNuevasBorraFotosYArchivos() throws Exception {
+        Set<String> archivosAntes = archivosEn(tempDir);
+        String datos = """
+                {"nombre":"Facial común","precio":20}
+                """;
+        MvcResult creado = mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson(datos))
+                        .file(foto("fotos", "uno.png"))
+                        .file(foto("fotos", "dos.png"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String id = JsonPath.read(creado.getResponse().getContentAsString(), "$.id");
+        List<String> fotos = JsonPath.read(creado.getResponse().getContentAsString(), "$.fotoUrls");
+        assertThat(fotos).hasSize(2);
+
+        mockMvc.perform(multipartPut("/api/servicios/{id}", id)
+                        .file(datosJson(datos))
+                        .param("reemplazar", "true")
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fotoUrls.length()").value(0))
+                .andExpect(jsonPath("$.imagenUrl").doesNotExist());
+
+        fotos.forEach(url ->
+                assertThat(Files.notExists(tempDir.resolve(url.replaceFirst("^/media/", "")))).isTrue());
+        assertThat(archivosEn(tempDir)).isEqualTo(archivosAntes);
+    }
+
+    @Test
+    void servicioComunSinReemplazarYSinFotosNuevasConservaFotos() throws Exception {
+        String datos = """
+                {"nombre":"Facial común","precio":20}
+                """;
+        MvcResult creado = mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson(datos))
+                        .file(foto("fotos", "uno.png"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String id = JsonPath.read(creado.getResponse().getContentAsString(), "$.id");
+        String foto = JsonPath.read(creado.getResponse().getContentAsString(), "$.fotoUrls[0]");
+
+        mockMvc.perform(multipartPut("/api/servicios/{id}", id)
+                        .file(datosJson(datos))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fotoUrls.length()").value(1))
+                .andExpect(jsonPath("$.fotoUrls[0]").value(foto))
+                .andExpect(jsonPath("$.imagenUrl").value(foto));
+
+        assertThat(Files.exists(tempDir.resolve(foto.replaceFirst("^/media/", "")))).isTrue();
+    }
+
+    @Test
+    void servicioComunConReemplazarYFotoNuevaDejaSoloLaNueva() throws Exception {
+        Set<String> archivosAntes = archivosEn(tempDir);
+        String datos = """
+                {"nombre":"Facial común","precio":20}
+                """;
+        MvcResult creado = mockMvc.perform(multipart("/api/servicios")
+                        .file(datosJson(datos))
+                        .file(foto("fotos", "antes.png"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String id = JsonPath.read(creado.getResponse().getContentAsString(), "$.id");
+        String fotoAntes = JsonPath.read(creado.getResponse().getContentAsString(), "$.fotoUrls[0]");
+
+        MvcResult reemplazado = mockMvc.perform(multipartPut("/api/servicios/{id}", id)
+                        .file(datosJson(datos))
+                        .param("reemplazar", "true")
+                        .file(foto("fotos", "despues.png"))
+                        .with(csrf())
+                        .with(user("mely").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fotoUrls.length()").value(1))
+                .andReturn();
+        String fotoDespues = JsonPath.read(reemplazado.getResponse().getContentAsString(), "$.fotoUrls[0]");
+
+        assertThat(fotoDespues).isNotEqualTo(fotoAntes);
+        assertThat(Files.notExists(tempDir.resolve(fotoAntes.replaceFirst("^/media/", "")))).isTrue();
+        assertThat(Files.exists(tempDir.resolve(fotoDespues.replaceFirst("^/media/", "")))).isTrue();
+        Set<String> esperados = new HashSet<>(archivosAntes);
+        esperados.add(fotoDespues.replaceFirst("^/media/", "").replace('\\', '/'));
+        assertThat(archivosEn(tempDir)).isEqualTo(esperados);
+    }
+
+    private Set<String> archivosEn(Path directorio) throws IOException {
+        if (!Files.exists(directorio)) {
+            return new HashSet<>();
+        }
+        try (Stream<Path> rutas = Files.walk(directorio)) {
+            return rutas.filter(Files::isRegularFile)
+                    .map(directorio::relativize)
+                    .map(path -> path.toString().replace('\\', '/'))
+                    .collect(java.util.stream.Collectors.toSet());
+        }
     }
 
     private MockMultipartFile datosJson(String json) {

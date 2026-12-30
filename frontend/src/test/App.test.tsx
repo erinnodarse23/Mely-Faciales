@@ -964,6 +964,31 @@ describe('SPA pública de Mely Faciales', () => {
     expect(payload.opciones[1].video).toBe(video);
   });
 
+  it('marcar Reemplazar fotos actuales sin fotos nuevas borra las fotos del servicio común', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    vi.mocked(getAdminServicios).mockResolvedValue([servicioConFotos]);
+    vi.mocked(getAdminServicio).mockResolvedValue({ ...servicioConFotos, publicaciones: [] });
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByLabelText('Incluye del servicio');
+
+    const reemplazar = within(dialog).getByLabelText('Reemplazar fotos actuales al guardar');
+    expect(reemplazar).not.toBeChecked();
+    fireEvent.click(reemplazar);
+    expect(reemplazar).toBeChecked();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(actualizarServicio).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(actualizarServicio).mock.calls[0][1]).toMatchObject({
+      fotos: [],
+      reemplazarFotos: true,
+      opciones: [],
+    });
+  });
+
   it('al editar una opción el checkbox Reemplazar decide si se envía el nuevo medio', async () => {
     vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);

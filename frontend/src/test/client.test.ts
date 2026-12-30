@@ -158,6 +158,32 @@ describe('cliente API', () => {
     ]);
   });
 
+  it('envía reemplazar solo en servicios comunes cuando reemplazarFotos es true', async () => {
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify({ id: 'serv-1' }), { status: 200 })));
+    vi.stubGlobal('fetch', fetchMock);
+    const base = { nombre: 'Facial común', precio: null, orden: 0, activo: true, opciones: [] };
+
+    await actualizarServicio('serv-1', { ...base, fotos: [], reemplazarFotos: true });
+    await actualizarServicio('serv-1', { ...base, fotos: [], reemplazarFotos: false });
+    await actualizarServicio('serv-1', {
+      ...base,
+      opciones: [{ id: 'op-1', nombre: 'Manual', activo: true, reemplazar: true }],
+      reemplazarFotos: true,
+    });
+
+    const conReemplazar = fetchMock.mock.calls[1][1].body as FormData;
+    expect(conReemplazar.get('reemplazar')).toBe('true');
+    expect(conReemplazar.getAll('fotos')).toEqual([]);
+
+    const sinReemplazar = fetchMock.mock.calls[3][1].body as FormData;
+    expect(sinReemplazar.get('reemplazar')).toBeNull();
+
+    const conOpciones = fetchMock.mock.calls[5][1].body as FormData;
+    expect(conOpciones.get('reemplazar')).toBeNull();
+    expect(conOpciones.get('opcion-0-reemplazar')).toBe('true');
+  });
+
   it('envía el id de las opciones existentes al crear y al actualizar', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'abc123' }), { status: 200 }))
