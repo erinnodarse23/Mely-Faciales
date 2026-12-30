@@ -71,7 +71,7 @@ class CatalogoAdminTest {
     }
 
     @Test
-    void crearServicioComoAdminDevuelve201ConVideoYOpciones() throws Exception {
+    void crearServicioComoAdminDevuelve201ConVideoPorOpcion() throws Exception {
         String datos = """
                 {"nombre":"Facial premium","descripcion":"Desc","incluye":null,
                  "precio":25.50,"orden":1,"activo":true,
@@ -80,14 +80,17 @@ class CatalogoAdminTest {
 
         MvcResult result = mockMvc.perform(multipart("/api/servicios")
                         .file(datosJson(datos))
-                        .file(video("demo.mp4"))
+                        .file(parteOpcion("opcion-0-video", video("demo.mp4")))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nombre").value("Facial premium"))
                 .andExpect(jsonPath("$.precio").value(25.50))
-                .andExpect(jsonPath("$.videoUrl").isNotEmpty())
+                .andExpect(jsonPath("$.videoUrl").doesNotExist())
+                .andExpect(jsonPath("$.imagenUrl").doesNotExist())
+                .andExpect(jsonPath("$.fotoUrls.length()").value(0))
                 .andExpect(jsonPath("$.opciones[0].nombre").value("Limpieza"))
+                .andExpect(jsonPath("$.opciones[0].videoUrl").isNotEmpty())
                 .andReturn();
 
         String body = result.getResponse().getContentAsString();
@@ -244,16 +247,18 @@ class CatalogoAdminTest {
 
         MvcResult actualizado = mockMvc.perform(multipartPut("/api/servicios/{id}", servicio.getId())
                         .file(datosJson(datos))
-                        .file(video("nuevo.mp4"))
+                        .file(parteOpcion("opcion-0-video", video("nuevo.mp4")))
                         .with(csrf())
                         .with(user("mely").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Facial actualizado"))
                 .andExpect(jsonPath("$.precio").value(30.00))
                 .andExpect(jsonPath("$.activo").value(true))
+                .andExpect(jsonPath("$.videoUrl").doesNotExist())
                 .andExpect(jsonPath("$.opciones[0].nombre").value("Opción"))
                 .andReturn();
-        String videoUrl = JsonPath.read(actualizado.getResponse().getContentAsString(), "$.videoUrl");
+        String videoUrl = JsonPath.read(actualizado.getResponse().getContentAsString(),
+                "$.opciones[0].videoUrl");
 
         mockMvc.perform(delete("/api/servicios/{id}", servicio.getId())
                         .with(csrf())
@@ -497,6 +502,11 @@ class CatalogoAdminTest {
 
     private MockMultipartFile foto(String parte, String nombre) throws Exception {
         return new MockMultipartFile(parte, nombre, "image/png", fotoPng());
+    }
+
+    private MockMultipartFile parteOpcion(String parte, MockMultipartFile archivo) throws Exception {
+        return new MockMultipartFile(parte, archivo.getOriginalFilename(), archivo.getContentType(),
+                archivo.getBytes());
     }
 
     private MockMultipartFile video(String nombre) {

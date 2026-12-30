@@ -38,7 +38,8 @@ class ServicioControllerTest {
         when(servicios.listarActivos()).thenReturn(List.of(new ServicioResumenResponse(
                 UUID.randomUUID(), "Facial", "d", "Incluye", new BigDecimal("10.00"),
                 "img.jpg", "video.mp4", 0, true,
-                List.of(new OpcionResponse(UUID.randomUUID(), "Limpieza", "d", "i", 0, true)),
+                List.of(new OpcionResponse(UUID.randomUUID(), "Limpieza", "d", "i", 0, true,
+                        null, List.of())),
                 List.of("/media/fotos/1.png"))));
 
         mockMvc.perform(get("/api/servicios"))
@@ -69,7 +70,8 @@ class ServicioControllerTest {
         when(servicios.obtenerDetalle(id)).thenReturn(new ServicioDetalleResponse(
                 id, "Facial", "d", "Incluye", new BigDecimal("10.00"), "img.jpg", "video.mp4",
                 1, true,
-                List.of(new OpcionResponse(UUID.randomUUID(), "Limpieza", "d", "i", 0, true)),
+                List.of(new OpcionResponse(UUID.randomUUID(), "Limpieza", "d", "i", 0, true,
+                        null, List.of())),
                 List.of(new PublicacionResponse(UUID.randomUUID(), TipoPublicacion.VIDEO, "videos/x.mp4", "d")),
                 List.of()));
 
