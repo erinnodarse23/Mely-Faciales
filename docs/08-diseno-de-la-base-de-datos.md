@@ -1,6 +1,6 @@
 # Diseño de la base de datos
 
-> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. Sprint 1 cerrado: lectura 4.2, reseñas 5A, gestión admin de servicios 5B, SPA 6, incremento de resultados e incremento de eliminación definitiva con `resena_huellas_bloqueadas` (V8) implementados. `microservicios`/`servicio_microservicio` y `sobre_mi` se conservan en esquema como trazabilidad histórica, pero no se exponen en la API/UI vigente.
+> **Resumen ejecutivo.** Se derivan las clases persistentes del modelo de diseño, se mapean a tablas de PostgreSQL y se definen restricciones de integridad. Sprint 1 cerrado: lectura 4.2, reseñas 5A, gestión admin de servicios 5B, SPA 6, incremento de resultados, incremento de eliminación definitiva con `resena_huellas_bloqueadas` (V8) e incremento de media por opción con `servicio_opciones.video_url` y `opcion_fotos` (V9) implementados. `microservicios`/`servicio_microservicio` y `sobre_mi` se conservan en esquema como trazabilidad histórica, pero no se exponen en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
@@ -97,7 +97,7 @@ Una clase compuesta por otras persistentes también lo es; por eso `Publicacion`
 | `resultado_sesiones.foto_url` | `TEXT` | `NOT NULL`, no vacía |
 | `resultado_sesiones.orden` | `INTEGER` | `NOT NULL`, `CHECK (orden >= 0)` |
 
-El esquema se versiona en Git junto al código que lo consume: `schema.sql` define la base, los scripts `db/manual/V1__...V6__...` conservan la evolución histórica, `db/manual/V7__resultado_casos.sql` incorpora las tablas de resultados y `db/manual/V8__resena_huellas_bloqueadas.sql` incorpora el bloqueo persistente de huellas, todos de forma manual. No se introduce una herramienta de migración automática adicional; la evidencia es el historial y los scripts versionados.
+El esquema se versiona en Git junto al código que lo consume: `schema.sql` define la base, los scripts `db/manual/V1__...V6__...` conservan la evolución histórica, `db/manual/V7__resultado_casos.sql` incorpora las tablas de resultados, `db/manual/V8__resena_huellas_bloqueadas.sql` incorpora el bloqueo persistente de huellas y `db/manual/V9__opciones_media.sql` añade `servicio_opciones.video_url`, la tabla `opcion_fotos` (FK `opcion_id` `ON DELETE CASCADE`) y limpia la media general de los servicios con opciones activas, todos de forma manual. No se introduce una herramienta de migración automática adicional; la evidencia es el historial y los scripts versionados.
 
 ## 3. Modelo relacional
 ![Modelo relacional](<images/base-de-datos/modelo-relacional.png>)
