@@ -59,12 +59,13 @@ Caddy :80/:443 (Let's Encrypt, cabeceras de seguridad)
    - `backend/src/main/resources/db/manual/V1__resenas_multifoto.sql` … `V6__resena_edicion.sql` si aplica a una base nueva
    - `backend/src/main/resources/db/manual/V7__resultado_casos.sql`
    - `backend/src/main/resources/db/manual/V8__resena_huellas_bloqueadas.sql`
+   - `backend/src/main/resources/db/manual/V9__opciones_media.sql` (`servicio_opciones.video_url`, `opcion_fotos` y limpieza de media general en servicios con opciones activas; **no ejecutar en la BD local**)
 3. `data.sql` siembra de forma idempotente la fila de `administradoras` (`ON CONFLICT DO NOTHING`). `spring.jpa.hibernate.ddl-auto=validate` valida el esquema al arrancar: **no crea tablas**.
 
 ### 3.4 Artefactos, directorios y entorno
 1. Generar localmente los artefactos verificados (sin tocar código):
-   - `mvn -B test` → 220 pruebas JUnit 5 y `mvn -B -DskipTests package` → `backend/target/mely-faciales.jar`
-   - `npm test -- --run` → 47 pruebas Vitest y `npm run build` → `frontend/dist/` (con las 5 imágenes)
+   - `mvn -B test` → 233 pruebas JUnit 5 y `mvn -B -DskipTests package` → `backend/target/mely-faciales.jar`
+   - `npm test -- --run` → 52 pruebas Vitest y `npm run build` → `frontend/dist/` (con las 5 imágenes)
 2. Crear el usuario dedicado y los directorios:
    - `sudo useradd --system --home-dir /opt/mely-faciales --shell /usr/sbin/nologin mely`
    - `sudo mkdir -p /opt/mely-faciales /var/www/mely-faciales/dist /var/lib/mely-faciales/media/{fotos,videos}`
@@ -98,7 +99,8 @@ Caddy :80/:443 (Let's Encrypt, cabeceras de seguridad)
 ### 3.8 Smoke controlado y limpieza
 Con la aplicación publicada, verificar sin exponer credenciales ni dejar datos de prueba:
 - `GET /api/csrf` y envío de `X-XSRF-TOKEN` en POST/PUT/DELETE; login en `/acceso` con la clave real sin superar `MELY_AUTH_INTENTOS`; acceso a `/panel` y cierre en `/salir` (INC-03: 403 cosmético conocido).
-- Footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, carga de `/media/**`, SPA fallback en `/servicios`, `/resultados`, `/resenas` y límite efectivo `spring.servlet.multipart.max-file-size=6MB` frente a `MAX_VIDEO=20 MB`.
+- Footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, carga de `/media/**`, SPA fallback en `/servicios`, `/resultados`, `/resenas` y `spring.servlet.multipart.max-file-size=20MB` / `max-request-size=100MB` alineados con `MAX_VIDEO=20 MB` (413 por encima de 20 MB).
+- Media por opción: 1 video o hasta 3 fotos por opción (sin media general en servicios con opciones); servicio común con video o hasta 10 fotos intacto; limpieza de archivos tras bajas y reemplazos con `afterCommit`.
 - **INC-02/04/06/07:** prueba controlada de validación de reseñas y antiabuso, roles/CSRF/redirecciones, bajas duplicadas y edición/baja concurrente (`404`/`409`, sin `500` ni archivos huérfanos), usando un marcador QA inconfundible (por ejemplo `QA-SMOKE-<fecha>`).
 - **Limpieza total:** eliminar reseñas, servicios y casos de prueba, los archivos asociados en `/var/lib/mely-faciales/media` y las huellas/IPs bloqueadas generadas; confirmar el estado limpio frente al snapshot previo. **Nunca** incluir claves, tokens ni datos QA en commits.
 

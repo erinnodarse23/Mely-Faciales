@@ -4,6 +4,14 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 
 ## [Unreleased]
+### Added (media por opción, 2026-12-30)
+- Migración manual `V9__opciones_media.sql`: `servicio_opciones.video_url`, tabla `opcion_fotos` (`opcion_id` FK `ON DELETE CASCADE`, `url`, `orden`, índice) y limpieza de `imagen_url`, `video_url` y `servicio_fotos` en servicios con opciones activas. `schema.sql` y `V1..V8*` intactos; las pruebas H2 (`ddl-auto=create-drop`) crean el esquema desde las entidades.
+- Media propio y optativo por opción: **un video o hasta 3 fotos** (excluyentes, máx. 3 fotos y 1 video por opción). Los servicios con `opciones[]` ya no escriben, leen ni muestran `imagenUrl`, `videoUrl` ni `fotoUrls` a nivel de servicio; los servicios comunes (`incluye`) conservan intactos su video o hasta 10 fotos, el bloque «Incluye», el formulario y la vista.
+- Contrato multipart admin por posición en `datos.opciones`: `opcion-<i>-fotos` (repetible), `opcion-<i>-video` (único) y `opcion-<i>-reemplazar` (`"true"` al editar); partes generales `video`/`fotos` solo para servicios comunes. Entidad `OpcionFoto`, `ServicioOpcion.videoUrl`/`fotos`, `OpcionResponse.videoUrl`/`fotoUrls` y DTO interno `OpcionMedia`.
+- `application.properties` y `application-test.properties`: `spring.servlet.multipart.max-file-size=20MB` y `max-request-size=100MB`, alineados con `MAX_VIDEO=20 MB` de `DiscoMediaStorage` (sin el tope efectivo anterior de 6 MB); `ApiExceptionHandler` responde `413` por encima de 20 MB.
+- Vista `ContenidoServicio.tsx`: carrusel reutilizable (`GaleriaFotos`) para las mini-galerías de hasta 3 fotos por opción y video por opción, sin media general arriba en servicios con opciones. Admin `ServicioFormModal.tsx`: selector «Medio del servicio» → selector por opción (Fotos / Video, hasta 3 fotos y checkbox «Reemplazar medio de esta opción» al editar).
+- Verificación vigente: `mvn -B test` → 233 pruebas JUnit 5 (incluye 7 nuevas en `OpcionesMediaTest`); `npm test -- --run` → 52 pruebas Vitest; `npm run build` → OK; `mvn -B -DskipTests package` → `backend/target/mely-faciales.jar`.
+
 ### Added (visual y SEO, 2026-12-29)
 - `cabdf61` — imágenes decorativas `hero-facial.webp`, `banner-skincare.webp` y `og-image.png` integradas en el hero y los encabezados, con paleta rosa/skincare y sin regenerar los assets protegidos con IA.
 - `703cce5` — metadatos globales Open Graph (`og:type`, `og:title`, `og:description`, `og:image=/og-image.png`, `og:image:width=1200`, `og:image:height=630`, `og:image:alt`) y `keywords` en `index.html`; hueco `FOTO_SOBRE_MI = ''` en «Sobre mí» a la espera de la foto real de Mely.
@@ -13,7 +21,7 @@ El formato sigue *Keep a Changelog* y la versión sigue *Semantic Versioning*.
 - `e771fa5` — `banner-skincare.webp` como fondo global de `body` bajo un velo `.82` (contraste AA 4,55:1 con `--texto-suave`), retirándolo de los encabezados `.servicios-hero`.
 - `8ec00cb` — encabezados de Servicios y Resultados unificados con Reseñas (`.resenas-cabecera` + `.section-heading`, sin tarjeta ni borde), `#resenas` transparente para mostrar el fondo de `body` y reglas `.servicios-hero*` retiradas, dejando «Sobre mí» intacto.
 
-Sin cambios en el alcance funcional ni en las cifras vigentes (ver «Alcance cerrado»).
+Sin cambios en el alcance funcional ni en las cifras vigentes en ese momento (ver «Alcance cerrado» para el estado actual tras el incremento de media por opción).
 
 ### Fixed (QA 2026-12-29 y preparación de Sprint 2)
 - INC-07: serialized la baja y la edición concurrente de servicios y reseñas con `@Lock(LockModeType.PESSIMISTIC_WRITE)` sobre la fila en `ResenaService.editar/eliminar` y `ServicioService.actualizarServicio/eliminarServicio`, y tradujo los conflictos residuales (`ObjectOptimisticLockingFailureException`, `ObjectDeletedException`, `StaleStateException`, `EntityNotFoundException`, `PessimisticLockingFailureException` y `DataIntegrityViolationException`) a `404`/`409` en servicios y `ApiExceptionHandler`, sin `500` ni archivos huérfanos. La limpieza `afterCommit` permanece idempotent y best-effort y la lectura `/media/**` no se modifica. `ConcurrenciaInc07Test` añade 3 pruebas con `CountDownLatch` sobre H2 (`mely.media.dir=target/test-media`) para doble `DELETE /api/servicios/{id}`, doble `DELETE /api/resenas/{id}` (una sola huella bloqueada) y doble `PUT /api/resenas/{id}` con el mismo token.
@@ -21,7 +29,7 @@ Sin cambios en el alcance funcional ni en las cifras vigentes (ver «Alcance cer
 - `3234856` — INC-04: `incluye` y `opciones[]` activas son excluyentes en el catálogo.
 - `81d692c` — INC-06: CORS local amplía el origen IPv6 de Vite (`http://[::1]:5175`) junto a `http://localhost:5173` en `application-local.properties`.
 - `d2713bb` — acta de la QA en vivo del 29 de diciembre de 2026 y registro de los 15 CP ejecutados en `docs/11-gestion-de-la-calidad-y-pruebas.md`.
-- Verificación vigente: `mvn -B test` → 220 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK; `mvn -B -DskipTests package` → `backend/target/mely-faciales.jar`.
+- Verificación vigente: `mvn -B test` → 233 pruebas JUnit 5; `npm test -- --run` → 52 pruebas Vitest; `npm run build` → OK; `mvn -B -DskipTests package` → `backend/target/mely-faciales.jar`.
 
 ### Added
 - Sección pública «Resultados» en `/resultados` con menú cerrado `Inicio | Servicios | Resultados | Reseñas`: cada historia muestra «Antes» (foto + comentario de Mely) y `Sesión 1`, `Sesión 2`, … con descripción y foto en orden, sin nombre de clienta ni imágenes decorativas; `titulo` corto opcional (máx. 120) solo identifica la historia.
@@ -36,7 +44,7 @@ Sin cambios en el alcance funcional ni en las cifras vigentes (ver «Alcance cer
 - `DELETE /api/servicios/{id}` pasa de baja lógica (`activo=false`) a **borrado físico**: elimina el servicio, opciones, fotos, publicaciones y reseñas asociadas junto con sus archivos de media, y bloquea las `huella_persona` de esas reseñas en `resena_huellas_bloqueadas`. `ResenaService.publicar/editar` consulta esa tabla y responde 400 `Solo se permite una reseña por persona.` a las personas bloqueadas, igual que tras `DELETE /api/resenas/{id}`.
 - Frontend: «Desactivar» sustituido por «Eliminar» en tarjetas y detalles de `Servicios` y `Resultados`, con confirmaciones explícitas de borrado definitivo y clientes `eliminarServicio`/`eliminarResultado`.
 - Las columnas `activo` permanecen en entidades, DTOs y esquema por `ddl-auto=validate` y el GET público sigue filtrando `activo=true`, pero ya no se usan para ocultar servicios ni casos desde la UI admin.
-- Verificación vigente: `mvn -B test` → 220 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK.
+- Verificación vigente: `mvn -B test` → 233 pruebas JUnit 5; `npm test -- --run` → 52 pruebas Vitest; `npm run build` → OK.
 
 ### Fixed
 - Contrato 5B compactado: el detalle público oculta servicios inactivos y se añade `GET /api/admin/servicios/{id}` para gestión admin; `activo` se preserva en PUT cuando se omite.
@@ -141,11 +149,11 @@ Sin cambios en el alcance funcional ni en las cifras vigentes (ver «Alcance cer
 
 ### Alcance cerrado
 - Sprint 1 cerrado con construcciones 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 en Done; despliegue pendiente para Sprint 2.
-- Servicio = video **o** hasta 10 fotos; `incluye` **o** `opciones[]`; `orden` interno no editable; sin portada explícita en la UI.
+- Servicio = `incluye` **o** `opciones[]`; `orden` interno no editable; sin portada explícita en la UI. Servicio común (`incluye`) = video **o** hasta 10 fotos a nivel de servicio. Servicio con opciones = media optativo solo por opción: **un video o hasta 3 fotos** por opción (excluyentes), sin media general.
 - Reseña = 0..3 fotos, una por persona (huella) e IP con `Solo se permite una reseña por persona.`, edición de todos los campos solo 5 minutos con token seguro; admin solo elimina.
 - Seguridad: CSRF con `X-XSRF-TOKEN`, login discreto, footer `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, logout POST `/salir` → 204 y WhatsApp configurable mediante `MELY_WHATSAPP_NUMERO`.
 - Menú público cerrado: `Inicio | Servicios | Resultados | Reseñas`; footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>` intacto.
-- Verificación vigente: `mvn -B test` → 220 pruebas JUnit 5; `npm test -- --run` → 47 pruebas Vitest; `npm run build` → OK; `git diff --check` → limpio.
+- Verificación vigente: `mvn -B test` → 233 pruebas JUnit 5; `npm test -- --run` → 52 pruebas Vitest; `npm run build` → OK; `git diff --check` → limpio.
 
 ## [0.1.0] - 2026-11-25
 

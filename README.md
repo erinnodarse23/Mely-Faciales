@@ -5,7 +5,7 @@
 [![Estado](https://img.shields.io/badge/Estado-Sprint%201%20cerrado-22c55e)](#estado-del-proyecto)
 [![Stack](https://img.shields.io/badge/Stack-Java%20%2B%20React-0ea5e9)](#stack)
 
-Web publicitaria para **Mely Faciales**: catálogo de servicios faciales con video **o** hasta 10 fotos por servicio, bloque «Incluye», opciones variantes, sección pública de resultados (evoluciones reales contadas por Mely), muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
+Web publicitaria para **Mely Faciales**: catálogo de servicios faciales comunes (video **o** hasta 10 fotos, bloque «Incluye») y servicios con opciones variantes (media optativo por opción: **un video o hasta 3 fotos**), sección pública de resultados (evoluciones reales contadas por Mely), muro de reseñas de clientas y contacto directo por WhatsApp. Sin sistema de citas: las citas se gestionan manualmente por WhatsApp.
 
 ## Estado del proyecto
 
@@ -13,12 +13,12 @@ Sprint 0 (definición, requisitos, análisis y diseño) y Sprint 1 (implementaci
 
 El menú público es cerrado: `Inicio | Servicios | Resultados | Reseñas` (`/`, `/servicios`, `/resultados`, `/resenas`).
 
-Verificación vigente: `mvn -B test` → **220 pruebas JUnit 5** en verde; `npm test -- --run` → **47 pruebas Vitest** en verde; `npm run build` → OK.
+Verificación vigente: `mvn -B test` → **233 pruebas JUnit 5** en verde; `npm test -- --run` → **52 pruebas Vitest** en verde; `npm run build` → OK.
 
 ## Alcance implementado
 
-- `Servicio`: nombre, descripción, precio opcional, activo, `incluye` **o** `opciones[]` (nunca ambos), video **o** hasta 10 fotos (nunca ambos) y `orden` interno no editable. No hay campo de portada en la UI: la imagen de portada se deriva de la primera foto. Tipos: **Servicio común** y **Servicio con opciones**.
-- `ServicioOpcion`: `id` estable, nombre, descripción, `incluye`, activo y orden interno. Al desactivar o quitar una opción se conserva la fila y su ID; un ID ajeno al servicio responde 400 con `La opción no pertenece al servicio`.
+- `Servicio`: nombre, descripción, precio opcional, activo, `incluye` **o** `opciones[]` (nunca ambos) y `orden` interno no editable. No hay campo de portada en la UI. Tipos: **Servicio común** (video **o** hasta 10 fotos a nivel de servicio; la imagen de portada se deriva de la primera foto) y **Servicio con opciones** (sin `imagenUrl`, `videoUrl` ni `fotoUrls` generales: la media vive solo en cada opción). `spring.servlet.multipart.max-file-size=20MB` y `max-request-size=100MB`, alineados con `MAX_VIDEO=20 MB` de `DiscoMediaStorage`.
+- `ServicioOpcion`: `id` estable, nombre, descripción, `incluye`, activo, orden interno y media optativa (**un video o hasta 3 fotos**, excluyentes). La vista reutiliza el carrusel para las mini-galerías de hasta 3 fotos; al editar, el checkbox «Reemplazar medio de esta opción» decide si se sustituye la media anterior. Al desactivar o quitar una opción se conserva la fila y su ID; un ID ajeno al servicio responde 400 con `La opción no pertenece al servicio`.
 - `Resena`: foto opcional (0..3), varias servicios y opciones por reseña, una reseña por persona (huella) e IP con el mensaje exacto `Solo se permite una reseña por persona.` y edición de todos los campos solo durante 5 minutos mediante token seguro. El admin solo elimina reseñas; al eliminar una reseña o un servicio con reseñas, las `huella_persona` quedan bloqueadas en `resena_huellas_bloqueadas` (migración manual `V8__resena_huellas_bloqueadas.sql`) para que esa persona no pueda volver a reseñar.
 - `ResultadoCaso`: historias reales sin nombre de clienta (`titulo` corto opcional, máx. 120, solo identifica la historia), con bloque «Antes» (foto y comentario obligatorios redactados por Mely) y hasta 10 `ResultadoSesion` ordenadas (descripción y foto obligatorias). El público solo lee casos activos; la admin crea, edita y **elimina** casos de forma definitiva (caso, sesiones y fotos) desde `/resultados` con login `ADMIN` y CSRF. Migración manual: `backend/src/main/resources/db/manual/V7__resultado_casos.sql`.
 - La baja de servicios y resultados es **física** (`DELETE /api/servicios/{id}` y `DELETE /api/resultados/{id}`): se borran las filas y sus archivos de media. Las columnas `activo` se conservan en entidad/DTO/esquema por compatibilidad (`ddl-auto=validate`) y el GET público sigue filtrando `activo=true`, pero la UI admin ya no usa «Desactivar».
@@ -59,7 +59,7 @@ mvn spring-boot:run
 
 Requiere PostgreSQL corriendo en `localhost:5432` con la base `mely_faciales` existente. `application.properties` define `spring.profiles.default=local`, así que el perfil `local` se activa automáticamente: aporta la conexión de desarrollo, CORS para `http://localhost:5173,http://[::1]:5175` y la configuración local de autenticación mediante variables de entorno `MELY_ADMIN_USUARIO` y `MELY_ADMIN_CLAVE` (sin valores reales versionados). Las pruebas usan H2 y no necesitan PostgreSQL.
 
-Las migraciones `V7__resultado_casos.sql` y `V8__resena_huellas_bloqueadas.sql` son manuales: sobre una base ya creada, ejecútalas en orden con `psql` antes de arrancar el backend (`V8` crea `resena_huellas_bloqueadas` para conservar el bloqueo antiabuso tras eliminar reseñas o servicios).
+Las migraciones `V7__resultado_casos.sql`, `V8__resena_huellas_bloqueadas.sql` y `V9__opciones_media.sql` son manuales: sobre una base ya creada, ejecútalas en orden con `psql` antes de arrancar el backend (`V8` crea `resena_huellas_bloqueadas` para conservar el bloqueo antiabuso tras eliminar reseñas o servicios; `V9` añade `video_url` y `opcion_fotos` para la media por opción y limpia la media general de los servicios con opciones activas).
 
 Para generar enlaces de WhatsApp, define `MELY_WHATSAPP_NUMERO`; el número no se versiona en `backend/src`. Para la autenticación de administradoras (CU-07), usa variables `MELY_*`; no incluyas claves ni tokens reales en archivos versionados. El login web está en la ruta discreta `/acceso` (no enlazada desde el sitio público) y el footer incluye el acceso exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`. La ruta discreta es una medida de UX; la protección real es una clave fuerte + HTTPS + límite de intentos. En despliegue con HTTPS configura `MELY_COOKIE_SECURE=true`. El redirect posterior al acceso es relativo al origen, saneado mediante `volver` o `Referer`; el logout es POST `/salir` y responde 204.
 
@@ -71,7 +71,7 @@ mvn -B test
 mvn -DskipTests package
 ```
 
-`mvn -B test` ejecuta 220 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
+`mvn -B test` ejecuta 233 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
 
 ```bash
 cd frontend
@@ -79,7 +79,7 @@ npm test -- --run
 npm run build
 ```
 
-`npm test -- --run` ejecuta 47 pruebas Vitest en verde y `npm run build` genera `frontend/dist/`.
+`npm test -- --run` ejecuta 52 pruebas Vitest en verde y `npm run build` genera `frontend/dist/`.
 
 ## Despliegue (Sprint 2)
 
@@ -99,12 +99,12 @@ Decisión de despliegue (ADR operativo en `deploy/GUIA-DESPLIEGUE.md`): **Oracle
 - VM Oracle creada y su IP pública; token de DuckDNS y los valores `MELY_*` reales (no se versionan claves, tokens ni IPs).
 
 **Checklist de despliegue:**
-1. Aprovisionar VM Ampere A1 (Ubuntu 24.04, volumen 20 GB, puertos 80/443 abiertos) y PostgreSQL; ejecutar a mano y en orden `backend/src/main/resources/db/manual/V7__resultado_casos.sql` y `V8__resena_huellas_bloqueadas.sql` sobre la base creada por `schema.sql` (`spring.jpa.hibernate.ddl-auto=validate`).
+1. Aprovisionar VM Ampere A1 (Ubuntu 24.04, volumen 20 GB, puertos 80/443 abiertos) y PostgreSQL; ejecutar a mano y en orden `backend/src/main/resources/db/manual/V7__resultado_casos.sql`, `V8__resena_huellas_bloqueadas.sql` y `V9__opciones_media.sql` sobre la base creada por `schema.sql` (`spring.jpa.hibernate.ddl-auto=validate`).
 2. Configurar DuckDNS + Caddy/Let's Encrypt (`deploy/Caddyfile`) con el `handle` de reverse proxy; comprobar el SPA fallback y que `/api`, `/acceso`, `/salir`, `/panel` y `/media` alcanzan `127.0.0.1:8080` en el mismo origen.
 3. Copiar `backend/target/mely-faciales.jar` a `/opt/mely-faciales/` y `frontend/dist/` a `/var/www/mely-faciales/dist/`; crear `/etc/mely-faciales.env` con permisos `600` e instalar `deploy/mely-faciales.service` con `SPRING_PROFILES_ACTIVE=prod`.
 4. SEO y visibilidad: sustituir `og:image` por la URL absoluta `https://melyfaciales.duckdns.org/og-image.png`, añadir `canonical` y `sitemap.xml` con ese origen y dar de alta el sitio en Search Console y Google Business Profile.
 5. Backups y mantenimiento: programar `deploy/backup.sh` (`pg_dump` en formato custom + copia de `$MELY_MEDIA_DIR`, 14 días de retención) y `deploy/duckdns-update.sh` cada 5 min según `deploy/duckdns-cron.txt`.
-6. Comprobar en vivo `GET /api/csrf` y `X-XSRF-TOKEN` en POST/PUT/DELETE, login en `/acceso` con la clave real (sin exponerla ni agotar intentos), footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, carga de medios y limpieza tras bajas/duplicados concurrentes (INC-07); verificar que `spring.servlet.multipart.max-file-size=6MB` es el límite efectivo por parte frente a `MAX_VIDEO=20 MB` de `DiscoMediaStorage`.
+6. Comprobar en vivo `GET /api/csrf` y `X-XSRF-TOKEN` en POST/PUT/DELETE, login en `/acceso` con la clave real (sin exponerla ni agotar intentos), footer exacto `<a href="/acceso" className="footer-acceso">Mely Faciales</a>`, carga de medios (incluido 1 video o hasta 3 fotos por opción y el servicio común intacto) y limpieza tras bajas/duplicados concurrentes (INC-07); verificar que `spring.servlet.multipart.max-file-size=20MB` / `max-request-size=100MB` están alineados con `MAX_VIDEO=20 MB` de `DiscoMediaStorage` y que un video mayor responde `413`.
 7. Ejecutar un smoke controlado de INC-02/04/06/07 con marcador QA y limpieza total, sin claves ni datos QA en commits, y registrar la fecha/versión desplegada en `CHANGELOG.md` y `SPRINTBOARD.md`.
 
 Incidencias aún abiertas para Sprint 2: INC-03 (cosmética del 403 de `/salir`), INC-05 restante (OG/keywords por servicio, `canonical` y `sitemap.xml`), CORS de despliegue y evaluación de `UNIQUE`/bloqueo a nivel de BD para la huella y la ventana de IP.
@@ -117,4 +117,4 @@ Incidencias aún abiertas para Sprint 2: INC-03 (cosmética del 403 de `/salir`)
 
 ---
 
-*Mely Faciales · Documentación oficial · Sprint 1 cerrado · Actualizado: 2026-12-29*
+*Mely Faciales · Documentación oficial · Sprint 1 cerrado · Actualizado: 2026-12-30*
