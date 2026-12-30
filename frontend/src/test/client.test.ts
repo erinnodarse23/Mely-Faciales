@@ -79,7 +79,7 @@ describe('cliente API', () => {
     });
   });
 
-  it('envía servicios admin como multipart con CSRF', async () => {
+  it('envía servicios admin como multipart con CSRF y media general solo en servicios comunes', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'abc123' }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'serv-1' }), { status: 201 }));
@@ -91,7 +91,7 @@ describe('cliente API', () => {
       precio: 30,
       orden: 1,
       activo: true,
-      opciones: [{ nombre: 'Manual', activo: true }],
+      opciones: [],
       fotos: [foto],
     });
 
@@ -103,9 +103,59 @@ describe('cliente API', () => {
       headers: { 'X-XSRF-TOKEN': 'abc123' },
     });
     const cuerpo = fetchMock.mock.calls[1][1].body as FormData;
-    expect(cuerpo.getAll('fotos')).toHaveLength(1);
+    expect(cuerpo.getAll('fotos')).toEqual([foto]);
     const datos = JSON.parse(await (cuerpo.get('datos') as Blob).text());
-    expect(datos).toMatchObject({ nombre: 'Facial nuevo', opciones: [{ nombre: 'Manual' }] });
+    expect(datos).toMatchObject({ nombre: 'Facial nuevo', opciones: [] });
+  });
+
+  it('envía fotos y video por opción indexados según datos.opciones', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'abc123' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'serv-1' }), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'abc123' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'serv-1' }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const f1 = new File(['1'], '1.jpg', { type: 'image/jpeg' });
+    const f2 = new File(['2'], '2.jpg', { type: 'image/jpeg' });
+    const video = new File(['v'], 'manual.mp4', { type: 'video/mp4' });
+
+    await crearServicio({
+      nombre: 'Facial con opciones',
+      precio: null,
+      orden: 0,
+      activo: true,
+      opciones: [
+        { nombre: 'Manual', activo: true, fotos: [f1, f2] },
+        { nombre: 'Alta frecuencia', activo: true, video },
+      ],
+      video: new File(['x'], 'general.mp4', { type: 'video/mp4' }),
+    });
+    await actualizarServicio('serv-1', {
+      nombre: 'Facial con opciones',
+      precio: null,
+      orden: 0,
+      activo: true,
+      opciones: [
+        { id: 'op-1', nombre: 'Manual', activo: true, video, reemplazar: true },
+      ],
+    });
+
+    const crear = fetchMock.mock.calls[1][1].body as FormData;
+    expect(crear.getAll('opcion-0-fotos')).toEqual([f1, f2]);
+    expect(crear.get('opcion-1-video')).toBe(video);
+    expect(crear.get('video')).toBeNull();
+    expect(crear.get('fotos')).toBeNull();
+    expect(JSON.parse(await (crear.get('datos') as Blob).text()).opciones).toEqual([
+      { nombre: 'Manual', activo: true },
+      { nombre: 'Alta frecuencia', activo: true },
+    ]);
+
+    const editar = fetchMock.mock.calls[3][1].body as FormData;
+    expect(editar.get('opcion-0-video')).toBe(video);
+    expect(editar.get('opcion-0-reemplazar')).toBe('true');
+    expect(JSON.parse(await (editar.get('datos') as Blob).text()).opciones).toEqual([
+      { id: 'op-1', nombre: 'Manual', activo: true },
+    ]);
   });
 
   it('envía el id de las opciones existentes al crear y al actualizar', async () => {

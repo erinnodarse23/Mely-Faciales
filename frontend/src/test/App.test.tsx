@@ -57,10 +57,10 @@ const servicioCompleto = {
   id: 'serv-1',
   nombre: 'Facial completo',
   descripcion: 'Ritual completo',
-  incluye: 'Limpieza\nHidratación\nMascarilla',
+  incluye: null,
   precio: 25,
   imagenUrl: null,
-  videoUrl: 'videos/facial.mp4',
+  videoUrl: null,
   fotoUrls: [],
   orden: 2,
   activo: true,
@@ -72,6 +72,8 @@ const servicioCompleto = {
       incluye: 'Limpieza\nMascarilla',
       orden: 1,
       activo: true,
+      videoUrl: 'videos/manual.mp4',
+      fotoUrls: [],
     },
     {
       id: 'op-2',
@@ -80,6 +82,8 @@ const servicioCompleto = {
       incluye: null,
       orden: 2,
       activo: true,
+      videoUrl: null,
+      fotoUrls: [],
     },
   ],
 };
@@ -102,9 +106,52 @@ const servicioConFotos: ServicioResumen = {
   ...servicioCompleto,
   id: 'serv-3',
   nombre: 'Facial con fotos',
+  opciones: [],
   imagenUrl: '/media/fotos/1.png',
   videoUrl: null,
   fotoUrls: ['/media/fotos/1.png', '/media/fotos/2.png'],
+};
+
+const servicioComunConVideo: ServicioResumen = {
+  ...servicioCompleto,
+  id: 'serv-4',
+  nombre: 'Facial en video',
+  incluye: 'Limpieza\nHidratación',
+  opciones: [],
+  imagenUrl: null,
+  videoUrl: 'videos/comun.mp4',
+  fotoUrls: [],
+};
+
+const servicioConMediaPorOpcion: ServicioResumen = {
+  ...servicioCompleto,
+  id: 'serv-5',
+  nombre: 'Facial con medios por opción',
+  imagenUrl: '/media/fotos/general.png',
+  videoUrl: 'videos/general.mp4',
+  fotoUrls: ['/media/fotos/general.png'],
+  opciones: [
+    {
+      id: 'op-a',
+      nombre: 'Manual',
+      descripcion: 'Masaje manual',
+      incluye: 'Limpieza',
+      orden: 0,
+      activo: true,
+      videoUrl: null,
+      fotoUrls: ['/media/fotos/m1.png', '/media/fotos/m2.png', '/media/fotos/m3.png'],
+    },
+    {
+      id: 'op-b',
+      nombre: 'Alta frecuencia',
+      descripcion: 'Equipo de alta frecuencia',
+      incluye: null,
+      orden: 1,
+      activo: true,
+      videoUrl: 'videos/alta.mp4',
+      fotoUrls: [],
+    },
+  ],
 };
 
 const detalle: ServicioDetalle = {
@@ -221,7 +268,7 @@ describe('SPA pública de Mely Faciales', () => {
     expect(screen.getAllByRole('link', { name: /WhatsApp/ })).toHaveLength(1);
   });
 
-  it('en /servicios muestra tarjetas ordenadas con video, incluye, opciones y precio presente', async () => {
+  it('en /servicios muestra tarjetas ordenadas con video por opción, incluye, opciones y precio presente', async () => {
     vi.mocked(getServicios).mockResolvedValue(serviciosConDatos);
     renderEn('/');
 
@@ -243,7 +290,9 @@ describe('SPA pública de Mely Faciales', () => {
     expect(within(facial).getAllByText('Limpieza')).toHaveLength(1);
     expect(within(facial).queryByText('Hidratación')).not.toBeInTheDocument();
     expect(within(facial).getByText('Mascarilla')).toBeInTheDocument();
-    expect(within(facial).getByLabelText('Video de Facial completo')).toHaveAttribute('src', 'videos/facial.mp4');
+    expect(within(facial).queryByLabelText('Video de Facial completo')).not.toBeInTheDocument();
+    expect(within(facial).queryByRole('img', { name: /de Facial completo/ })).not.toBeInTheDocument();
+    expect(within(facial).getByLabelText('Video de Manual')).toHaveAttribute('src', 'videos/manual.mp4');
     expect(within(facial).getByRole('heading', { name: 'Opciones' })).toBeInTheDocument();
     expect(within(facial).getByRole('heading', { name: 'Manual' })).toBeInTheDocument();
     expect(within(facial).getByText('Masaje manual')).toBeInTheDocument();
@@ -288,7 +337,8 @@ describe('SPA pública de Mely Faciales', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Ver más de Facial completo' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Facial completo' })).toBeInTheDocument();
-    expect(within(dialog).getByLabelText('Video de Facial completo')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Video de Manual')).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Video de Facial completo')).not.toBeInTheDocument();
     expect(within(dialog).getByRole('heading', { name: 'Opciones' })).toBeInTheDocument();
     expect(within(dialog).getByRole('heading', { name: 'Manual' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /WhatsApp/ })).toHaveLength(2);
@@ -600,6 +650,10 @@ describe('SPA pública de Mely Faciales', () => {
 
   it('el formulario admin distingue el incluye del servicio del de cada opción', async () => {
     vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    vi.mocked(getAdminServicio).mockResolvedValue({
+      ...detalle,
+      incluye: 'Limpieza\nHidratación\nMascarilla',
+    });
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
     renderEn('/servicios');
 
@@ -818,7 +872,7 @@ describe('SPA pública de Mely Faciales', () => {
     }));
   });
 
-  it('en edición el medio inicial se deriva del servicio y pide confirmación al cambiarlo', async () => {
+  it('en edición el medio inicial de la opción se deriva de su medio y pide confirmación al cambiarlo', async () => {
     vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
     renderEn('/servicios');
@@ -828,13 +882,142 @@ describe('SPA pública de Mely Faciales', () => {
     const dialog = await screen.findByRole('dialog');
     await within(dialog).findByLabelText('Incluye de opción 1');
 
-    expect(within(dialog).getByRole('radio', { name: 'Video' })).toBeChecked();
-    expect(within(dialog).queryByLabelText('Fotos (opcional, hasta 10)')).not.toBeInTheDocument();
+    const opcion1 = dialog.querySelector('.opcion-admin') as HTMLElement;
+    expect(within(dialog).queryByText('Medio del servicio')).not.toBeInTheDocument();
+    expect(within(opcion1).getByRole('radio', { name: 'Video' })).toBeChecked();
+    expect(within(opcion1).getByLabelText('Video (opcional, hasta 20 MB)')).toBeInTheDocument();
+    expect(within(opcion1).queryByLabelText('Fotos (opcional, hasta 3)')).not.toBeInTheDocument();
 
-    fireEvent.click(within(dialog).getByRole('radio', { name: 'Fotos' }));
+    fireEvent.click(within(opcion1).getByLabelText('Fotos'));
     expect(confirmar).toHaveBeenCalledTimes(1);
-    expect(within(dialog).getByLabelText('Fotos (opcional, hasta 10)')).toBeInTheDocument();
-    expect(within(dialog).queryByLabelText('Video (opcional)')).not.toBeInTheDocument();
+    expect(within(opcion1).getByLabelText('Fotos (opcional, hasta 3)')).toBeInTheDocument();
+    expect(within(opcion1).queryByLabelText('Video (opcional, hasta 20 MB)')).not.toBeInTheDocument();
     confirmar.mockRestore();
+  });
+
+  it('en la vista cada opción muestra su video o mini-galería de hasta 3 fotos sin media general', async () => {
+    vi.mocked(getServicios).mockResolvedValue([servicioConMediaPorOpcion]);
+    vi.mocked(getServicio).mockResolvedValue({ ...servicioConMediaPorOpcion, publicaciones: [] });
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    expect(within(tarjeta).queryByRole('img', { name: /de Facial con medios por opción/ })).not.toBeInTheDocument();
+    expect(within(tarjeta).queryByLabelText('Video de Facial con medios por opción')).not.toBeInTheDocument();
+
+    const manual = within(tarjeta).getByRole('heading', { name: 'Manual' }).closest('.opcion-card') as HTMLElement;
+    expect(within(manual).getByRole('img', { name: 'Foto 1 de 3 de Manual' }))
+      .toHaveAttribute('src', '/media/fotos/m1.png');
+    expect(within(manual).getByText('1/3')).toBeInTheDocument();
+    fireEvent.click(within(manual).getByRole('button', { name: 'Foto siguiente' }));
+    expect(within(manual).getByRole('img', { name: 'Foto 2 de 3 de Manual' }))
+      .toHaveAttribute('src', '/media/fotos/m2.png');
+
+    const alta = within(tarjeta).getByRole('heading', { name: 'Alta frecuencia' }).closest('.opcion-card') as HTMLElement;
+    expect(within(alta).getByLabelText('Video de Alta frecuencia')).toHaveAttribute('src', 'videos/alta.mp4');
+    expect(within(alta).queryByRole('img')).not.toBeInTheDocument();
+
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Ver más de Facial con medios por opción' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Video de Alta frecuencia')).toBeInTheDocument();
+    expect(within(dialog).getByRole('img', { name: 'Foto 1 de 3 de Manual' })).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Video de Facial con medios por opción')).not.toBeInTheDocument();
+  });
+
+  it('el formulario admin permite hasta 3 fotos o un video por opción sin media general', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    renderEn('/servicios');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Agregar servicio' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Servicio con opciones' }));
+    fireEvent.change(within(dialog).getByLabelText('Nombre'), { target: { value: 'Facial con opciones' } });
+    fireEvent.change(within(dialog).getByLabelText('Nombre de opción 1'), { target: { value: 'Manual' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Agregar opción' }));
+    fireEvent.change(within(dialog).getByLabelText('Nombre de opción 2'), { target: { value: 'Alta frecuencia' } });
+    const opcionesAdmin = dialog.querySelectorAll('.opcion-admin');
+    const opcion1 = opcionesAdmin[0] as HTMLElement;
+    const opcion2 = opcionesAdmin[1] as HTMLElement;
+
+    expect(within(dialog).queryByLabelText('Fotos (opcional, hasta 10)')).not.toBeInTheDocument();
+    expect(within(dialog).queryByText('Medio del servicio')).not.toBeInTheDocument();
+    expect(within(opcion1).getByLabelText('Fotos (opcional, hasta 3)')).toBeInTheDocument();
+
+    const cuatro = Array.from({ length: 4 }, (_, i) =>
+      new File(['x'], `op${i}.jpg`, { type: 'image/jpeg' }));
+    fireEvent.change(within(opcion1).getByLabelText('Fotos (opcional, hasta 3)'), { target: { files: cuatro } });
+    expect(await within(dialog).findByText('Máximo 3 fotos por opción.')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Crear servicio' }));
+    expect(crearServicio).not.toHaveBeenCalled();
+
+    const tres = cuatro.slice(0, 3);
+    fireEvent.change(within(opcion1).getByLabelText('Fotos (opcional, hasta 3)'), { target: { files: tres } });
+    fireEvent.click(within(opcion2).getByLabelText('Video'));
+    const video = new File(['x'], 'alta.mp4', { type: 'video/mp4' });
+    fireEvent.change(within(opcion2).getByLabelText('Video (opcional, hasta 20 MB)'), { target: { files: [video] } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Crear servicio' }));
+
+    await waitFor(() => expect(crearServicio).toHaveBeenCalledTimes(1));
+    const payload = vi.mocked(crearServicio).mock.calls[0][0];
+    expect(payload.fotos ?? []).toHaveLength(0);
+    expect(payload.video ?? null).toBeNull();
+    expect(payload.opciones[0].fotos).toEqual(tres);
+    expect(payload.opciones[1].video).toBe(video);
+  });
+
+  it('al editar una opción el checkbox Reemplazar decide si se envía el nuevo medio', async () => {
+    vi.mocked(getAdminSesion).mockResolvedValue({ autenticada: true });
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    fireEvent.click(within(tarjeta).getByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByLabelText('Incluye de opción 1');
+
+    const opcion1 = dialog.querySelector('.opcion-admin') as HTMLElement;
+    const fotos = [new File(['x'], 'nueva.png', { type: 'image/png' })];
+    fireEvent.click(within(opcion1).getByLabelText('Fotos'));
+    const reemplazar = within(opcion1).getByRole('checkbox', { name: 'Reemplazar medio de esta opción' });
+    fireEvent.change(within(opcion1).getByLabelText('Fotos (opcional, hasta 3)'), { target: { files: fotos } });
+    expect(reemplazar).toBeChecked();
+    fireEvent.click(reemplazar);
+    expect(reemplazar).not.toBeChecked();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(actualizarServicio).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(actualizarServicio).mock.calls[0][1].opciones[0]).toMatchObject({
+      id: 'op-1',
+      fotos: [],
+      reemplazar: false,
+    });
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    fireEvent.click(within((await screen.findAllByRole('article'))[0]).getByRole('button', { name: 'Editar' }));
+    const dialog2 = await screen.findByRole('dialog');
+    await within(dialog2).findByLabelText('Incluye de opción 1');
+    const opcion1B = dialog2.querySelector('.opcion-admin') as HTMLElement;
+    fireEvent.click(within(opcion1B).getByLabelText('Fotos'));
+    fireEvent.change(within(opcion1B).getByLabelText('Fotos (opcional, hasta 3)'), { target: { files: fotos } });
+    fireEvent.click(within(dialog2).getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(actualizarServicio).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(actualizarServicio).mock.calls[1][1].opciones[0]).toMatchObject({
+      id: 'op-1',
+      fotos,
+      video: null,
+      reemplazar: true,
+    });
+    confirmar.mockRestore();
+  });
+
+  it('el servicio común conserva su video y su bloque Incluye', async () => {
+    vi.mocked(getServicios).mockResolvedValue([servicioComunConVideo]);
+    renderEn('/servicios');
+
+    const tarjeta = (await screen.findAllByRole('article'))[0];
+    expect(within(tarjeta).getByLabelText('Video de Facial en video'))
+      .toHaveAttribute('src', 'videos/comun.mp4');
+    expect(within(tarjeta).getByRole('heading', { name: 'Incluye' })).toBeInTheDocument();
+    expect(within(tarjeta).getByText('Limpieza')).toBeInTheDocument();
+    expect(within(tarjeta).queryByRole('heading', { name: 'Opciones' })).not.toBeInTheDocument();
   });
 });
