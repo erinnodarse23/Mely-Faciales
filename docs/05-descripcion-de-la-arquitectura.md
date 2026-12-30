@@ -1,12 +1,12 @@
 # Descripción de la arquitectura
 
-> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. Sprint 1 cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7) y «Eliminación definitiva y huella antiabuso» (V8): servicios con `incluye` o `opciones[]`, video o hasta 10 fotos, precio opcional, reseñas con foto opcional (0..3), administración de servicios y SPA pública. Backend 220 pruebas JUnit 5 y frontend 47 pruebas Vitest en verde; despliegue pendiente para Sprint 2. `MicroServicio`/`servicio_microservicio` y `sobre_mi` se conservan en esquema pero no se exponen en la API/UI vigente.
+> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. Sprint 1 cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7), «Eliminación definitiva y huella antiabuso» (V8) y «Media por opción» (V9): servicios con `incluye` o `opciones[]`, servicio común con video o hasta 10 fotos y servicio con opciones con media solo por opción (1 video o hasta 3 fotos, excluyentes, sin media general), precio opcional, reseñas con foto opcional (0..3), administración de servicios y SPA pública. Backend 233 pruebas JUnit 5 y frontend 52 pruebas Vitest en verde; despliegue pendiente para Sprint 2. `MicroServicio`/`servicio_microservicio` y `sobre_mi` se conservan en esquema pero no se exponen en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
 | Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
-| Verificación | Backend 220 pruebas JUnit 5 en verde (`mvn -B test`); frontend 47 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Verificación | Backend 233 pruebas JUnit 5 en verde (`mvn -B test`); frontend 52 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
 | Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -26,7 +26,7 @@ La vista de arquitectura describe el modelo de despliegue, la asignación de los
 - WhatsApp es un servicio externo: se emplea un deep link HTTPS, sin API de negocio ni credenciales.
 - No se justifican enlaces redundantes en la configuración actual; su incorporación queda registrada para el ADR de despliegue.
 
-La decisión operativa (ADR) es una **VM Oracle Cloud Always Free Ampere A1 con Ubuntu 24.04 y coste 0 USD/mes**, frente a una opción serverless o de PaaS de pago: así se evitan los cold starts de RNF-07 en un catálogo con reseñas que debe responder de inmediato y se mantiene un coste fijo nulo dentro de la capa gratuita. Se publica bajo el subdominio gratuito `melyfaciales.duckdns.org` con **Caddy + Let's Encrypt en un solo origen**: Caddy sirve `frontend/dist/` con SPA fallback y hace `reverse_proxy` de `/api/*`, `/acceso*`, `/salir*` y `/media/*` hacia `127.0.0.1:8080`, evitando CORS entre orígenes. El dominio propio queda diferido si la clienta lo solicita. El ADR y el procedimiento paso a paso están en `deploy/GUIA-DESPLIEGUE.md`; el paquete de `deploy/` está preparado **sin ejecutar**, por lo que esta configuración todavía no está desplegada.
+La decisión operativa (ADR) es una **VM Oracle Cloud Always Free Ampere A1 con Ubuntu 24.04 y coste 0 USD/mes**, frente a una opción serverless o de PaaS de pago: así se evitan los cold starts de RNF-07 en un catálogo con reseñas que debe responder de inmediato y se mantiene un coste fijo nulo dentro de la capa gratuita. Se publica bajo el subdominio gratuito `melyfaciales.duckdns.org` con **Caddy + Let's Encrypt en un solo origen**: Caddy sirve `frontend/dist/` con SPA fallback y hace `reverse_proxy` de `/api/*`, `/acceso*`, `/salir*`, `/panel*` y `/media/*` hacia `127.0.0.1:8080`, evitando CORS entre orígenes. El dominio propio queda diferido si la clienta lo solicita. El ADR y el procedimiento paso a paso están en `deploy/GUIA-DESPLIEGUE.md`; el paquete de `deploy/` está preparado **sin ejecutar**, por lo que esta configuración todavía no está desplegada.
 
 ### 1.2 Modelo de despliegue
 ![Modelo de despliegue](<images/descripcion-de-la-arquitectura/modelo-despliegue-diseno.png>)

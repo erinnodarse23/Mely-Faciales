@@ -47,7 +47,7 @@ El costo de la calidad reúne las actividades realizadas para lograrla y los cos
 | Categoría | Actividad en el proyecto | Estado |
 |---|---|---|
 | Prevención | Planear la calidad, definir estándares, listas de chequeo y diseño de casos antes de codificar | Aplicado en la documentación |
-| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución de pruebas (220 en verde) | En curso (Sprint 1) |
+| Evaluación | Revisiones técnicas, recopilación de medidas y ejecución de pruebas (233 en verde) | En curso (Sprint 1) |
 | Falla interna | Defectos detectados antes del despliegue, corregidos dentro del sprint | Referencia para Sprint 1 |
 | Falla externa | Defectos detectados después del despliegue, con impacto en la imagen del producto | Referencia para Sprint 1 |
 

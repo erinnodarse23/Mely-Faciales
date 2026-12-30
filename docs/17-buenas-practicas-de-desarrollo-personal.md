@@ -1,6 +1,6 @@
 # Buenas prácticas de desarrollo personal
 
-> **Resumen ejecutivo.** Se adapta el PSP como marco de referencia individual para el trabajo de Erin en Mely Faciales, con Scrum como metodología única y UML como notación única. Sprint 1 cerró con código y 220 pruebas JUnit 5 más 47 pruebas Vitest en verde; los formularios de tiempo, defectos y tamaño, la estimación con PROBE, el valor ganado formal y las vistas de estado y secuencia siguen como prácticas de referencia sin datos reales registrados, junto al seguimiento por tareas del sprintboard.
+> **Resumen ejecutivo.** Se adapta el PSP como marco de referencia individual para el trabajo de Erin en Mely Faciales, con Scrum como metodología única y UML como notación única. Sprint 1 cerró con código y 233 pruebas JUnit 5 más 52 pruebas Vitest en verde (incluido el incremento de media por opción, V9); los formularios de tiempo, defectos y tamaño, la estimación con PROBE, el valor ganado formal y las vistas de estado y secuencia siguen como prácticas de referencia sin datos reales registrados, junto al seguimiento por tareas del sprintboard.
 
 | Campo | Valor |
 |---|---|
@@ -111,7 +111,7 @@ Las listas de chequeo de diseño y de código se aplican antes de cerrar cada en
 | Lista de chequeo de diseño | Revisión de documentos antes de marcarlos `Done` | Aplicado de forma simplificada |
 | Lista de chequeo de código | Definición de lista para el código de Sprint 1 | Preparado para Sprint 1 |
 | Corrección en fase temprana | Cambios registrados en Git y en `CHANGELOG.md` | Aplicado en la documentación |
-| Ejecución de pruebas | 220 pruebas JUnit 5 y 47 pruebas Vitest en verde; 15 CP del documento 11 ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
+| Ejecución de pruebas | 233 pruebas JUnit 5 y 52 pruebas Vitest en verde; 15 CP del documento 11 ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
 | Análisis posterior y formulario PIP | Mejora registrada en la retrospectiva del sprintboard | Aplicado de forma simplificada |
 
 La Definition of Done del sprintboard funciona hoy como lista de chequeo vigente. Las pruebas automatizadas y su ejecución forman parte de Sprint 1.
@@ -146,7 +146,7 @@ El desarrollo iterativo e incremental se alinea con Sprint 1, dedicado al backen
 | Revisiones con lista de chequeo | Definition of Done del sprintboard | Aplicado de forma simplificada |
 | Completitud de diseño | Clases, colaboraciones y construcciones en los documentos 02 a 10 | Aplicado en la documentación |
 | Desarrollo iterativo e incremental | Sprint 1 implementado (backend y frontend); Sprint 2 dedicado al despliegue | Aplicado en Sprint 1 |
-| Ejecución de pruebas | 220 pruebas JUnit 5 y 47 pruebas Vitest en verde; 15 CP ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
+| Ejecución de pruebas | 233 pruebas JUnit 5 y 52 pruebas Vitest en verde; 15 CP ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
 
 La trazabilidad se apoya en el documento 14, que introduce el PSP de forma resumida; en el documento 15, que fija el monitoreo y la ausencia de umbrales; en el documento 16, que conserva la evidencia en Git y en el registro de cambios; y en `SPRINTBOARD.md` y `CHANGELOG.md`, que muestran el avance real.
 

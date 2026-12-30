@@ -1,12 +1,12 @@
 # Modelo de Diseño del Sistema
 
-> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18. Sprint 1 está cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7) y «Eliminación definitiva y huella antiabuso» (V8): servicios con `incluye` o `opciones[]`, video o hasta 10 fotos, precio opcional, reseñas con foto opcional (0..3) y edición por token de 5 minutos, administración de servicios y SPA pública. Backend 220 pruebas JUnit 5 y frontend 47 pruebas Vitest en verde; despliegue pendiente para Sprint 2.
+> **Resumen ejecutivo.** El modelo de análisis se transforma en un modelo físico aplicable a Java 25 LTS + Spring Boot 4.1 y React + TypeScript para Mely Faciales. Se definen 4 paquetes de diseño —materializados en seis paquetes de implementación—, 5 subsistemas, 5 interfaces de aplicación, las clases del diseño y 8 realizaciones de caso de uso. El resultado son 50 diagramas de diseño distribuidos entre este documento y los documentos 04, 05, 06, 07, 08, 09, 11, 13, 14, 15, 16, 17 y 18. Sprint 1 está cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7), «Eliminación definitiva y huella antiabuso» (V8) y «Media por opción» (V9): servicios con `incluye` o `opciones[]`, servicio común con video o hasta 10 fotos y servicio con opciones con media solo por opción (1 video o hasta 3 fotos, excluyentes, sin media general), precio opcional, reseñas con foto opcional (0..3) y edición por token de 5 minutos, administración de servicios y SPA pública. Backend 233 pruebas JUnit 5 y frontend 52 pruebas Vitest en verde; despliegue pendiente para Sprint 2.
 
 | Campo | Valor |
 |---|---|
 | Versión | 2.4 |
 | Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
-| Verificación | Backend 220 pruebas JUnit 5 en verde (`mvn -B test`); frontend 47 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Verificación | Backend 233 pruebas JUnit 5 en verde (`mvn -B test`); frontend 52 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
 | Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |

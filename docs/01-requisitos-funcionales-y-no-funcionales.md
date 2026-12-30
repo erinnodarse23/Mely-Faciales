@@ -1,12 +1,12 @@
 # Extracción de requisitos funcionales y no funcionales
 
-> **Resumen ejecutivo.** Se identifican 12 requisitos funcionales y 10 no funcionales para la web publicitaria de Mely Faciales. Son la entrada al modelado UML del proyecto y se planifican en `SPRINTBOARD.md` bajo Scrum. Sprint 1 está cerrado con las construcciones 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7) y «Eliminación definitiva y huella antiabuso» (V8): catálogo de servicios, reseñas con foto opcional, administración de servicios y SPA pública; el despliegue queda para Sprint 2. El carrusel global de tratamientos, el deep link `?tratamiento=` y la edición de «Sobre mí» desde admin son históricos/no vigentes.
+> **Resumen ejecutivo.** Se identifican 12 requisitos funcionales y 10 no funcionales para la web publicitaria de Mely Faciales. Son la entrada al modelado UML del proyecto y se planifican en `SPRINTBOARD.md` bajo Scrum. Sprint 1 está cerrado con las construcciones 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7), «Eliminación definitiva y huella antiabuso» (V8) y «Media por opción» (V9): catálogo de servicios con media solo por opción (1 video o hasta 3 fotos) y servicio común intacto (video o hasta 10 fotos), reseñas con foto opcional, administración de servicios y SPA pública; el despliegue queda para Sprint 2. El carrusel global de tratamientos, el deep link `?tratamiento=` y la edición de «Sobre mí» desde admin son históricos/no vigentes.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.3 |
 | Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
-| Verificación | Backend 220 pruebas JUnit 5 en verde (`mvn -B test`); frontend 47 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Verificación | Backend 233 pruebas JUnit 5 en verde (`mvn -B test`); frontend 52 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
 | Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -95,7 +95,7 @@ Prioridad: MoSCoW (Must / Should / Could).
 | RF-11 | CU-01 / CU-08 | 1 | 4 y 5 |
 | RF-12 | CU-02 / CU-08 | 1 | 4 y 5 |
 
-RF-01 a RF-08 y RF-10: implementados y verificados en Sprint 1 (220 pruebas JUnit 5 y 47 pruebas Vitest en verde). RF-11 y RF-12 permanecen como trazabilidad histórica: `MicroServicio`/`servicio_microservicio` se conservan en esquema pero no se exponen en la API/UI.
+RF-01 a RF-08 y RF-10: implementados y verificados en Sprint 1 (233 pruebas JUnit 5 y 52 pruebas Vitest en verde). RF-11 y RF-12 permanecen como trazabilidad histórica: `MicroServicio`/`servicio_microservicio` se conservan en esquema pero no se exponen en la API/UI.
 
 ## 8. Requisitos excluidos explícitamente
 - Sistema de agenda o reserva de citas (fuera de alcance en esta fase).
