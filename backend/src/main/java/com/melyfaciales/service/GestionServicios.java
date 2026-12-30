@@ -18,11 +18,13 @@ public interface GestionServicios {
 
     ServicioDetalleResponse crearServicio(ServicioRequest datos, byte[] imagen, String nombreImagen,
                                           byte[] video, String nombreVideo,
-                                          List<byte[]> fotos, List<String> nombresFotos);
+                                          List<byte[]> fotos, List<String> nombresFotos,
+                                          List<OpcionMedia> opcionesMedia);
 
     ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen,
                                                byte[] video, String nombreVideo,
-                                               List<byte[]> fotos, List<String> nombresFotos);
+                                               List<byte[]> fotos, List<String> nombresFotos,
+                                               List<OpcionMedia> opcionesMedia);
 
     void eliminarServicio(UUID id);
 }

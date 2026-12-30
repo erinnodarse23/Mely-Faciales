@@ -1,5 +1,6 @@
 package com.melyfaciales.dto.response;
 
+import java.util.List;
 import java.util.UUID;
 
 public record OpcionResponse(
@@ -8,5 +9,7 @@ public record OpcionResponse(
         String descripcion,
         String incluye,
         int orden,
-        boolean activo) {
+        boolean activo,
+        String videoUrl,
+        List<String> fotoUrls) {
 }

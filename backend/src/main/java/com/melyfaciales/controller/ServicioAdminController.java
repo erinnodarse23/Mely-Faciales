@@ -1,9 +1,11 @@
 package com.melyfaciales.controller;
 
+import com.melyfaciales.dto.request.OpcionRequest;
 import com.melyfaciales.dto.request.ServicioRequest;
 import com.melyfaciales.dto.response.ServicioDetalleResponse;
 import com.melyfaciales.dto.response.ServicioResumenResponse;
 import com.melyfaciales.service.GestionServicios;
+import com.melyfaciales.service.OpcionMedia;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.net.URI;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
@@ -49,14 +52,14 @@ public class ServicioAdminController {
             @RequestPart("datos") @Valid ServicioRequest datos,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen,
             @RequestPart(value = "video", required = false) MultipartFile video,
-            @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos) throws IOException {
-        List<MultipartFile> fotosEfectivas = fotosEfectivas(fotos, imagen);
-        validarFotos(fotosEfectivas, video);
-        MultipartFile imagenParaServicio = fotosEfectivas.isEmpty() ? imagen : null;
+            @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos,
+            MultipartHttpServletRequest request) throws IOException {
+        MedioGeneral medio = medioGeneral(datos, imagen, video, fotos);
         ServicioDetalleResponse creado = servicios.crearServicio(datos,
-                bytes(imagenParaServicio), nombre(imagenParaServicio),
-                bytes(video), nombre(video),
-                bytesFotos(fotosEfectivas), nombresFotos(fotosEfectivas));
+                medio.imagen(), medio.nombreImagen(),
+                medio.video(), medio.nombreVideo(),
+                medio.fotos(), medio.nombresFotos(),
+                opcionesMedia(datos, request));
         return ResponseEntity.created(URI.create("/api/servicios/" + creado.id())).body(creado);
     }
 
@@ -66,20 +69,68 @@ public class ServicioAdminController {
             @RequestPart("datos") @Valid ServicioRequest datos,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen,
             @RequestPart(value = "video", required = false) MultipartFile video,
-            @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos) throws IOException {
-        List<MultipartFile> fotosEfectivas = fotosEfectivas(fotos, imagen);
-        validarFotos(fotosEfectivas, video);
-        MultipartFile imagenParaServicio = fotosEfectivas.isEmpty() ? imagen : null;
+            @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos,
+            MultipartHttpServletRequest request) throws IOException {
+        MedioGeneral medio = medioGeneral(datos, imagen, video, fotos);
         return servicios.actualizarServicio(id, datos,
-                bytes(imagenParaServicio), nombre(imagenParaServicio),
-                bytes(video), nombre(video),
-                bytesFotos(fotosEfectivas), nombresFotos(fotosEfectivas));
+                medio.imagen(), medio.nombreImagen(),
+                medio.video(), medio.nombreVideo(),
+                medio.fotos(), medio.nombresFotos(),
+                opcionesMedia(datos, request));
     }
 
     @DeleteMapping("/servicios/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable UUID id) {
         servicios.eliminarServicio(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private record MedioGeneral(byte[] imagen, String nombreImagen, byte[] video, String nombreVideo,
+                                List<byte[]> fotos, List<String> nombresFotos) {
+    }
+
+    private boolean hayOpcionActiva(List<OpcionRequest> opciones) {
+        return opciones != null && opciones.stream()
+                .anyMatch(o -> o != null && (o.activo() == null || o.activo()));
+    }
+
+    private MedioGeneral medioGeneral(ServicioRequest datos, MultipartFile imagen, MultipartFile video,
+                                      List<MultipartFile> fotos) throws IOException {
+        if (hayOpcionActiva(datos.opciones())) {
+            return new MedioGeneral(null, null, null, null, List.of(), List.of());
+        }
+        List<MultipartFile> fotosEfectivas = fotosEfectivas(fotos, imagen);
+        validarFotos(fotosEfectivas, video);
+        MultipartFile imagenParaServicio = fotosEfectivas.isEmpty() ? imagen : null;
+        return new MedioGeneral(
+                bytes(imagenParaServicio), nombre(imagenParaServicio),
+                bytes(video), nombre(video),
+                bytesFotos(fotosEfectivas), nombresFotos(fotosEfectivas));
+    }
+
+    private List<OpcionMedia> opcionesMedia(ServicioRequest datos, MultipartHttpServletRequest request)
+            throws IOException {
+        List<OpcionRequest> opciones = datos.opciones();
+        if (!hayOpcionActiva(opciones)) {
+            return List.of();
+        }
+        List<OpcionMedia> resultado = new ArrayList<>();
+        for (int i = 0; i < opciones.size(); i++) {
+            String prefijo = "opcion-" + i + "-";
+            List<OpcionMedia.Archivo> fotos = new ArrayList<>();
+            for (MultipartFile foto : request.getFiles(prefijo + "fotos")) {
+                if (!foto.isEmpty()) {
+                    fotos.add(new OpcionMedia.Archivo(foto.getBytes(), foto.getOriginalFilename()));
+                }
+            }
+            MultipartFile video = request.getFile(prefijo + "video");
+            OpcionMedia.Archivo videoArchivo = video != null && !video.isEmpty()
+                    ? new OpcionMedia.Archivo(video.getBytes(), video.getOriginalFilename())
+                    : null;
+            boolean reemplazar = "true".equalsIgnoreCase(request.getParameter(prefijo + "reemplazar"));
+            resultado.add(new OpcionMedia(fotos, videoArchivo, reemplazar));
+        }
+        return resultado;
     }
 
     private List<MultipartFile> fotosEfectivas(List<MultipartFile> fotos, MultipartFile imagen) {
