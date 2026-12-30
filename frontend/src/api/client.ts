@@ -155,6 +155,9 @@ export interface ServicioOpcionPayload {
   incluye?: string | null;
   orden?: number;
   activo: boolean;
+  fotos?: File[];
+  video?: File | null;
+  reemplazar?: boolean;
 }
 
 export interface ServicioPayload {
@@ -179,14 +182,24 @@ function appendServicioForm(form: FormData, payload: ServicioPayload): void {
     precio: payload.precio,
     orden: payload.orden,
     activo: payload.activo,
-    opciones: payload.opciones,
+    opciones: payload.opciones.map(({ fotos: _fotos, video: _video, reemplazar: _reemplazar, ...rest }) => rest),
   };
   form.append('datos', new Blob([JSON.stringify(datos)], { type: 'application/json' }));
-  if (payload.imagen) form.append('imagen', payload.imagen);
-  if (payload.video) form.append('video', payload.video);
-  if (payload.fotos?.length) {
-    payload.fotos.forEach((foto) => form.append('fotos', foto));
+  const conOpciones = payload.opciones.some((o) => o.activo);
+  if (!conOpciones) {
+    if (payload.imagen) form.append('imagen', payload.imagen);
+    if (payload.video) form.append('video', payload.video);
+    if (payload.fotos?.length) {
+      payload.fotos.forEach((foto) => form.append('fotos', foto));
+    }
+    return;
   }
+  payload.opciones.forEach((opcion, i) => {
+    const prefijo = `opcion-${i}-`;
+    opcion.fotos?.forEach((foto) => form.append(`${prefijo}fotos`, foto));
+    if (opcion.video) form.append(`${prefijo}video`, opcion.video);
+    if (opcion.reemplazar) form.append(`${prefijo}reemplazar`, 'true');
+  });
 }
 
 export async function crearServicio(payload: ServicioPayload): Promise<ServicioDetalle> {

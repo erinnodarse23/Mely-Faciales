@@ -12,6 +12,8 @@ export interface ServicioOpcion {
   incluye: string | null;
   orden: number;
   activo: boolean;
+  videoUrl: string | null;
+  fotoUrls: string[];
 }
 
 export interface ServicioResumen {

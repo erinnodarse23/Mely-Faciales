@@ -26,54 +26,62 @@ export function Incluye({ texto, idBase }: { texto: string | null; idBase: strin
   );
 }
 
-export function ContenidoServicio({ servicio, idBase, mostrarImagen = false }: Props) {
+function GaleriaFotos({ fotos, nombre, idBase }: { fotos: string[]; nombre: string; idBase: string }) {
   const [indiceFoto, setIndiceFoto] = useState(0);
+  const indice = Math.min(indiceFoto, Math.max(fotos.length - 1, 0));
+  if (fotos.length === 0) return null;
+
+  if (fotos.length === 1) {
+    return (
+      <img src={fotos[0]} alt={`Foto 1 de 1 de ${nombre}`} className="servicio-imagen" />
+    );
+  }
+  return (
+    <div className="servicio-fotos" data-galeria={idBase}>
+      <img
+        src={fotos[indice]}
+        alt={`Foto ${indice + 1} de ${fotos.length} de ${nombre}`}
+        className="servicio-imagen"
+      />
+      <div className="servicio-controles">
+        <button
+          type="button"
+          className="btn-round"
+          aria-label="Foto anterior"
+          onClick={() => setIndiceFoto((actual) => (actual + fotos.length - 1) % fotos.length)}
+        >
+          ‹
+        </button>
+        <span className="servicio-contador" aria-live="polite">{indice + 1}/{fotos.length}</span>
+        <button
+          type="button"
+          className="btn-round"
+          aria-label="Foto siguiente"
+          onClick={() => setIndiceFoto((actual) => (actual + 1) % fotos.length)}
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function ContenidoServicio({ servicio, idBase, mostrarImagen = false }: Props) {
   const precio = formatoPrecio(servicio.precio);
   const opciones = [...servicio.opciones].sort((a, b) => a.orden - b.orden);
-  const fotos = mostrarImagen
+  const fotos = mostrarImagen && opciones.length === 0
     ? (servicio.fotoUrls?.length ? servicio.fotoUrls : servicio.imagenUrl ? [servicio.imagenUrl] : [])
     : [];
-  const indice = Math.min(indiceFoto, Math.max(fotos.length - 1, 0));
 
   return (
     <>
-      {fotos.length === 1 && (
-        <img src={fotos[0]} alt={`Foto 1 de 1 de ${servicio.nombre}`} className="servicio-imagen" />
-      )}
-      {fotos.length > 1 && (
-        <div className="servicio-fotos">
-          <img
-            src={fotos[indice]}
-            alt={`Foto ${indice + 1} de ${fotos.length} de ${servicio.nombre}`}
-            className="servicio-imagen"
-          />
-          <div className="servicio-controles">
-            <button
-              type="button"
-              className="btn-round"
-              aria-label="Foto anterior"
-              onClick={() => setIndiceFoto((actual) => (actual + fotos.length - 1) % fotos.length)}
-            >
-              ‹
-            </button>
-            <span className="servicio-contador" aria-live="polite">{indice + 1}/{fotos.length}</span>
-            <button
-              type="button"
-              className="btn-round"
-              aria-label="Foto siguiente"
-              onClick={() => setIndiceFoto((actual) => (actual + 1) % fotos.length)}
-            >
-              ›
-            </button>
-          </div>
-        </div>
-      )}
+      <GaleriaFotos fotos={fotos} nombre={servicio.nombre} idBase={idBase} />
 
       <div className="servicio-body">
         {precio !== null && <p className="precio">{precio}</p>}
         {servicio.descripcion && <p className="servicio-descripcion">{servicio.descripcion}</p>}
 
-        {servicio.videoUrl && fotos.length === 0 && (
+        {opciones.length === 0 && servicio.videoUrl && fotos.length === 0 && (
           <video
             className="servicio-video"
             src={servicio.videoUrl}
@@ -99,6 +107,17 @@ export function ContenidoServicio({ servicio, idBase, mostrarImagen = false }: P
                     <h5 id={opcionId}>{opcion.nombre}</h5>
                     {opcion.descripcion && <p className="opcion-descripcion">{opcion.descripcion}</p>}
                     <Incluye texto={opcion.incluye} idBase={opcionId} />
+                    <GaleriaFotos fotos={opcion.fotoUrls ?? []} nombre={opcion.nombre} idBase={opcionId} />
+                    {opcion.videoUrl && (
+                      <video
+                        className="servicio-video"
+                        src={opcion.videoUrl}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        aria-label={`Video de ${opcion.nombre}`}
+                      />
+                    )}
                   </li>
                 );
               })}
