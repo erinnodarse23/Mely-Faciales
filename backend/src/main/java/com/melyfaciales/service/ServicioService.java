@@ -154,15 +154,15 @@ public class ServicioService implements GestionServicios {
     public ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen,
                                                        byte[] video, String nombreVideo,
                                                        List<byte[]> fotos, List<String> nombresFotos,
-                                                       List<OpcionMedia> opcionesMedia) {
+                                                       List<OpcionMedia> opcionesMedia, boolean reemplazar) {
         return conConflictoServicio(() -> actualizarServicioBloqueada(
-                id, datos, imagen, nombreImagen, video, nombreVideo, fotos, nombresFotos, opcionesMedia));
+                id, datos, imagen, nombreImagen, video, nombreVideo, fotos, nombresFotos, opcionesMedia, reemplazar));
     }
 
     private ServicioDetalleResponse actualizarServicioBloqueada(UUID id, ServicioRequest datos, byte[] imagen,
                                                                  String nombreImagen, byte[] video, String nombreVideo,
                                                                  List<byte[]> fotos, List<String> nombresFotos,
-                                                                 List<OpcionMedia> opcionesMedia) {
+                                                                 List<OpcionMedia> opcionesMedia, boolean reemplazar) {
         Servicio servicio = servicios.findByIdBloqueada(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Servicio no encontrado"));
         boolean conOpciones = datos.opciones() != null
@@ -197,7 +197,7 @@ public class ServicioService implements GestionServicios {
                 if (videoAnterior != null) {
                     urlsObsoletas.add(videoAnterior);
                 }
-            } else if (reemplazaFotos || reemplazaVideo) {
+            } else if (reemplazaFotos || reemplazaVideo || reemplazar) {
                 List<String> urlsFotosNuevas = new ArrayList<>();
                 for (FotoNueva foto : fotosNuevas) {
                     String url = media.guardarFoto(foto.contenido(), foto.nombre());

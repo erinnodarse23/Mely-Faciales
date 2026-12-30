@@ -72,11 +72,12 @@ public class ServicioAdminController {
             @RequestPart(value = "fotos", required = false) List<MultipartFile> fotos,
             MultipartHttpServletRequest request) throws IOException {
         MedioGeneral medio = medioGeneral(datos, imagen, video, fotos);
+        boolean reemplazar = "true".equalsIgnoreCase(request.getParameter("reemplazar"));
         return servicios.actualizarServicio(id, datos,
                 medio.imagen(), medio.nombreImagen(),
                 medio.video(), medio.nombreVideo(),
                 medio.fotos(), medio.nombresFotos(),
-                opcionesMedia(datos, request));
+                opcionesMedia(datos, request), reemplazar);
     }
 
     @DeleteMapping("/servicios/{id}")

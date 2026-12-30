@@ -24,7 +24,7 @@ public interface GestionServicios {
     ServicioDetalleResponse actualizarServicio(UUID id, ServicioRequest datos, byte[] imagen, String nombreImagen,
                                                byte[] video, String nombreVideo,
                                                List<byte[]> fotos, List<String> nombresFotos,
-                                               List<OpcionMedia> opcionesMedia);
+                                               List<OpcionMedia> opcionesMedia, boolean reemplazar);
 
     void eliminarServicio(UUID id);
 }

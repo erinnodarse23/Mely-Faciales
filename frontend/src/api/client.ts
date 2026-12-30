@@ -192,6 +192,7 @@ function appendServicioForm(form: FormData, payload: ServicioPayload): void {
     if (payload.fotos?.length) {
       payload.fotos.forEach((foto) => form.append('fotos', foto));
     }
+    if (payload.reemplazarFotos === true) form.append('reemplazar', 'true');
     return;
   }
   payload.opciones.forEach((opcion, i) => {
