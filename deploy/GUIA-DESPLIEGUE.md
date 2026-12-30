@@ -59,7 +59,7 @@ Caddy :80/:443 (Let's Encrypt, cabeceras de seguridad)
    - `backend/src/main/resources/db/manual/V1__resenas_multifoto.sql` … `V6__resena_edicion.sql` si aplica a una base nueva
    - `backend/src/main/resources/db/manual/V7__resultado_casos.sql`
    - `backend/src/main/resources/db/manual/V8__resena_huellas_bloqueadas.sql`
-   - `backend/src/main/resources/db/manual/V9__opciones_media.sql` (`servicio_opciones.video_url`, `opcion_fotos` y limpieza de media general en servicios con opciones activas; **no ejecutar en la BD local**)
+   - `backend/src/main/resources/db/manual/V9__opciones_media.sql` (`servicio_opciones.video_url`, `opcion_fotos` y limpieza de media general en servicios con opciones activas; ya aplicada y verificada en la BD local, ejecutar en producción antes de arrancar con `SPRING_PROFILES_ACTIVE=prod`)
 3. `data.sql` siembra de forma idempotente la fila de `administradoras` (`ON CONFLICT DO NOTHING`). `spring.jpa.hibernate.ddl-auto=validate` valida el esquema al arrancar: **no crea tablas**.
 
 ### 3.4 Artefactos, directorios y entorno
