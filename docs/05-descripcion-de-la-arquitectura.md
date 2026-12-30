@@ -1,12 +1,12 @@
 # Descripción de la arquitectura
 
-> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. Sprint 1 cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7), «Eliminación definitiva y huella antiabuso» (V8) y «Media por opción» (V9): servicios con `incluye` o `opciones[]`, servicio común con video o hasta 10 fotos y servicio con opciones con media solo por opción (1 video o hasta 3 fotos, excluyentes, sin media general), precio opcional, reseñas con foto opcional (0..3), administración de servicios y SPA pública. Backend 233 pruebas JUnit 5 y frontend 52 pruebas Vitest en verde; despliegue pendiente para Sprint 2. `MicroServicio`/`servicio_microservicio` y `sobre_mi` se conservan en esquema pero no se exponen en la API/UI vigente.
+> **Resumen ejecutivo.** Modelo de despliegue y mecanismos de diseño de Mely Faciales. Sprint 1 cerrado con 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7), «Eliminación definitiva y huella antiabuso» (V8) y «Media por opción» (V9): servicios con `incluye` o `opciones[]`, servicio común con video o hasta 10 fotos y servicio con opciones con media solo por opción (1 video o hasta 3 fotos, excluyentes, sin media general), precio opcional, reseñas con foto opcional (0..3), administración de servicios y SPA pública. Backend 236 pruebas JUnit 5 y frontend 54 pruebas Vitest en verde; despliegue pendiente para Sprint 2. `MicroServicio`/`servicio_microservicio` y `sobre_mi` se conservan en esquema pero no se exponen en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
 | Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
-| Verificación | Backend 233 pruebas JUnit 5 en verde (`mvn -B test`); frontend 52 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Verificación | Backend 236 pruebas JUnit 5 en verde (`mvn -B test`); frontend 54 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
 | Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |

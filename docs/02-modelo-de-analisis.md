@@ -1,12 +1,12 @@
 # Modelo de Análisis del Sistema
 
-> **Resumen ejecutivo.** 8 casos de uso, 19 clases del análisis y 18 diagramas (1 global, 1 de paquetes, 8 de clases y 8 de colaboración). Los diagramas se referencian desde `images/diagramas de clases del analisis/`, salvo el modelo global, que se incrusta en la sección 3. Sprint 1 cerrado con las construcciones 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7), «Eliminación definitiva y huella antiabuso» (V8) y «Media por opción» (V9); backend 233 pruebas JUnit 5 y frontend 52 pruebas Vitest en verde. Los PNG conservan su diseño histórico: carrusel de tratamientos, `?tratamiento=`, `MicroServicio`/`servicio_microservicio` y edición de «Sobre mí» se conservan como historia/esquema, pero no se exponen en la API/UI vigente.
+> **Resumen ejecutivo.** 8 casos de uso, 19 clases del análisis y 18 diagramas (1 global, 1 de paquetes, 8 de clases y 8 de colaboración). Los diagramas se referencian desde `images/diagramas de clases del analisis/`, salvo el modelo global, que se incrusta en la sección 3. Sprint 1 cerrado con las construcciones 1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done e incrementos «Resultados» (V7), «Eliminación definitiva y huella antiabuso» (V8) y «Media por opción» (V9); backend 236 pruebas JUnit 5 y frontend 54 pruebas Vitest en verde. Los PNG conservan su diseño histórico: carrusel de tratamientos, `?tratamiento=`, `MicroServicio`/`servicio_microservicio` y edición de «Sobre mí» se conservan como historia/esquema, pero no se exponen en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.2 |
 | Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
-| Verificación | Backend 233 pruebas JUnit 5 en verde (`mvn -B test`); frontend 52 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Verificación | Backend 236 pruebas JUnit 5 en verde (`mvn -B test`); frontend 54 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
 | Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |

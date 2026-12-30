@@ -32,7 +32,7 @@ Los cuatro valores se interpretan en la realidad de un proyecto con una sola des
 | Valor | Interpretación en Mely Faciales | Estado |
 |---|---|---|
 | Personas e interacción | Mely participa en la definición y revisión del incremento | Aplicado de forma simplificada |
-| Software que funciona | Incremento con código de 1-3, 4.1, 4.2, 5A, 5B, 6 y los incrementos V7/V8/V9 implementado; 233 pruebas JUnit 5 y 52 pruebas Vitest en verde | Aplicado |
+| Software que funciona | Incremento con código de 1-3, 4.1, 4.2, 5A, 5B, 6 y los incrementos V7/V8/V9 implementado; 236 pruebas JUnit 5 y 54 pruebas Vitest en verde | Aplicado |
 | Colaboración con la clienta | Revisiones de sprint y decisiones registradas por Mely y Erin | Aplicado de forma simplificada |
 | Respuesta al cambio | Cambios evaluados por impacto y registrados en Git y en el changelog | Aplicado de forma simplificada |
 
@@ -99,7 +99,7 @@ XP se usa solo como lista de prácticas útiles. Cada una se evalúa con el esta
 | Estándares de codificación | Convención de nombres aplicada en el código de backend y frontend | Aplicado |
 | Versiones pequeñas | Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 del documento 10 como entregas reducidas | Aplicado |
 | Refactorización | Selector excluyente fotos/video en el formulario admin y alineación documental | Aplicado |
-| Desarrollo guiado por pruebas | 233 pruebas JUnit 5 y 52 pruebas Vitest en verde; 15 CP del documento 11 ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
+| Desarrollo guiado por pruebas | 236 pruebas JUnit 5 y 54 pruebas Vitest en verde; 15 CP del documento 11 ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
 | Programación en pareja | Una sola desarrolladora en el proyecto | No aplicable con una sola desarrolladora |
 | Código de todos | Código versionado en Git, con una sola desarrolladora | Aplicado de forma simplificada |
 | Integración continua | Sin canal automatizado; verificación local con `mvn -B test`, `npm test -- --run` y `npm run build` | Parcial |
@@ -114,7 +114,7 @@ La calidad se sostiene con pruebas automáticas, integración continua y mini-ve
 
 | Elemento | Evidencia real | Estado |
 |---|---|---|
-| Pruebas automáticas | 233 pruebas JUnit 5 y 52 pruebas Vitest en verde; 15 CP del documento 11 ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
+| Pruebas automáticas | 236 pruebas JUnit 5 y 54 pruebas Vitest en verde; 15 CP del documento 11 ejecutados y registrados el 29 de diciembre de 2026 | Aplicado (automatización y CP) |
 | Integración continua | Sin canal automatizado; ejecución local de `mvn -B test`, `npm test -- --run` y `npm run build` | Parcial |
 | Mini-versiones | Construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 del documento 10 | Aplicado |
 | Definition of Done | Lista de chequeo del sprintboard | Aplicado de forma simplificada |
@@ -131,7 +131,7 @@ Los roles que XP reparte entre varias personas se concentran en Erin y Mely. No 
 |---|---|---|
 | Programador | Erin, autora de la documentación y de las construcciones 1-3, 4.1, 4.2, 5A, 5B y 6 | Aplicado |
 | Cliente | Mely, dueña del negocio y priorizadora del alcance | Aplicado de forma simplificada |
-| Pruebas | Erin, con 233 pruebas JUnit 5, 52 pruebas Vitest y 15 CP ejecutados | Aplicado (automatización y CP) |
+| Pruebas | Erin, con 236 pruebas JUnit 5, 54 pruebas Vitest y 15 CP ejecutados | Aplicado (automatización y CP) |
 | Seguimiento | Erin, con progreso y estimaciones en el sprintboard | Aplicado de forma simplificada |
 | Entrenador | Sin figura asignada; acompañamiento documental en Sprint 1 (1-3, 4.1, 4.2, 5A, 5B y 6) | Aplicado de forma simplificada |
 | Consultor | Mely como fuente de decisiones de producto | Aplicado de forma simplificada |
@@ -151,7 +151,7 @@ La concentración de roles reduce la coordinación, pero también concentra el r
 | Formato literal de historia | Sin redacción «Como...» registrada | Referencia para Sprint 1 |
 | Prácticas de ingeniería de XP | Diseño simple, estándares y ritmo sostenible | Preparado para Sprint 1 |
 | Programación en pareja | Una sola desarrolladora | No aplicable con una sola desarrolladora |
-| Pruebas automatizadas e integración continua | 233 pruebas JUnit 5 y 52 pruebas Vitest en verde; sin CI | Parcial |
+| Pruebas automatizadas e integración continua | 236 pruebas JUnit 5 y 54 pruebas Vitest en verde; sin CI | Parcial |
 | Definition of Done | Lista de chequeo del sprintboard y registro en Git | Aplicado de forma simplificada |
 
 La trazabilidad se apoya en los documentos 12 a 17, en `SPRINTBOARD.md` y en `CHANGELOG.md`: los roles y el monitoreo explican quién decide y cómo se mide, la gestión de la configuración conserva la evidencia, y el PSP aporta la disciplina individual que complementa a Scrum sin sustituirlo.

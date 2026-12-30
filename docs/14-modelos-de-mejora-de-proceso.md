@@ -69,7 +69,7 @@ La evaluación valora el porcentaje de actividades realizadas como no implementa
 |---|---|---|
 | Ingeniería de requisitos | RF-01 a RF-12 y trazabilidad con los 8 casos de uso | Altamente implementado |
 | Desarrollo de la solución técnica | Modelos de análisis, diseño, arquitectura e implementación | Altamente implementado |
-| Pruebas de software | 233 pruebas JUnit 5 y 52 pruebas Vitest en verde; 15 CP ejecutados y registrados el 29 de diciembre de 2026 | Aplicado: automatización y CP ejecutados |
+| Pruebas de software | 236 pruebas JUnit 5 y 54 pruebas Vitest en verde; 15 CP ejecutados y registrados el 29 de diciembre de 2026 | Aplicado: automatización y CP ejecutados |
 | Gestión de la configuración | Git, changelog, nombres normalizados y alineados con el modelo | Altamente implementado |
 | Planificación, monitoreo y control | Sprintboard y progreso de tareas | Altamente implementado |
 | Medición y análisis | Conteos de diagramas, criterios de éxito y lista de chequeo | Parcialmente implementado |

@@ -20,7 +20,7 @@ El acceso de administradoras es discreto: `/acceso`, con footer `<a href="/acces
 - `npm run dev`: servidor de desarrollo.
 - `npm run build`: comprobación TypeScript y bundle en `dist/` (incluye los assets públicos restantes).
 - `npm run preview`: servir el bundle ya generado.
-- `npm test`: 52 pruebas Vitest + React Testing Library en verde.
+- `npm test`: 54 pruebas Vitest + React Testing Library en verde.
 
 Las peticiones POST/PUT/DELETE envían `X-XSRF-TOKEN` leído de la cookie CSRF del backend.
 

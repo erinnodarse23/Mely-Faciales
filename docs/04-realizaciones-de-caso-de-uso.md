@@ -1,12 +1,12 @@
 # Realizaciones de caso de uso — Diseño
 
-> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales. Sprint 1 cerrado: 4.1 (CU-07), 4.2 (CU-01/CU-02/CU-04 lectura), 5A (CU-03 publicar/editar reseña y CU-06 eliminación admin), 5B (CU-08 CRUD de servicios y opciones) y 6 (SPA pública) Done e incrementos «Resultados» (V7), «Eliminación definitiva y huella antiabuso» (V8) y «Media por opción» (V9); despliegue pendiente para Sprint 2. Backend 233 pruebas JUnit 5 y frontend 52 pruebas Vitest en verde. Los PNG conservan carrusel/tratamientos y «Sobre mí» editable como historia: `MicroServicio`/`servicio_microservicio` y `sobre_mi` se conservan en esquema pero no se exponen en la API/UI vigente.
+> **Resumen ejecutivo.** 8 realizaciones de caso de uso del diseño de Mely Faciales. Sprint 1 cerrado: 4.1 (CU-07), 4.2 (CU-01/CU-02/CU-04 lectura), 5A (CU-03 publicar/editar reseña y CU-06 eliminación admin), 5B (CU-08 CRUD de servicios y opciones) y 6 (SPA pública) Done e incrementos «Resultados» (V7), «Eliminación definitiva y huella antiabuso» (V8) y «Media por opción» (V9); despliegue pendiente para Sprint 2. Backend 236 pruebas JUnit 5 y frontend 54 pruebas Vitest en verde. Los PNG conservan carrusel/tratamientos y «Sobre mí» editable como historia: `MicroServicio`/`servicio_microservicio` y `sobre_mi` se conservan en esquema pero no se exponen en la API/UI vigente.
 
 | Campo | Valor |
 |---|---|
 | Versión | 1.1 |
 | Estado | Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
-| Verificación | Backend 233 pruebas JUnit 5 en verde (`mvn -B test`); frontend 52 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Verificación | Backend 236 pruebas JUnit 5 en verde (`mvn -B test`); frontend 54 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
 | Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |

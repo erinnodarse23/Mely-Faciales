@@ -6,7 +6,7 @@
 |---|---|
 | Versión | 1.3 |
 | Estado | Aprobado para Sprint 0; Sprint 1 cerrado (1, 2, 3, 4.1, 4.2, 5A, 5B y 6 Done); despliegue pendiente para Sprint 2 |
-| Verificación | Backend 233 pruebas JUnit 5 en verde (`mvn -B test`); frontend 52 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
+| Verificación | Backend 236 pruebas JUnit 5 en verde (`mvn -B test`); frontend 54 pruebas Vitest en verde (`npm test -- --run`) y `npm run build` OK |
 | Actualizado | 2026-12-21 |
 | Autor | Erin Nodarse |
 | Gestión | Scrum |
@@ -95,7 +95,7 @@ Prioridad: MoSCoW (Must / Should / Could).
 | RF-11 | CU-01 / CU-08 | 1 | 4 y 5 |
 | RF-12 | CU-02 / CU-08 | 1 | 4 y 5 |
 
-RF-01 a RF-08 y RF-10: implementados y verificados en Sprint 1 (233 pruebas JUnit 5 y 52 pruebas Vitest en verde). RF-11 y RF-12 permanecen como trazabilidad histórica: `MicroServicio`/`servicio_microservicio` se conservan en esquema pero no se exponen en la API/UI.
+RF-01 a RF-08 y RF-10: implementados y verificados en Sprint 1 (236 pruebas JUnit 5 y 54 pruebas Vitest en verde). RF-11 y RF-12 permanecen como trazabilidad histórica: `MicroServicio`/`servicio_microservicio` se conservan en esquema pero no se exponen en la API/UI.
 
 ## 8. Requisitos excluidos explícitamente
 - Sistema de agenda o reserva de citas (fuera de alcance en esta fase).

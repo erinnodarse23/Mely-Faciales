@@ -13,7 +13,7 @@ Sprint 0 (definición, requisitos, análisis y diseño) y Sprint 1 (implementaci
 
 El menú público es cerrado: `Inicio | Servicios | Resultados | Reseñas` (`/`, `/servicios`, `/resultados`, `/resenas`).
 
-Verificación vigente: `mvn -B test` → **233 pruebas JUnit 5** en verde; `npm test -- --run` → **52 pruebas Vitest** en verde; `npm run build` → OK.
+Verificación vigente: `mvn -B test` → **236 pruebas JUnit 5** en verde; `npm test -- --run` → **54 pruebas Vitest** en verde; `npm run build` → OK.
 
 ## Alcance implementado
 
@@ -71,7 +71,7 @@ mvn -B test
 mvn -DskipTests package
 ```
 
-`mvn -B test` ejecuta 233 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
+`mvn -B test` ejecuta 236 pruebas JUnit 5 en verde y `mvn -DskipTests package` genera el artefacto `backend/target/mely-faciales.jar`.
 
 ```bash
 cd frontend
@@ -79,7 +79,7 @@ npm test -- --run
 npm run build
 ```
 
-`npm test -- --run` ejecuta 52 pruebas Vitest en verde y `npm run build` genera `frontend/dist/`.
+`npm test -- --run` ejecuta 54 pruebas Vitest en verde y `npm run build` genera `frontend/dist/`.
 
 ## Despliegue (Sprint 2)
 
