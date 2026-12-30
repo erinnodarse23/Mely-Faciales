@@ -975,10 +975,12 @@ describe('SPA pública de Mely Faciales', () => {
     await within(dialog).findByLabelText('Incluye de opción 1');
 
     const opcion1 = dialog.querySelector('.opcion-admin') as HTMLElement;
-    const fotos = [new File(['x'], 'nueva.png', { type: 'image/png' })];
+    const fotosPrimera = [new File(['x'], 'nueva.png', { type: 'image/png' })];
     fireEvent.click(within(opcion1).getByLabelText('Fotos'));
+    await waitFor(() => expect(within(opcion1).getByLabelText('Fotos')).toBeChecked());
     const reemplazar = within(opcion1).getByRole('checkbox', { name: 'Reemplazar medio de esta opción' });
-    fireEvent.change(within(opcion1).getByLabelText('Fotos (opcional, hasta 3)'), { target: { files: fotos } });
+    fireEvent.change(within(opcion1).getByLabelText('Fotos (opcional, hasta 3)'), { target: { files: fotosPrimera } });
+    expect(within(opcion1).getByText('1/3 fotos seleccionadas')).toBeInTheDocument();
     expect(reemplazar).toBeChecked();
     fireEvent.click(reemplazar);
     expect(reemplazar).not.toBeChecked();
@@ -992,17 +994,26 @@ describe('SPA pública de Mely Faciales', () => {
     });
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    vi.mocked(actualizarServicio).mockClear();
+
     fireEvent.click(within((await screen.findAllByRole('article'))[0]).getByRole('button', { name: 'Editar' }));
     const dialog2 = await screen.findByRole('dialog');
     await within(dialog2).findByLabelText('Incluye de opción 1');
     const opcion1B = dialog2.querySelector('.opcion-admin') as HTMLElement;
+    await waitFor(() => expect(within(opcion1B).getByLabelText('Video')).toBeChecked());
     fireEvent.click(within(opcion1B).getByLabelText('Fotos'));
-    fireEvent.change(within(opcion1B).getByLabelText('Fotos (opcional, hasta 3)'), { target: { files: fotos } });
+    await waitFor(() => expect(within(opcion1B).getByLabelText('Fotos')).toBeChecked());
+    const inputFotosB = within(opcion1B).getByLabelText('Fotos (opcional, hasta 3)');
+    const reemplazarB = within(opcion1B).getByRole('checkbox', { name: 'Reemplazar medio de esta opción' });
+    const fotosSegunda = [new File(['y'], 'segunda.png', { type: 'image/png' })];
+    fireEvent.change(inputFotosB, { target: { files: fotosSegunda } });
+    expect(within(opcion1B).getByText('1/3 fotos seleccionadas')).toBeInTheDocument();
+    expect(reemplazarB).toBeChecked();
     fireEvent.click(within(dialog2).getByRole('button', { name: 'Guardar cambios' }));
-    await waitFor(() => expect(actualizarServicio).toHaveBeenCalledTimes(2));
-    expect(vi.mocked(actualizarServicio).mock.calls[1][1].opciones[0]).toMatchObject({
+    await waitFor(() => expect(actualizarServicio).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(actualizarServicio).mock.calls[0][1].opciones[0]).toMatchObject({
       id: 'op-1',
-      fotos,
+      fotos: fotosSegunda,
       video: null,
       reemplazar: true,
     });
